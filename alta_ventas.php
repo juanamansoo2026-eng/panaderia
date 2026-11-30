@@ -17,8 +17,8 @@ if (isset($_REQUEST['enviar'])) {
     mysqli_query($conex,"SET NAMES 'UTF8'");
 
     // INSERTAR REGISTRO DE LA VENTA EN LA TABLA "VENTAS"
-    $insertVentas = mysqli_query($conex,"INSERT INTO ventas (cliente_id, empleado_id, subtotal, descuento, total, forma_pago, fecha) 
-    VALUES ('$cliente_id', '$empleado_id', '$subtotal', '$descuento', '$total', '$forma_pago', '$fecha')") or die ("problema en la consulta".mysqli_error($conex));
+    $insertVentas = mysqli_query($conex,"INSERT INTO ventas (cliente_id, empleado_id, subtotal, descuento, total, forma_pago, fecha, baja) 
+    VALUES ('$cliente_id', '$empleado_id', '$subtotal', '$descuento', '$total', '$forma_pago', '$fecha',1)") or die ("problema en la consulta".mysqli_error($conex));
 
     // Si la consulta se realiza con éxito la variable $insertVentas se carga con valor TRUE
     if ($insertVentas) {

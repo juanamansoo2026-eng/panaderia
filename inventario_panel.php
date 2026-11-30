@@ -28,6 +28,8 @@ require_once __DIR__ . '/auth.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/panaderia-moderna.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="actualizar_baja.js"></script>
     <title>Inventario de Materia Prima - Panadería M</title>
 </head>
 <body>
@@ -110,34 +112,6 @@ require_once __DIR__ . '/auth.php';
                 </tr>
             </thead>
             <tbody>
-            <?php /* while($row_registros= mysqli_fetch_assoc($registros)) { ?>
-                <tr align="center">   
-                    <td><?php echo htmlspecialchars($row_registros['id_inventario']);?></td>
-                    <td><strong><?php echo htmlspecialchars($row_registros['nombre_mp']);?></strong></td>
-                    <td><?php echo htmlspecialchars($row_registros['nombre_marca']);?></td>
-                    <td style="color:#2E7D32;">+<?php echo htmlspecialchars($row_registros['cantidad_ingreso_mp']);?></td>
-                    <td style="color:#C62828;">-<?php echo htmlspecialchars($row_registros['cantidad_salida_mp']);?></td>
-                    <td><strong style="color:var(--bakery-primary); font-size:1.05rem;"><?php echo htmlspecialchars($row_registros['stock_total']);?></strong></td>
-                    <td><?php echo htmlspecialchars($row_registros['fecha_modi']);?></td>
-                    <td> 
-                        <select onchange="actualizarBaja(<?php echo $row_registros['id_inventario']; ?>, this.value)" style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
-                            <option value="1" <?php echo ($row_registros['baja'] == 1) ? 'selected' : ''; ?>>Activo</option>
-                            <option value="0" <?php echo ($row_registros['baja'] == 0) ? 'selected' : ''; ?>>No Activo</option>
-                        </select>
-                    </td> 
-                    <td>
-                        <form action="inventario_modi.php" method="post" style="margin:0;">
-                            <input type="hidden" name="id_inventario" value="<?php echo $row_registros['id_inventario']; ?>">
-                            <button type="submit" class="table-action" title="Editar inventario" aria-label="Editar inventario">
-                                <svg width="22px" height="22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                </svg>
-                            </button>
-                        </form>
-                    </td>
-                </tr> 
-            <?php } */ ?>
              <?php while($row_registros = mysqli_fetch_assoc($registros)) { ?>
                 <?php
                 // COMPROBAR BUSCADOR Y FILTRO
@@ -155,7 +129,8 @@ require_once __DIR__ . '/auth.php';
                     <td><strong style="color:var(--bakery-primary); font-size:1.05rem;"><?php echo htmlspecialchars($row_registros['stock_total']); ?></strong></td>
                     <td><?php echo htmlspecialchars($row_registros['fecha_modi']); ?></td>
                     <td>
-                        <select onchange="actualizarBaja(<?php echo $row_registros['id_inventario']; ?>, this.value)" style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
+                        <select onchange="actualizarBaja('inventario', <?php echo $row_registros['id_inventario']; ?>, this.value)"
+                        style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
                             <option value="1" <?php echo ($row_registros['baja'] == 1) ? 'selected' : ''; ?>>
                                 Activo
                             </option>

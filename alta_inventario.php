@@ -14,8 +14,8 @@ if (isset($_REQUEST['enviar'])) {
 
     require_once("conexion.php"); 
     mysqli_query($conex, "SET NAMES 'UTF8'");
-    $resultado_alta = mysqli_query($conex, "INSERT INTO inventario (materia_prima_id, marca_id, cantidad_ingreso_mp, cantidad_salida_mp, stock_total, fecha_modi) 
-    VALUES ('$nombre_mp', '$nombre_marca', '$cant_ingreso', '$cant_salida', '$stock_total', '$fecha_modi')") 
+    $resultado_alta = mysqli_query($conex, "INSERT INTO inventario (materia_prima_id, marca_id, cantidad_ingreso_mp, cantidad_salida_mp, stock_total, fecha_modi, baja) 
+    VALUES ('$nombre_mp', '$nombre_marca', '$cant_ingreso', '$cant_salida', '$stock_total', '$fecha_modi',1)") 
     or die ("Problema en la consulta: ".mysqli_error($conex));
 
     if ($resultado_alta) {

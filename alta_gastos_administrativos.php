@@ -14,8 +14,8 @@ if (isset($_REQUEST['enviar'])) {
     mysqli_query($conex,"SET NAMES 'UTF8'");
 
     // Guardar la información del turno en la base de datos
-    $resultado_alta = mysqli_query($conex, "INSERT INTO gastos_administrativos (turno_id, categoria_gasto_id, descripcion, monto, empleado, fecha) 
-    VALUE ('$turno_id','$categoria_gasto_id','$descripcion','$monto','$empleado','$fecha')") 
+    $resultado_alta = mysqli_query($conex, "INSERT INTO gastos_administrativos (turno_id, categoria_gasto_id, descripcion, monto, empleado, fecha, baja) 
+    VALUE ('$turno_id','$categoria_gasto_id','$descripcion','$monto','$empleado','$fecha',1)") 
     or die ("problema en la consulta: " . mysqli_error($conex));
 
     if ($resultado_alta) {

@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $fecha_alta = $fecha_actual;
     $fecha_modi = NULL;
     $fecha_baja = NULL;
-    $baja = 0;
+    $baja = 1;
 
     $resultado = registrarUsuario(
         $nombre,
@@ -141,7 +141,7 @@ function registrarUsuario(
 
             <p>Registro exitoso. Puedes iniciar sesión.</p>
 
-            <form action="index.php" method="get">
+            <form action="login.php" method="get">
                 <button type="submit" class="button button-outline">
                     Volver al Menú Principal
                 </button>

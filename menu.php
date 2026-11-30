@@ -42,8 +42,9 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>proveedores_panel.php">Proveedores</a></li>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>productos_panel.php">Productos</a></li>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>gastos_administrativos_panel.php">Gastos Administrativos</a></li>
-            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>ventas_panel.php">Ventas</a></li>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>inventario_panel.php">Inventario</a></li>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>ventas_panel.php">Ventas</a></li>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>turno_caja_panel.php">Caja</a></li>
         </ul>
     </section>
     <div class="nav-user">

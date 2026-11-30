@@ -15,8 +15,8 @@ if (isset($_REQUEST['enviar'])) {
     require_once("conexion.php"); 
     mysqli_query($conex,"SET NAMES 'UTF8'");
 
-    $resultado_alta= mysqli_query($conex,"INSERT INTO proveedor (nombre, apellido, telefono, razon_social, cuil, provincia, descripcion) 
-    VALUE ('$nombre','$apellido','$telefono','$razon_social','$cuil','$provincia','$descripcion')");
+    $resultado_alta= mysqli_query($conex,"INSERT INTO proveedor (nombre, apellido, telefono, razon_social, cuil, provincia, descripcion, baja) 
+    VALUE ('$nombre','$apellido','$telefono','$razon_social','$cuil','$provincia','$descripcion',1)");
 
     if ($resultado_alta) { // crea un if para verificar si la consulta se ejecutó correctamente
         $id_grabado= mysqli_insert_id($conex); // Obtiene el ID del último registro insertado en la base de datos, osea el que acabamos de agregar
