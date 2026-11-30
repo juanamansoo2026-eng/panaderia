@@ -43,6 +43,16 @@ function loginUsuario($username, $password) {
             $_SESSION['username'] = $username;
             $_SESSION['role'] = $roleName;
 
+            // CLAVE TEMPORAL (alta de usuario o clave restablecida): se guarda con costo 11
+            // y se exige cambiarla antes de entrar al sistema
+            $info_clave = password_get_info($hashedPassword);
+            if (isset($info_clave['options']['cost']) && $info_clave['options']['cost'] == 11) {
+                $_SESSION['cambiar_clave'] = true;
+                header("Location: cambiar_clave.php");
+                exit();
+            }
+
+            unset($_SESSION['cambiar_clave']);
             header("Location: page1.php");
             exit();
 

@@ -103,7 +103,7 @@ require_once __DIR__ . '/auth.php';
                     <th>Teléfono</th>
                     <th>Email</th>
                     <th>Rol</th>
-                    <th>Estado</th>
+                    <th>Activo</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -143,6 +143,15 @@ require_once __DIR__ . '/auth.php';
                                 </svg>
                             </button>
                         </form>
+                        <form action="empleados_clave.php" method="post" style="margin:0;">
+                            <input type="hidden" name="id_empleado" value="<?php echo $row_registros['id_empleado']; ?>">
+                            <button type="submit" class="table-action" title="Restablecer clave" aria-label="Restablecer clave">
+                                <svg width="22px" height="22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="7.5" cy="15.5" r="4.5"></circle>
+                                    <path d="M10.7 12.3 21 2M16 7l3 3M18 5l2 2"></path>
+                                </svg>
+                            </button>
+                        </form>
                     </td>
                 </tr>
                 <?php } ?>
@@ -153,4 +162,4 @@ require_once __DIR__ . '/auth.php';
 
     <?php include("footer.php"); ?>
 </body>
-</html>
+</html>

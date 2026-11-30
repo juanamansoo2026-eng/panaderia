@@ -70,6 +70,21 @@ if (!isset($tablas[$tipo])) {
     exit('Tipo inválido');
 }
 
+// PERMISO DEL ROL PARA ESA TABLA
+$modulos = [
+    'empleado'   => 'empleados',
+    'cliente'    => 'clientes',
+    'producto'   => 'productos',
+    'proveedor'  => 'proveedores',
+    'gasto'      => 'gastos',
+    'inventario' => 'inventario',
+    'ventas'     => 'ventas'
+];
+if (!puedo($modulos[$tipo], 'editar')) {
+    http_response_code(403);
+    exit('Sin permiso');
+}
+
 $tabla = $tablas[$tipo]['tabla'];
 $campo = $tablas[$tipo]['campo'];
 
@@ -130,4 +145,4 @@ if ($stmt) {
 }
 
 mysqli_close($conex);
-?>
+?>
