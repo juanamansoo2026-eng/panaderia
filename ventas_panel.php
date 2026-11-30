@@ -6,31 +6,32 @@ require_once __DIR__ . '/auth.php';
 
     // FILTROS
     $buscar_cliente = isset($_GET['buscar_cliente']) ? trim($_GET['buscar_cliente']) : '';
+    $producto = isset($_GET['producto']) ? $_GET['producto'] : '';
     $fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
     $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
     $estado = isset($_GET['estado']) ? $_GET['estado'] : 'todos';
 
-    // VALIDAR FECHAS
-    function validarFecha($fecha) {
-        $d = DateTime::createFromFormat('!Y-m-d', $fecha);
-        return ($d && $d->format('Y-m-d') === $fecha) ? $fecha : '';
-    }
-
-    $fecha_desde = validarFecha($fecha_desde);
-    $fecha_hasta = validarFecha($fecha_hasta);
-
-    // CONSULTA INICIAL
-    $registros = mysqli_query($conex, "SELECT id_venta, cliente_id, empleado_id,
+    // CONSULTA INICIAL (con los productos de cada venta para el filtro)
+    $registros = mysqli_query($conex, "SELECT id_venta, cliente_id, empleado_id, turno_caja_id,
         clientes.nombre AS c_nombre, clientes.apellido AS c_apellido,
         empleados.nombre AS e_nombre, empleados.apellido AS e_apellido,
-        subtotal, descuento, total, forma_pago, fecha, ventas.baja AS baja
-        FROM ventas 
+        subtotal, descuento, total, forma_pago, fecha, estado_venta,
+        (SELECT GROUP_CONCAT(producto_id) FROM detalle_venta WHERE detalle_venta.venta_id = ventas.id_venta) AS productos
+        FROM ventas
         INNER JOIN clientes ON clientes.id_cliente = ventas.cliente_id
         INNER JOIN empleados ON empleados.id_empleado = ventas.empleado_id
-        ORDER BY ventas.baja DESC, ventas.id_venta DESC")
+        ORDER BY ventas.id_venta DESC")
+        or die("Problema en la consulta " . mysqli_error($conex));
+
+    // PRODUCTOS PARA EL FILTRO
+    $productos = mysqli_query($conex, "SELECT id_producto, nombre FROM productos ORDER BY nombre")
         or die("Problema en la consulta " . mysqli_error($conex));
 
     mysqli_close($conex);
+
+    // PERMISOS DEL USUARIO
+    $puede_vender = puedeAbrirPagina($_SESSION['id_rol'], 'ventas_alta.php');
+    $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'ventas_anular.php');
 ?>
 
 <!DOCTYPE html>
@@ -39,8 +40,6 @@ require_once __DIR__ . '/auth.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/panaderia-moderna.css">
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="actualizar_baja.js"></script>
     <title>Historial de Ventas - Panadería M</title>
 </head>
 <body>
@@ -58,35 +57,33 @@ require_once __DIR__ . '/auth.php';
                         <!-- BUSCAR POR NOMBRE O APELLIDO -->
                         <div>
                             <label for="buscar_cliente">Buscar cliente:</label>
-                            <input
-                                type="text"
-                                name="buscar_cliente"
-                                id="buscar_cliente"
-                                placeholder="Nombre o apellido..."
-                                value="<?php echo htmlspecialchars($buscar_cliente); ?>"
-                            >
+                            <input type="text" name="buscar_cliente" id="buscar_cliente" placeholder="Nombre o apellido..."
+                                value="<?php echo htmlspecialchars($buscar_cliente); ?>">
+                        </div>
+
+                        <!-- FILTRAR POR PRODUCTO -->
+                        <div>
+                            <label for="producto">Producto:</label>
+                            <select name="producto" id="producto">
+                                <option value="">Todos</option>
+                                <?php while ($row_producto = mysqli_fetch_assoc($productos)) { ?>
+                                    <option value="<?php echo $row_producto['id_producto']; ?>" <?php if ($producto == $row_producto['id_producto']) echo 'selected'; ?>>
+                                        <?php echo $row_producto['nombre']; ?>
+                                    </option>
+                                <?php } ?>
+                            </select>
                         </div>
 
                         <!-- FILTRAR DESDE FECHA -->
                         <div>
                             <label for="fecha_desde">Desde:</label>
-                            <input
-                                type="date"
-                                name="fecha_desde"
-                                id="fecha_desde"
-                                value="<?php echo htmlspecialchars($fecha_desde); ?>"
-                            >
+                            <input type="date" name="fecha_desde" id="fecha_desde" value="<?php echo htmlspecialchars($fecha_desde); ?>">
                         </div>
 
                         <!-- FILTRAR HASTA FECHA -->
                         <div>
                             <label for="fecha_hasta">Hasta:</label>
-                            <input
-                                type="date"
-                                name="fecha_hasta"
-                                id="fecha_hasta"
-                                value="<?php echo htmlspecialchars($fecha_hasta); ?>"
-                            >
+                            <input type="date" name="fecha_hasta" id="fecha_hasta" value="<?php echo htmlspecialchars($fecha_hasta); ?>">
                         </div>
 
                         <!-- FILTRAR ESTADO -->
@@ -94,20 +91,15 @@ require_once __DIR__ . '/auth.php';
                             <label for="estado">Estado:</label>
                             <select name="estado" id="estado">
                                 <option value="todos" <?php if($estado == 'todos') echo 'selected'; ?>>Todos</option>
-                                <option value="1" <?php if($estado == '1') echo 'selected'; ?>>Activos</option>
-                                <option value="0" <?php if($estado == '0') echo 'selected'; ?>>Inactivos</option>
+                                <option value="Confirmado" <?php if($estado == 'Confirmado') echo 'selected'; ?>>Confirmadas</option>
+                                <option value="Anulado" <?php if($estado == 'Anulado') echo 'selected'; ?>>Anuladas</option>
                             </select>
                         </div>
 
-
                         <!-- BOTONES BUSCAR Y LIMPIAR -->
                         <div style="padding-top: 30px;">
-                            <button type="submit" class="button">
-                                BUSCAR
-                            </button>
-                            <a href="ventas_panel.php" class="button button-outline">
-                                LIMPIAR
-                            </a>
+                            <button type="submit" class="button">BUSCAR</button>
+                            <a href="ventas_panel.php" class="button button-outline">LIMPIAR</a>
                         </div>
                     </div>
                 </form>
@@ -115,8 +107,10 @@ require_once __DIR__ . '/auth.php';
 
             <div class="div-mayor">
                 <div class="b1">
-                    <a class="button" href="ventas_alta.php">Nueva Venta</a>
-                    <a class="button" href="turno_caja_panel.php"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V4m0 7c-3 0-5-2-5-5 3 0 5 2 5 5zm0 4c3 0 5-2 5-5-3 0-5 2-5 5z"/></svg> Abrir Caja</a>
+                    <?php if ($puede_vender) { ?>
+                        <a class="button" href="ventas_alta.php">Nueva Venta</a>
+                    <?php } ?>
+                    <a class="button" href="turno_caja_panel.php">Caja</a>
                 </div>
 
                 <div class="b1">
@@ -128,53 +122,64 @@ require_once __DIR__ . '/auth.php';
         <table>
             <thead>
                 <tr>
-                    <th>ID Venta</th>
+                    <th>N° Venta</th>
                     <th>Cliente</th>
                     <th>Empleado</th>
+                    <th>Caja</th>
                     <th>Subtotal</th>
-                    <th>Descuento</th>
+                    <th>Desc.</th>
                     <th>Total</th>
                     <th>Forma de Pago</th>
                     <th>Fecha</th>
                     <th>Estado</th>
-                    <th>Acciones</th>
+                    <th colspan="3">Acciones</th>
                 </tr>
             </thead>
             <tbody>
-            <?php while($row_registros = mysqli_fetch_assoc($registros)) { ?>
-                <?php
+            <?php
+            $encontrados = 0;
+            while($row_registros = mysqli_fetch_assoc($registros)) {
+                // las ventas viejas sin estado se toman como confirmadas
+                $estado_venta = ($row_registros['estado_venta'] == 'Anulado') ? 'Anulado' : 'Confirmado';
+
                 // COMPROBAR LOS FILTROS
                 if (
                     ($buscar_cliente == '' || stripos($row_registros['c_nombre'] . ' ' . $row_registros['c_apellido'], $buscar_cliente) !== false) &&
+                    ($producto == '' || in_array($producto, explode(',', $row_registros['productos']))) &&
                     ($fecha_desde == '' || date('Y-m-d', strtotime($row_registros['fecha'])) >= $fecha_desde) &&
                     ($fecha_hasta == '' || date('Y-m-d', strtotime($row_registros['fecha'])) <= $fecha_hasta) &&
-                    ($estado == 'todos' || $row_registros['baja'] == $estado)
+                    ($estado == 'todos' || $estado_venta == $estado)
                 ) {
-                ?>
+                    $encontrados++;
+            ?>
                 <tr align="center">
-                    <td><?php echo htmlspecialchars($row_registros['id_venta']);?></td>
+                    <td><?php echo $row_registros['id_venta'];?></td>
                     <td><strong><?php echo htmlspecialchars($row_registros['c_nombre'] . " " . $row_registros['c_apellido']);?></strong></td>
                     <td><?php echo htmlspecialchars($row_registros['e_nombre'] . " " . $row_registros['e_apellido']);?></td>
+                    <td><?php echo $row_registros['turno_caja_id'] ? $row_registros['turno_caja_id'] : '-'; ?></td>
                     <td>$<?php echo number_format($row_registros['subtotal'], 2, ',', '.');?></td>
-                    <td>$<?php echo number_format($row_registros['descuento'], 2, ',', '.');?></td>
+                    <td><?php echo $row_registros['descuento'] + 0;?>%</td>
                     <td><strong style="color: var(--bakery-primary);">$<?php echo number_format($row_registros['total'], 2, ',', '.');?></strong></td>
                     <td><span class="bakery-badge"><?php echo htmlspecialchars($row_registros['forma_pago']);?></span></td>
-                    <td><?php echo date('d-m-Y H:i:s', strtotime($row_registros['fecha'])); ?></td>
+                    <td><?php echo date('d-m-Y H:i', strtotime($row_registros['fecha'])); ?></td>
+                    <td><span class="bakery-badge"><?php echo $estado_venta; ?></span></td>
+                    <td><a href="ventas_detalle.php?id_venta=<?php echo $row_registros['id_venta']; ?>">Ver</a></td>
                     <td>
-                        <select onchange="actualizarBaja('ventas', <?php echo $row_registros['id_venta']; ?>, this.value)"
-                        style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
-                            <option value="1" <?php echo ($row_registros['baja'] == 1) ? 'selected' : ''; ?>>Activo</option>
-                            <option value="0" <?php echo ($row_registros['baja'] == 0) ? 'selected' : ''; ?>>No Activo</option>
-                        </select>
+                        <a href="ventas_pdf.php?id_venta=<?php echo $row_registros['id_venta']; ?>" target="_blank">
+                            <img src="img/pdf.png" width="22" title="Comprobante PDF">
+                        </a>
                     </td>
                     <td>
-                        <form action="ventas_pdf.php" method="post" target="_blank">
-                            <input type="hidden" name="id_venta" value="<?php echo $row_registros['id_venta'];?>">
-                            <input type="image" name="editar" src="img/pdf.png" width="22" title="Imprimir PDF / Detalles">
-                        </form>
+                        <?php if ($puede_anular && $estado_venta == 'Confirmado') { ?>
+                            <a href="ventas_anular.php?id_venta=<?php echo $row_registros['id_venta']; ?>">Anular</a>
+                        <?php } ?>
                     </td>
                 </tr>
-                <?php } ?>
+            <?php
+                }
+            }
+            if ($encontrados == 0) { ?>
+                <tr><td colspan="13" class="sin-resultados">No se encontraron ventas.</td></tr>
             <?php } ?>
             </tbody>
         </table>

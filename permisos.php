@@ -28,6 +28,8 @@ $PERMISOS_POR_ROL = [
         'materia_prima' => 'total',
         'proveedores'   => 'total',
         'compras'       => 'total',
+        'anular_ventas' => 'total',
+        'anular_compras' => 'total',
     ],
     ROL_VENDEDOR => [
         'clientes'      => 'total',
@@ -58,6 +60,13 @@ $PAGINAS_ESPECIALES = [
     'turno_caja_cierre'           => ['caja', 'editar'],
     'quitar_compra_caja'          => ['caja', 'editar'],
     'registros_financieros_panel' => ['finanzas', 'ver'],
+    'ventas_detalle'              => ['ventas', 'ver'],
+    'ventas_anular'               => ['anular_ventas', 'editar'],
+    'anular_ventas'               => ['anular_ventas', 'editar'],
+    'pedido_compra_detalle'       => ['compras', 'ver'],
+    'pedido_compra_pdf'           => ['compras', 'ver'],
+    'pedido_compra_anular'        => ['anular_compras', 'editar'],
+    'anular_pedido_compra'        => ['anular_compras', 'editar'],
 ];
 
 // Nombre base de la tabla/página -> módulo

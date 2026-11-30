@@ -6,9 +6,12 @@ include_once("conexion.php");
 
 $fecha_actual = date('Y-m-d H:i:s');
 
-$clientes_query = "SELECT id_cliente, nombre, apellido FROM clientes";
+$clientes_query = "SELECT id_cliente, nombre, apellido FROM clientes WHERE baja = 1";
 $empleados_query = "SELECT id_empleado, nombre, apellido, username FROM empleados";
-$productos_query = "SELECT id_producto, nombre, precio FROM productos";
+$productos_query = "SELECT id_producto, nombre, precio FROM productos WHERE baja = 1";
+
+// CAJA ABIERTA (la venta entra en esta caja)
+$caja = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_turno FROM turno_caja WHERE estado = 'ABIERTO' ORDER BY id_turno DESC LIMIT 1"));
 
 $clientes_result = $conex->query($clientes_query);
 $empleados_result = $conex->query($empleados_query);
@@ -38,6 +41,14 @@ while ($row_producto = $productos_result->fetch_assoc()) {
     <div class="container" style="max-width: 900px;">
         <h2 style="text-align: center;">Registrar Nueva Venta - Panadería M</h2>
 
+        <?php if (!$caja) { ?>
+            <p style="text-align: center;">No hay caja abierta. Abrí la caja para vender.</p>
+            <div class="resultado-acciones">
+                <a class="button" href="turno_caja_panel.php">Ir a Caja</a>
+            </div>
+        <?php } else { ?>
+        <p style="text-align: center;">Caja N° <?php echo $caja['id_turno']; ?></p>
+
         <form action="alta_ventas.php" method="post" id="formVenta">
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
@@ -52,7 +63,6 @@ while ($row_producto = $productos_result->fetch_assoc()) {
                     $emp = $conex->query("SELECT id_empleado FROM empleados WHERE username = '" . $conex->real_escape_string($_SESSION['username']) . "'")->fetch_assoc();
                     ?>
                     <div style="padding:11px 16px; background:#F0E6D8; border-radius:8px; font-weight:600;"><?= htmlspecialchars($_SESSION['username']) ?></div>
-                    <textarea name="empleado_id" hidden><?= $emp['id_empleado'] ?></textarea>
                 </div>
 
 
@@ -110,7 +120,7 @@ while ($row_producto = $productos_result->fetch_assoc()) {
                     </tr>
                     <tr>
                         <th colspan="3" style="text-align: right;">Descuento (%):</th>
-                        <td colspan="2"><input type="number" name="descuento" id="descuento" value="0" step="0.1" style="margin-bottom:0;"></td>
+                        <td colspan="2"><input type="number" name="descuento" id="descuento" value="0" step="0.1" min="0" max="100" required style="margin-bottom:0;"></td>
                     </tr>
                     <tr>
                         <th colspan="3" style="text-align: right;">Total Final ($):</th>
@@ -127,8 +137,10 @@ while ($row_producto = $productos_result->fetch_assoc()) {
                 </div>
             </div>
         </form>
+        <?php } ?>
     </div>
 
+    <?php if ($caja) { ?>
     <script>
     document.getElementById('formVenta').addEventListener('change', function (e) {
         if (e.target.classList.contains('producto') || e.target.classList.contains('cantidad') || e.target.id === 'descuento') {
@@ -203,7 +215,8 @@ while ($row_producto = $productos_result->fetch_assoc()) {
         document.getElementById('total').value = total.toFixed(2);
     }
     </script>
+    <?php } ?>
 
     <?php include("footer.php"); ?>
 </body>
-</html>
+</html>

@@ -150,12 +150,10 @@ function loginUsuario($username, $password) {
 
         </form>
 
-        <!-- Recuperar contraseña -->
+        <!-- Recuperar contraseña: la restablece el Administrador desde el panel de empleados -->
         <div class="recuperar">
 
-            <a href="recuperar_contra.php">
-                ¿Olvidaste tu contraseña?
-            </a>
+            <span style="font-size: 0.85rem; color: #7A6257; text-align: center;">¿Olvidaste tu clave? Consultá al administrador.</span>
 
         </div>
 

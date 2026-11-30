@@ -30,7 +30,7 @@ require_once __DIR__ . '/auth.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="css/panaderia-moderna.css">
+    <link rel="stylesheet" href="css/panaderia-moderna.css?v=4">
     <title>Panel de Empleados - Panadería M</title>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="actualizar_baja.js"></script>
@@ -92,17 +92,19 @@ require_once __DIR__ . '/auth.php';
             </div>
         </div>
 
-        <table>
+        <table class="tabla-empleados">
             <thead>
                 <tr>
                     <th>ID</th>
                     <th>Usuario</th>
                     <th>DNI</th>
                     <th>Nombre</th>
-                    <th>Apellido</th>                
+                    <th>Apellido</th>
                     <th>Teléfono</th>
                     <th>Email</th>
                     <th>Rol</th>
+                    <th>Fecha Modificación</th>
+                    <th>Fecha Baja</th>
                     <th>Activo</th>
                     <th>Acciones</th>
                 </tr>
@@ -117,23 +119,26 @@ require_once __DIR__ . '/auth.php';
                     ($rol == '' || $row_registros['nombre_rol'] == $rol)
                 ) {
                 ?>
-                <tr align="center">
-                    <td><?php echo htmlspecialchars($row_registros['id_empleado']); ?></td>
-                    <td><strong><?php echo htmlspecialchars($row_registros['username']); ?></strong></td>
-                    <td><?php echo htmlspecialchars($row_registros['dni']); ?></td>
-                    <td><?php echo htmlspecialchars($row_registros['nombre']); ?></td>
-                    <td><?php echo htmlspecialchars($row_registros['apellido']); ?></td>
-                    <td><?php echo htmlspecialchars($row_registros['telefono']); ?></td>
-                    <td><?php echo htmlspecialchars($row_registros['email']); ?></td>
-                    <td><span style="font-weight:600; color:var(--bakery-primary);"><?php echo htmlspecialchars($row_registros['nombre_rol']); ?></span></td>
-                    <td>
+                <tr>
+                    <td data-label="ID"><?php echo htmlspecialchars($row_registros['id_empleado']); ?></td>
+                    <td data-label="Usuario"><strong><?php echo htmlspecialchars($row_registros['username']); ?></strong></td>
+                    <td data-label="DNI"><?php echo htmlspecialchars($row_registros['dni']); ?></td>
+                    <td data-label="Nombre"><?php echo htmlspecialchars($row_registros['nombre']); ?></td>
+                    <td data-label="Apellido"><?php echo htmlspecialchars($row_registros['apellido']); ?></td>
+                    <td data-label="Teléfono"><?php echo htmlspecialchars($row_registros['telefono']); ?></td>
+                    <td data-label="Email"><?php echo htmlspecialchars($row_registros['email']); ?></td>
+                    <td data-label="Rol"><span style="font-weight:600; color:var(--bakery-primary);"><?php echo htmlspecialchars($row_registros['nombre_rol']); ?></span></td>
+                    <td data-label="Fecha Modificación"><?php echo ($row_registros['fecha_modi'] == '' || $row_registros['fecha_modi'] == '0000-00-00') ? '-' : $row_registros['fecha_modi']; ?></td>
+                    <td data-label="Fecha Baja"><?php echo ($row_registros['fecha_baja'] == '' || $row_registros['fecha_baja'] == '0000-00-00') ? '-' : $row_registros['fecha_baja']; ?></td>
+                    <td data-label="Activo">
                         <select onchange="actualizarBaja('empleado', <?php echo $row_registros['id_empleado']; ?>, this.value)"
-                        style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
+                        class="select-estado">
                             <option value="1" <?php echo ($row_registros['baja'] == 1) ? 'selected' : ''; ?>>Activo</option>
                             <option value="0" <?php echo ($row_registros['baja'] == 0) ? 'selected' : ''; ?>>No Activo</option>
                         </select>
                     </td>
-                    <td>
+                    <td data-label="Acciones">
+                        <div class="acciones">
                         <form action="empleados_modi.php" method="post" style="margin:0;">
                             <input type="hidden" name="id_empleado" value="<?php echo $row_registros['id_empleado']; ?>">
                             <button type="submit" class="table-action" title="Editar empleado" aria-label="Editar empleado">
@@ -152,6 +157,7 @@ require_once __DIR__ . '/auth.php';
                                 </svg>
                             </button>
                         </form>
+                        </div>
                     </td>
                 </tr>
                 <?php } ?>

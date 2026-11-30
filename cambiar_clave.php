@@ -64,8 +64,7 @@ $obligatorio = !empty($_SESSION['cambiar_clave']);
 
         <?php if ($obligatorio): ?>
             <p class="mensaje advertencia">
-                Hola <?php echo htmlspecialchars($_SESSION['username']); ?>, tu clave es temporal.
-                Tenés que elegir una clave nueva para seguir.
+                Tu clave es temporal. Elegí una nueva.
             </p>
         <?php endif; ?>
 

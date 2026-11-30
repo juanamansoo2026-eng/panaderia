@@ -61,17 +61,17 @@ if (isset($_POST['Restablecer'])) {
 
             <div class="mensaje exito" role="status">
                 Nueva clave temporal: <b style="font-size: 1.2rem; letter-spacing: 1px;"><?php echo htmlspecialchars($claveNueva); ?></b><br>
-                Entréguela al empleado. No se vuelve a mostrar y se le pedirá que la cambie la próxima vez que inicie sesión.
+                Se pedirá cambiarla al ingresar.
             </div>
             <a class="button" href="empleados_panel.php">Volver al Panel de Empleados</a>
 
         <?php else: ?>
 
             <?php if ($row_registro['baja'] != 1): ?>
-                <div class="mensaje error">Este usuario está No activo: no podrá ingresar hasta que se lo vuelva a activar.</div>
+                <div class="mensaje error">Usuario No activo.</div>
             <?php endif; ?>
 
-            <p>Se va a generar una clave nueva al azar. La clave actual deja de funcionar.</p>
+            <p>Se generará una clave nueva.</p>
 
             <form action="empleados_clave.php" method="post">
                 <input type="hidden" name="id_empleado" value="<?php echo $row_registro['id_empleado']; ?>">

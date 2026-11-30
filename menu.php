@@ -58,6 +58,9 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
             <?php if (puedo('ventas')) { ?>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>ventas_panel.php">Ventas</a></li>
             <?php } ?>
+            <?php if (puedo('compras')) { ?>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>pedido_compra_panel.php">Compras</a></li>
+            <?php } ?>
             <?php if (puedo('caja')) { ?>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>turno_caja_panel.php">Caja</a></li>
             <?php } ?>

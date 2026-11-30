@@ -77,7 +77,7 @@ if (isset($_POST['enviar'])) {
             <div class="mensaje exito" role="status">
                 Se creó el usuario <b><?php echo htmlspecialchars($usuario_creado); ?></b>.<br>
                 Clave temporal: <b style="font-size: 1.2rem; letter-spacing: 1px;"><?php echo htmlspecialchars($clave_temporal); ?></b><br>
-                Entréguela al empleado. No se vuelve a mostrar y se le pedirá que la cambie en su primer inicio de sesión.
+                Se pedirá cambiarla al ingresar.
             </div>
             <a class="button" href="empleados_panel.php">Volver al Panel de Empleados</a>
 

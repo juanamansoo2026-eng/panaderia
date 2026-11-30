@@ -10,7 +10,7 @@ date_default_timezone_set('America/Argentina/Salta');
 $id_venta = $_REQUEST['id_venta'];
 
 // Consulta para obtener datos de la factura
-$registro = mysqli_query($conex, "SELECT id_venta,cliente_id,empleado_id,subtotal,descuento,total,forma_pago,fecha,clien.nombre,
+$registro = mysqli_query($conex, "SELECT id_venta,cliente_id,empleado_id,turno_caja_id,estado_venta,fecha_anulacion,motivo_anulacion,usuario_anulacion,subtotal,descuento,total,forma_pago,fecha,clien.nombre,
 clien.apellido,clien.direccion,clien.telefono, CONCAT (clien.apellido,' ',clien.nombre, '  -  Dirección: ',clien.direccion) AS razon_social,
 emple.nombre,emple.apellido, CONCAT(emple.apellido,' ',emple.nombre) AS datos_empleado
 FROM ventas 
@@ -90,17 +90,21 @@ $row_registro = mysqli_fetch_array($registro);
 							</table>
 							<div style="padding-left:0px;">
 								<p align="right" ><div class="negrita" style="text-align:right;">FACTURA Nº '.$row_registro['id_venta'].'</div></p>
+								'.($row_registro['estado_venta'] == 'Anulado' ? '<div class="negrita" style="text-align:center; font-size:22px;">ANULADA</div><div style="text-align:center;">'.date('d/m/Y H:i', strtotime($row_registro['fecha_anulacion'])).' - '.$row_registro['usuario_anulacion'].' - Motivo: '.$row_registro['motivo_anulacion'].'</div>' : '').'
 								<p class="head2">______________________________________________________________________________________________________</p>
 								
 								<table border=0 width="100%">
 									<tr>
-										<td class="negrita">Fecha:  '.date('d/m/Y', strtotime($row_registro['fecha'])).'</td>
+										<td class="negrita">Fecha:  '.date('d/m/Y H:i', strtotime($row_registro['fecha'])).'</td>
 									</tr>
 									<tr>
 										<td class="negrita">Cliente: '.$row_registro['razon_social'].'</td>
 									</tr>
 									<tr>
 										<td class="negrita">Vendedor: '.$row_registro['datos_empleado'].'</td>
+									</tr>
+									<tr>
+										<td class="negrita">Caja Nº: '.$row_registro['turno_caja_id'].' - Estado: '.($row_registro['estado_venta'] == 'Anulado' ? 'Anulado' : 'Confirmado').'</td>
 									</tr>
 								</table>
 								<table border=0 width="100%" style="text-align:center;">
@@ -124,7 +128,7 @@ $row_registro = mysqli_fetch_array($registro);
 										<td class="negrita">Subtotal: $'.$row_registro['subtotal'].'</td>
 									</tr>
 									<tr>
-										<td class="negrita">Descuento: $'.$row_registro['descuento'].'</td>
+										<td class="negrita">Descuento: '.$row_registro['descuento'].'%</td>
 									</tr>
 									<tr>
 										<td class="negrita">Total: $'.$row_registro['total'].'</td>
@@ -165,4 +169,4 @@ $row_registro = mysqli_fetch_array($registro);
 	
 	
 	
-?>
+?>

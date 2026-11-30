@@ -32,6 +32,16 @@ require_once __DIR__ . '/auth.php';
     <?php include("menu.php"); ?>
     <div class="container form-container" style="width: 600px">
         <h2 style="text-align: center">Alta Pedido de Compra - Panadería M</h2>
+        <?php
+            include_once ('conexion.php');
+            // CAJA ABIERTA (la compra se paga con esta caja)
+            $caja = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_turno FROM turno_caja WHERE estado = 'ABIERTO' ORDER BY id_turno DESC LIMIT 1"));
+        ?>
+        <?php if (!$caja) { ?>
+            <p style="text-align: center">No hay caja abierta. Abrí la caja para comprar.</p>
+            <div class="resultado-acciones"><a class="button" href="turno_caja_panel.php">Ir a Caja</a></div>
+        <?php } else { ?>
+        <p style="text-align: center">Caja N° <?php echo $caja['id_turno']; ?> - Fecha: <?php echo date('d/m/Y H:i'); ?></p>
         <form action="alta_pedido_compra.php" method="post" autocomplete="off" required>
 
             <label>Proveedor:</label>
@@ -74,7 +84,7 @@ require_once __DIR__ . '/auth.php';
             <br>
 
             <label>Cantidad:</label>
-            <input type="number" id="cantidad" name="cantidad" min="0" required oninput="actualizarPrecio()">
+            <input type="number" id="cantidad" name="cantidad" min="1" required oninput="actualizarPrecio()">
             <br>
 
             <label>Precio Unitario:</label>
@@ -85,15 +95,13 @@ require_once __DIR__ . '/auth.php';
             <input type="text" id="total" name="total" readonly>
             <br>
 
-            <label>Fecha:</label>
-            <input type="date" name="fecha" required>
-            <br>
 
             <input type="submit" name="enviar" value="Grabar">
             <input type="submit" value="Cancelar" form="volver">
         </form>
         <form action="pedido_compra_panel.php" id="volver" method="post"></form>
+        <?php } ?>
     </div>
     <?php include("footer.php"); ?>
 </body>
-</html>
+</html>

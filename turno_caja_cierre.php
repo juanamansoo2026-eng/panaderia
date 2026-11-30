@@ -1,0 +1,166 @@
+<?php
+require_once __DIR__ . '/auth.php';
+?>
+<?php
+// DETALLE DE UNA CAJA: si está abierta se puede cerrar
+$id_turno = $_REQUEST['id_turno'];
+require_once("conexion.php");
+
+$caja = mysqli_fetch_assoc(mysqli_query($conex, "SELECT turno_caja.*, empleados.nombre, empleados.apellido
+    FROM turno_caja
+    INNER JOIN empleados ON empleados.id_empleado = turno_caja.empleado_id
+    WHERE id_turno = '$id_turno'"));
+
+if ($caja) {
+    // TOTALES DE LA CAJA
+    $totales = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
+        (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado') AS ventas_total,
+        (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas_efectivo,
+        (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE turno_id = '$id_turno' AND estado_compra <> 'Anulado') AS compras,
+        (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE turno_id = '$id_turno') AS gastos"));
+    $esperado = $caja['monto_inicial'] + $totales['ventas_efectivo'] - $totales['compras'] - $totales['gastos'];
+    $abierta = ($caja['estado'] == 'ABIERTO');
+
+    // VENTAS POR FORMA DE PAGO
+    $ventas = mysqli_query($conex, "SELECT forma_pago, COUNT(*) AS cantidad, SUM(total) AS total
+        FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' GROUP BY forma_pago");
+
+    // PRODUCTOS VENDIDOS
+    $productos = mysqli_query($conex, "SELECT productos.nombre, SUM(detalle_venta.cantidad) AS cantidad,
+        SUM(detalle_venta.cantidad * detalle_venta.precio_unitario) AS total
+        FROM detalle_venta
+        INNER JOIN ventas ON ventas.id_venta = detalle_venta.venta_id
+        INNER JOIN productos ON productos.id_producto = detalle_venta.producto_id
+        WHERE ventas.turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado'
+        GROUP BY productos.nombre ORDER BY cantidad DESC");
+
+    // COMPRAS A PROVEEDORES
+    $compras = mysqli_query($conex, "SELECT materia_prima.nombre_mp, proveedor.nombre, proveedor.apellido, cantidad, pedido_compra.total
+        FROM pedido_compra
+        INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
+        INNER JOIN proveedor ON proveedor.id_proveedor = pedido_compra.proveedor_id
+        WHERE pedido_compra.turno_id = '$id_turno' AND estado_compra <> 'Anulado'");
+
+    // GASTOS
+    $gastos = mysqli_query($conex, "SELECT descripcion, nombre_categoria, monto
+        FROM gastos_administrativos
+        INNER JOIN categoria_gasto ON categoria_gasto.id_categoria_gasto = gastos_administrativos.categoria_gasto_id
+        WHERE turno_id = '$id_turno'");
+}
+mysqli_close($conex);
+?>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Caja - Panadería M</title>
+    <link rel="stylesheet" href="css/panaderia-moderna.css">
+    <style>
+        .detalle td.num { text-align: right; white-space: nowrap; }
+        .fila-total td { font-weight: 700; }
+    </style>
+</head>
+<body>
+    <?php include("menu.php"); ?>
+    <div class="container form-container" style="width: 760px; max-width: 96%;">
+
+    <?php if (!$caja) { ?>
+        <h2 style="text-align: center">Caja no encontrada</h2>
+        <div class="resultado-acciones"><a class="button button-outline" href="turno_caja_panel.php">Volver</a></div>
+    <?php } else { ?>
+
+        <h2 style="text-align: center"><?php echo $abierta ? 'Cerrar Caja' : 'Detalle de Caja'; ?> N° <?php echo $caja['id_turno']; ?></h2>
+        <p style="text-align: center">
+            Abrió: <b><?php echo $caja['nombre'] . ' ' . $caja['apellido']; ?></b> -
+            <?php echo date('d/m/Y H:i', strtotime($caja['fecha_apertura'])); ?>
+            <?php if (!$abierta && substr($caja['fecha_cierre'], 0, 4) != '0000') { ?>
+                <br>Cierre: <?php echo date('d/m/Y H:i', strtotime($caja['fecha_cierre'])); ?>
+            <?php } ?>
+            <?php if ($caja['observaciones'] != '') { ?>
+                <br><?php echo $caja['observaciones']; ?>
+            <?php } ?>
+        </p>
+
+        <!-- ARQUEO -->
+        <table class="detalle">
+            <tbody>
+                <tr><td>Monto inicial</td><td class="num">$<?php echo number_format($caja['monto_inicial'], 2, ',', '.'); ?></td></tr>
+                <tr><td>+ Ventas en efectivo</td><td class="num">$<?php echo number_format($totales['ventas_efectivo'], 2, ',', '.'); ?></td></tr>
+                <tr><td>- Compras</td><td class="num">$<?php echo number_format($totales['compras'], 2, ',', '.'); ?></td></tr>
+                <tr><td>- Gastos</td><td class="num">$<?php echo number_format($totales['gastos'], 2, ',', '.'); ?></td></tr>
+                <tr class="fila-total"><td>Efectivo esperado</td><td class="num">$<?php echo number_format($esperado, 2, ',', '.'); ?></td></tr>
+                <?php if (!$abierta) { ?>
+                    <tr class="fila-total"><td>Efectivo contado</td><td class="num">$<?php echo number_format($caja['monto_final'], 2, ',', '.'); ?></td></tr>
+                    <tr><td>Diferencia</td><td class="num">$<?php echo number_format($caja['monto_final'] - $esperado, 2, ',', '.'); ?></td></tr>
+                <?php } ?>
+            </tbody>
+        </table>
+
+        <?php if ($abierta) { ?>
+        <!-- CIERRE -->
+        <form action="cierre_turno_caja.php" method="post" autocomplete="off" style="margin-top: 20px;">
+            <input type="hidden" name="id_turno" value="<?php echo $caja['id_turno']; ?>">
+            <label>Efectivo contado ($):</label>
+            <input type="number" step="0.01" min="0" name="monto_final" required>
+            <label>Observaciones:</label>
+            <input type="text" name="observaciones" maxlength="200">
+            <input type="submit" name="enviar" value="Cerrar Caja">
+            <input type="submit" value="Cancelar" form="volver">
+        </form>
+        <form action="turno_caja_panel.php" id="volver"></form>
+        <?php } ?>
+
+        <!-- VENTAS POR FORMA DE PAGO -->
+        <h3 style="margin-top: 20px;">Ventas</h3>
+        <table class="detalle">
+            <tbody>
+                <?php while ($row = mysqli_fetch_assoc($ventas)) { ?>
+                    <tr><td><?php echo ucfirst($row['forma_pago']) . ' (' . $row['cantidad'] . ')'; ?></td><td class="num">$<?php echo number_format($row['total'], 2, ',', '.'); ?></td></tr>
+                <?php } ?>
+                <tr class="fila-total"><td>Total vendido</td><td class="num">$<?php echo number_format($totales['ventas_total'], 2, ',', '.'); ?></td></tr>
+            </tbody>
+        </table>
+
+        <!-- PRODUCTOS VENDIDOS -->
+        <h3 style="margin-top: 20px;">Productos vendidos</h3>
+        <table class="detalle">
+            <thead><tr><th>Producto</th><th>Cantidad</th><th>Total</th></tr></thead>
+            <tbody>
+                <?php while ($row = mysqli_fetch_assoc($productos)) { ?>
+                    <tr><td><?php echo $row['nombre']; ?></td><td class="num"><?php echo $row['cantidad']; ?></td><td class="num">$<?php echo number_format($row['total'], 2, ',', '.'); ?></td></tr>
+                <?php } ?>
+            </tbody>
+        </table>
+
+        <!-- COMPRAS -->
+        <h3 style="margin-top: 20px;">Compras a proveedores</h3>
+        <table class="detalle">
+            <thead><tr><th>Materia prima</th><th>Proveedor</th><th>Cantidad</th><th>Total</th></tr></thead>
+            <tbody>
+                <?php while ($row = mysqli_fetch_assoc($compras)) { ?>
+                    <tr><td><?php echo $row['nombre_mp']; ?></td><td><?php echo $row['nombre'] . ' ' . $row['apellido']; ?></td><td class="num"><?php echo $row['cantidad']; ?></td><td class="num">$<?php echo number_format($row['total'], 2, ',', '.'); ?></td></tr>
+                <?php } ?>
+            </tbody>
+        </table>
+
+        <!-- GASTOS -->
+        <h3 style="margin-top: 20px;">Gastos</h3>
+        <table class="detalle">
+            <thead><tr><th>Descripción</th><th>Categoría</th><th>Monto</th></tr></thead>
+            <tbody>
+                <?php while ($row = mysqli_fetch_assoc($gastos)) { ?>
+                    <tr><td><?php echo $row['descripcion']; ?></td><td><?php echo $row['nombre_categoria']; ?></td><td class="num">$<?php echo number_format($row['monto'], 2, ',', '.'); ?></td></tr>
+                <?php } ?>
+            </tbody>
+        </table>
+
+        <div class="resultado-acciones" style="margin-top: 20px;">
+            <a class="button button-outline" href="turno_caja_panel.php">Volver</a>
+        </div>
+    <?php } ?>
+
+    </div>
+    <?php include("footer.php"); ?>
+</body>
+</html>

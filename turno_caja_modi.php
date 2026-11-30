@@ -2,74 +2,62 @@
 require_once __DIR__ . '/auth.php';
 ?>
 <?php
-$fecha_actual = date('Y-m-d');
 if (isset($_REQUEST['id_turno'])) {
     $id_turno_caja = $_REQUEST['id_turno'];
     require_once("conexion.php"); //conexion a la bd
-    $registro= mysqli_query($conex, "SELECT id_turno, empleado_id, empleados.nombre, empleados.apellido, turno, turno_caja.fecha, total_recaudado
+    $registro= mysqli_query($conex, "SELECT id_turno, empleado_id, empleados.nombre, empleados.apellido, fecha_apertura, monto_inicial, estado, observaciones
     FROM turno_caja
     INNER JOIN empleados ON empleados.id_empleado = turno_caja.empleado_id
-    WHERE id_turno = $id_turno_caja")
-    or die ("problema en la consulta".mysqli_error($conex)); //mysqli_error me muestra un mensaje con el problema y su linea, "or die" es si sale bien no pasa nada, "O die" o te sale el mensaje error
-    if ($registro) {
-        $row_registro= mysqli_fetch_assoc($registro); //carga cada columna/campo como id, nombre, etc, lo guardad aca
-    } else {
-        echo 'error en la conexion';
-    }
-} 
+    WHERE id_turno = '$id_turno_caja'")
+    or die ("problema en la consulta".mysqli_error($conex));
+    $row_registro= mysqli_fetch_assoc($registro);
+}
 ?>
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modificar de Turno de Caja - Panadería M</title>
+    <title>Modificar Caja - Panadería M</title>
     <link rel="stylesheet" href="css/panaderia-moderna.css">
 </head>
 <body>
     <?php include("menu.php"); ?>
     <div class="container form-container" style="width: 600px">
-    <h2 style="text-align: center">Modificar Turno de Caja - Panadería M</h2>
-    <form action="modi_turno_caja.php" method="post" autocomplete="off" required>
-        
-        <label>ID Turno Caja:</label>
-        <input style="background:silver;" type="text" name="id_turno" value="<?php echo $row_registro['id_turno'];?>" readonly>
+    <h2 style="text-align: center">Modificar Caja - Panadería M</h2>
+
+    <?php if (!$row_registro || $row_registro['estado'] != 'ABIERTO') { ?>
+        <p style="text-align: center">Solo se puede modificar la caja abierta.</p>
+    <?php } else { ?>
+    <form action="modi_turno_caja.php" method="post" autocomplete="off">
+
+        <label>Caja N°:</label>
+        <input style="background:#F0E6D8;" type="text" name="id_turno" value="<?php echo $row_registro['id_turno'];?>" readonly>
         <br>
 
         <label>Empleado:</label>
-            <select name="id_empleado" required>
-                <?php
-                    include_once ('conexion.php'); 
-                    $resultado = mysqli_query($conex,"SELECT id_empleado, nombre, apellido FROM empleados Group by nombre"); 
-                    while ($row = mysqli_fetch_assoc($resultado)) { ?> 
-                        <option value="<?php echo $row['id_empleado'];?>" <?php if($row['id_empleado'] == $row_registro['empleado_id']){ echo 'selected';} ?>> <?php echo $row['nombre'] . ' ' . $row['apellido'];?> </option> 
-                    <?php
-                    }
-                ?>
-            </select>
+        <input style="background:#F0E6D8;" type="text" value="<?php echo $row_registro['nombre'] . ' ' . $row_registro['apellido']; ?>" readonly>
         <br>
 
-        <label>Turno:</label>
-            <select name="turno" required>
-                <option value="Mañana" <?php if($row_registro['turno'] == 'Mañana') echo 'selected'; ?>>Mañana</option>
-                <option value="Tarde" <?php if($row_registro['turno'] == 'Tarde') echo 'selected'; ?>>Tarde</option>
-            </select>
+        <label>Fecha de apertura:</label>
+        <input style="background:#F0E6D8;" type="text" value="<?php echo date('d/m/Y H:i', strtotime($row_registro['fecha_apertura'])); ?>" readonly>
         <br>
 
-        <label>Fecha:</label>
-        <input type="date" name="fecha" value="<?php echo $row_registro['fecha']; ?>" readonly>
+        <label>Monto inicial:</label>
+        <input style="background:#F0E6D8;" type="text" value="$<?php echo number_format($row_registro['monto_inicial'], 2, ',', '.'); ?>" readonly>
         <br>
 
-        <label>Total Recaudado:</label>
-        <input type="number" step="0.01" name="total_recaudado" value="<?php echo $row_registro['total_recaudado']; ?>" required>
+        <label>Observaciones:</label>
+        <input type="text" name="observaciones" maxlength="200" value="<?php echo $row_registro['observaciones']; ?>">
         <br>
 
         <input type="submit" name="enviar" value="Grabar">
         <input type="submit" value="Cancelar" form="volver">
     </form>
+    <?php } ?>
     <form action="turno_caja_panel.php" id="volver" method="post"></form>
-        </div>
+    </div>
     <?php include("footer.php"); ?>
 </body>
 </html>

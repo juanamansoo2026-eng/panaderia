@@ -2,49 +2,82 @@
 require_once __DIR__ . '/auth.php';
 ?>
 <?php
-if (isset($_REQUEST['enviar'])) { 
+if (isset($_REQUEST['enviar'])) {
     $descripcion = $_REQUEST['descripcion'];
     $categoria_gasto_id = $_REQUEST['categoria_gasto_id'];
     $monto = $_REQUEST['monto'];
-    $turno_id = $_REQUEST['turno_id'];
-    $empleado = $_REQUEST['empleado'];
-    $fecha = $_REQUEST['fecha'];
 
-    require_once("conexion.php"); 
+    require_once("conexion.php");
     mysqli_query($conex,"SET NAMES 'UTF8'");
 
-    // Guardar la información del turno en la base de datos
-    $resultado_alta = mysqli_query($conex, "INSERT INTO gastos_administrativos (turno_id, categoria_gasto_id, descripcion, monto, empleado, fecha, baja) 
-    VALUE ('$turno_id','$categoria_gasto_id','$descripcion','$monto','$empleado','$fecha',1)") 
-    or die ("problema en la consulta: " . mysqli_error($conex));
+    // CAJA ABIERTA Y USUARIO LOGUEADO
+    $caja = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_turno, monto_inicial FROM turno_caja WHERE estado = 'ABIERTO' ORDER BY id_turno DESC LIMIT 1"));
+    $usuario = mysqli_real_escape_string($conex, $_SESSION['username']);
+    $row_empleado = mysqli_fetch_assoc(mysqli_query($conex, "SELECT nombre, apellido FROM empleados WHERE username = '$usuario'"));
+    $categoria = mysqli_fetch_assoc(mysqli_query($conex, "SELECT nombre_categoria FROM categoria_gasto WHERE id_categoria_gasto = '$categoria_gasto_id'"));
 
-    if ($resultado_alta) {
-        $gastos_administrivos_grabado = mysqli_insert_id($conex);
-
-        $query_nombre_categoria = "SELECT nombre_categoria FROM categoria_gasto WHERE id_categoria_gasto = '$categoria_gasto_id'";
-        $row_nombre_categoria = mysqli_fetch_assoc(mysqli_query($conex, $query_nombre_categoria));    
-        $nombre_categoria = $row_nombre_categoria['nombre_categoria'];
-
-        $query_nombre_turno = "SELECT turno FROM turno_caja WHERE id_turno = '$turno_id'";
-        $row_nombre_turno = mysqli_fetch_assoc(mysqli_query($conex, $query_nombre_turno));    
-        $nombre_turno = $row_nombre_turno['turno'];
-
-        // Mostrar los detalles del turno registrado
-        echo '<h2>Descripcion del Gasto:</h2> ' . "<b>" . $descripcion . "</b>" . 
-        '<br> <h2>Categoria:</h2> ' . "<b>" . $nombre_categoria . "</b>" . 
-        '<br> <h2>Monto:</h2> ' . "<b>$ " . $monto . "</b>" . 
-        '<br> <h2>Turno:</h2> ' . "<b>" . $nombre_turno . "</b>" . 
-        '<br> <h2>Empleado:</h2> ' . "<b> " . $empleado . "</b>" . 
-        '<br> <h2>Fecha:</h2> ' . "<b>" . $fecha . "</b>" . 
-        '<br> <h2>Se guardó correctamente.</h2>';
-        ?>
-        <form action="gastos_administrativos_panel.php">
-            <input type="submit" value="Continuar">
-        </form>
-        <?php
+    $error = '';
+    if (!$caja) {
+        $error = 'No hay caja abierta.';
+    } elseif (!$categoria) {
+        $error = 'Elegí una categoría.';
+    } elseif ($descripcion == '') {
+        $error = 'Escribí la descripción.';
+    } elseif ($monto == '' || $monto <= 0) {
+        $error = 'El monto tiene que ser mayor a 0.';
     } else {
-        echo 'Error en el proceso';
+        $turno_id = $caja['id_turno'];
+
+        // EFECTIVO DISPONIBLE EN LA CAJA
+        $efectivo = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
+            (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$turno_id' AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas,
+            (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE turno_id = '$turno_id' AND estado_compra <> 'Anulado') AS compras,
+            (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE turno_id = '$turno_id') AS gastos"));
+        $disponible = $caja['monto_inicial'] + $efectivo['ventas'] - $efectivo['compras'] - $efectivo['gastos'];
+
+        if ($monto > $disponible) {
+            $error = 'No alcanza el efectivo de la caja ($' . number_format($disponible, 2, ',', '.') . ').';
+        }
+    }
+
+    if ($error == '') {
+        $empleado = $row_empleado['nombre'] . ' ' . $row_empleado['apellido'];
+
+        // GUARDAR EL GASTO (fecha, caja y empleado automáticos)
+        $resultado_alta = mysqli_query($conex, "INSERT INTO gastos_administrativos (turno_id, categoria_gasto_id, descripcion, monto, empleado, fecha, baja)
+        VALUE ('$turno_id','$categoria_gasto_id','$descripcion','$monto','$empleado', NOW(), 1)")
+        or die ("problema en la consulta: " . mysqli_error($conex));
     }
     mysqli_close($conex);
+    ?>
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Gasto - Panadería M</title>
+        <link rel="stylesheet" href="css/panaderia-moderna.css">
+    </head>
+    <body>
+        <?php include("menu.php"); ?>
+        <main class="container form-container resultado-container">
+            <?php if ($error == '') { ?>
+                <h2>Gasto registrado</h2>
+                <p style="text-align: center">
+                    <?php echo $descripcion . ' - ' . $categoria['nombre_categoria']; ?><br>
+                    $<?php echo number_format($monto, 2, ',', '.'); ?> - Caja N° <?php echo $turno_id; ?>
+                </p>
+            <?php } else { ?>
+                <h2>No se pudo registrar el gasto</h2>
+                <p style="text-align: center"><?php echo $error; ?></p>
+            <?php } ?>
+            <div class="resultado-acciones">
+                <a class="button" href="gastos_administrativos_panel.php">Continuar</a>
+            </div>
+        </main>
+        <?php include("footer.php"); ?>
+    </body>
+    </html>
+    <?php
 }
 ?>

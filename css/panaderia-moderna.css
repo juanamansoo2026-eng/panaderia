@@ -155,7 +155,6 @@ a:hover {
 
 .table-container {
     width: 98%;
-    max-width: 1600px;
     margin: 25px auto;
     background: var(--bakery-surface);
     padding: 24px;
@@ -457,4 +456,154 @@ input:focus, select:focus, textarea:focus {
         padding: 8px 10px;
         font-size: 0.85rem;
     }
+}
+
+/* ===== Tabla de empleados (se adapta a distintas resoluciones) ===== */
+.tabla-empleados th,
+.tabla-empleados td {
+    padding: 10px 8px;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.tabla-empleados th {
+    font-size: 0.78rem;
+    letter-spacing: 0;
+}
+
+.tabla-empleados td {
+    font-size: 0.88rem;
+}
+
+.tabla-empleados td[data-label="Email"] {
+    white-space: normal;
+    word-break: break-all;
+    min-width: 140px;
+}
+
+.tabla-empleados .select-estado {
+    margin: 0;
+    padding: 4px 6px;
+    font-size: 0.85rem;
+    width: auto;
+    min-width: 105px;
+}
+
+/* Botones de acciones: uno al lado del otro */
+.tabla-empleados .acciones {
+    display: flex !important;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+}
+
+.tabla-empleados .acciones form {
+    display: inline-block;
+    width: auto;
+    margin: 0;
+    padding: 0;
+}
+
+/* Hasta 1500px: se saca la columna Fecha Baja */
+@media (max-width: 1500px) {
+    .tabla-empleados th:nth-child(10),
+    .tabla-empleados td:nth-child(10) {
+        display: none;
+    }
+    .tabla-empleados th,
+    .tabla-empleados td {
+        padding: 9px 6px;
+    }
+    .tabla-empleados td {
+        font-size: 0.84rem;
+    }
+}
+
+/* Hasta 1300px: se saca también la columna Fecha Modificación */
+@media (max-width: 1300px) {
+    .tabla-empleados th:nth-child(9),
+    .tabla-empleados td:nth-child(9) {
+        display: none;
+    }
+    .tabla-empleados th {
+        font-size: 0.72rem;
+    }
+    .tabla-empleados td {
+        font-size: 0.8rem;
+    }
+}
+
+/* Hasta 1150px: se saca también la columna Email */
+@media (max-width: 1150px) {
+    .tabla-empleados th:nth-child(7),
+    .tabla-empleados td:nth-child(7) {
+        display: none;
+    }
+}
+
+/* Hasta 1000px: se saca también la columna Teléfono */
+@media (max-width: 1000px) {
+    .tabla-empleados th:nth-child(6),
+    .tabla-empleados td:nth-child(6) {
+        display: none;
+    }
+}
+
+/* Hasta 860px: se sacan también ID y DNI (si no entra, la tabla se desliza hacia el costado) */
+@media (max-width: 860px) {
+    .tabla-empleados th:nth-child(1),
+    .tabla-empleados td:nth-child(1),
+    .tabla-empleados th:nth-child(3),
+    .tabla-empleados td:nth-child(3) {
+        display: none;
+    }
+}
+
+/* Filtros y botones de los paneles en pantallas chicas: uno debajo del otro */
+@media (max-width: 768px) {
+    .div-filtros {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .div-filtros > div {
+        padding-top: 0 !important;
+    }
+    .div-filtros input,
+    .div-filtros select {
+        width: 100%;
+    }
+    .div-mayor {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+/* ===== Selector Activo / No Activo de todos los paneles ===== */
+select[onchange^="actualizarBaja"] {
+    width: auto !important;
+    min-width: 0 !important;
+    margin: 0 auto !important;
+    padding: 4px 26px 4px 12px !important;
+    font-size: 0.8rem !important;
+    font-weight: 600;
+    border-radius: 999px !important;
+    cursor: pointer;
+    color: var(--bakery-primary);
+    background-color: var(--bakery-row-hover);
+    border: 1px solid var(--bakery-border);
+}
+
+select[onchange^="actualizarBaja"]:has(option[value="0"]:checked) {
+    color: var(--bakery-text-muted);
+    background-color: var(--bakery-bg);
+    font-weight: 500;
+}
+
+select[onchange^="actualizarBaja"] option {
+    color: var(--bakery-text);
+    background: #FFFFFF;
 }
