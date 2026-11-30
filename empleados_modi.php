@@ -4,12 +4,12 @@ require_once __DIR__ . '/auth.php';
 <?php
 require_once("conexion.php");
 $row_registro = null;
-if (isset($_POST['id_empleado']) && ctype_digit((string) $_POST['id_empleado'])) {
+if (isset($_POST['id_empleado'])) {
     $id_empleado = $_POST['id_empleado'];
     $registro = mysqli_query($conex, "SELECT empleados.*, roles.nombre_rol
     FROM empleados
     INNER JOIN roles ON roles.id_rol = empleados.id_rol
-    WHERE id_empleado = $id_empleado")
+    WHERE id_empleado = '$id_empleado'")
     or die("problema en la consulta" . mysqli_error($conex));
     $row_registro = mysqli_fetch_assoc($registro);
 }

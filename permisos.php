@@ -50,7 +50,6 @@ $PAGINAS_LIBRES = ['page1', 'cambiar_clave', 'sin_permiso', 'actualizar_baja'];
 
 // Páginas cuyo nombre no alcanza para saber el módulo
 $PAGINAS_ESPECIALES = [
-    'nuevo_emple'                 => ['empleados', 'editar'],
     'modificar_emple'             => ['empleados', 'editar'],
     'empleados_clave'             => ['empleados', 'editar'],
     'empleados_panel_baja'        => ['empleados', 'ver'],

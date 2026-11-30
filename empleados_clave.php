@@ -7,13 +7,13 @@ require_once("conexion.php");
 // RESTABLECER CLAVE: genera una clave nueva, la guarda cifrada
 // y obliga al usuario a cambiarla en su próximo login
 
-if (!isset($_POST['id_empleado']) || !ctype_digit((string) $_POST['id_empleado'])) {
+if (!isset($_POST['id_empleado'])) {
     header("Location: empleados_panel.php");
     exit;
 }
 $id_empleado = $_POST['id_empleado'];
 
-$registro = mysqli_query($conex, "SELECT id_empleado, dni, apellido, nombre, username, baja FROM empleados WHERE id_empleado = $id_empleado")
+$registro = mysqli_query($conex, "SELECT id_empleado, dni, apellido, nombre, username, baja FROM empleados WHERE id_empleado = '$id_empleado'")
 or die("problema en la consulta" . mysqli_error($conex));
 $row_registro = mysqli_fetch_assoc($registro);
 if (!$row_registro) {
@@ -30,7 +30,7 @@ if (isset($_POST['Restablecer'])) {
     $hashedPassword = password_hash($claveNueva, PASSWORD_BCRYPT, ['cost' => 11]);
     $fecha_modi = date('Y-m-d');
 
-    mysqli_query($conex, "UPDATE empleados SET password = '$hashedPassword', fecha_modi = '$fecha_modi' WHERE id_empleado = $id_empleado")
+    mysqli_query($conex, "UPDATE empleados SET password = '$hashedPassword', fecha_modi = '$fecha_modi' WHERE id_empleado = '$id_empleado'")
     or die("problema en la consulta" . mysqli_error($conex));
 }
 ?>

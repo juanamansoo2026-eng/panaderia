@@ -8,14 +8,10 @@ if (isset($_REQUEST['Guardar'])) {
     $email = trim($_REQUEST['email']);
     $fecha_modi = date('Y-m-d');
 
-    if (!ctype_digit((string) $id_empleado) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        die('El correo no es válido.');
-    }
-
     require_once("conexion.php");
 
     $resultado_modi = mysqli_query($conex, "UPDATE empleados SET email = '$email', fecha_modi = '$fecha_modi'
-    WHERE id_empleado = $id_empleado")
+    WHERE id_empleado = '$id_empleado'")
     or die("problema en la consulta" . mysqli_error($conex));
 
     if ($resultado_modi) {

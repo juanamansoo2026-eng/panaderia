@@ -19,10 +19,8 @@ if (isset($_POST['enviar'])) {
     $id_rol = $_POST['id_rol'];
     $baja = $_POST['baja']; // 1 = Activo (Sí), 0 = No activo
 
-    if (!ctype_digit($dni)) {
-        $mensajeError = "El DNI tiene que ser numérico.";
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $mensajeError = "El correo no es válido.";
+    if ($dni == '' || $email == '') {
+        $mensajeError = "Complete el DNI y el correo.";
     } else {
         // USUARIO AUTOMÁTICO: apellido + primera letra del primer nombre
         $usuario_base = strtolower(str_replace(' ', '', $apellido) . substr($nombre, 0, 1));
@@ -101,7 +99,7 @@ if (isset($_POST['enviar'])) {
             </script>
 
             <h2 style="text-align: center">Alta de Usuario - Panadería M</h2>
-            <form action="nuevo_emple.php" method="post" autocomplete="off">
+            <form action="alta_empleados.php" method="post" autocomplete="off">
                 <label for="dni">DNI:</label>
                 <input type="number" id="dni" name="dni" min="1" required>
 

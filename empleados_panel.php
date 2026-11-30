@@ -83,7 +83,7 @@ require_once __DIR__ . '/auth.php';
 
             <div class="div-mayor">
                 <div class="b1">
-                    <a class="button" href="nuevo_emple.php">Nuevo Empleado</a>        
+                    <a class="button" href="alta_empleados.php">Nuevo Empleado</a>        
                 </div>
 
                 <div class="b1">
@@ -162,4 +162,4 @@ require_once __DIR__ . '/auth.php';
 
     <?php include("footer.php"); ?>
 </body>
-</html>
+</html>
