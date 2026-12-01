@@ -42,6 +42,7 @@ mysqli_close($conex);
                         <option value="todos" <?php if ($tipo == 'todos') echo 'selected'; ?>>Todos</option>
                         <option value="INGRESO" <?php if ($tipo == 'INGRESO') echo 'selected'; ?>>Ingresos</option>
                         <option value="EGRESO" <?php if ($tipo == 'EGRESO') echo 'selected'; ?>>Egresos</option>
+                        <option value="COMPRA" <?php if ($tipo == 'COMPRA') echo 'selected'; ?>>Compras</option>
                     </select>
                 </div>
                 <div>
@@ -53,15 +54,19 @@ mysqli_close($conex);
                     <input type="date" name="fecha_hasta" value="<?php echo $fecha_hasta; ?>">
                 </div>
                 <div>
-                    <button type="submit">FILTRAR</button>
-                    <a href="registros_financieros_panel.php" class="button button-outline">LIMPIAR</a>
+                    <button type="submit">Buscar</button>
+                    <a href="registros_financieros_panel.php" class="button button-outline">Limpiar</a>
                 </div>
             </form>
 
             <div class="div-mayor">
-                <div class="b1"></div>
                 <div class="b1">
-                    <a class="button button-outline" href="turno_caja_panel.php">Volver a Caja</a>
+                    <?php if (puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_alta.php')) { ?>
+                        <a class="button" href="registros_financieros_alta.php">Ingresar dinero</a>
+                    <?php } ?>
+                </div>
+                <div class="b1">
+                    <a class="button button-outline" href="turno_caja_panel.php">Volver</a>
                 </div>
             </div>
         </div>
@@ -88,9 +93,10 @@ mysqli_close($conex);
                     && ($fecha_desde == '' || $fecha >= $fecha_desde)
                     && ($fecha_hasta == '' || $fecha <= $fecha_hasta)) {
 
+                    // las COMPRA se pagan con el presupuesto de compras: se muestran pero no cambian el capital
                     if ($row_registros['tipo'] == 'INGRESO') {
                         $ingresos += $row_registros['monto'];
-                    } else {
+                    } elseif ($row_registros['tipo'] == 'EGRESO') {
                         $egresos += $row_registros['monto'];
                     }
             ?>
@@ -98,10 +104,15 @@ mysqli_close($conex);
                     <td><?php echo $row_registros['id_registro_financiero']; ?></td>
                     <td><?php echo date('d/m/Y H:i', strtotime($row_registros['fecha'])); ?></td>
                     <td><span class="bakery-badge"><?php echo $row_registros['tipo']; ?></span></td>
-                    <td><?php echo $row_registros['desripcion']; ?></td>
-                    <td class="num <?php echo ($row_registros['tipo'] == 'INGRESO') ? 'ingreso' : 'egreso'; ?>">
-                        <?php echo ($row_registros['tipo'] == 'INGRESO') ? '+' : '-'; ?>$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?>
-                    </td>
+                    <?php if ($row_registros['tipo'] == 'COMPRA') { ?>
+                        <td><?php echo $row_registros['desripcion']; ?> <small>(del presupuesto de compras)</small></td>
+                        <td class="num egreso">-$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?></td>
+                    <?php } else { ?>
+                        <td><?php echo $row_registros['desripcion']; ?></td>
+                        <td class="num <?php echo ($row_registros['tipo'] == 'INGRESO') ? 'ingreso' : 'egreso'; ?>">
+                            <?php echo ($row_registros['tipo'] == 'INGRESO') ? '+' : '-'; ?>$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?>
+                        </td>
+                    <?php } ?>
                 </tr>
             <?php
                 }

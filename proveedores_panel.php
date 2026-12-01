@@ -49,7 +49,7 @@ require_once __DIR__ . '/auth.php';
                 <form method="GET" action="proveedores_panel.php">
                     <div class="div-filtros">
 
-                        <!-- BUSCAR PROVEEDOR -->
+                        <!-- Buscar PROVEEDOR -->
                         <div>
                             <label for="buscar">Buscar proveedor:</label>
                             <input
@@ -61,7 +61,7 @@ require_once __DIR__ . '/auth.php';
                             >
                         </div>
 
-                        <!-- FILTRAR POR PROVINCIA -->
+                        <!-- Buscar POR PROVINCIA -->
                         <div>
                             <label for="provincia">Provincia:</label>
                             <select name="provincia" id="provincia">
@@ -81,7 +81,7 @@ require_once __DIR__ . '/auth.php';
                             </select>
                         </div>
 
-                        <!-- FILTRAR ESTADO -->
+                        <!-- Buscar ESTADO -->
                         <div>
                             <label for="estado">Estado:</label>
                             <select name="estado" id="estado">
@@ -100,10 +100,10 @@ require_once __DIR__ . '/auth.php';
                         <!-- BOTONES -->
                         <div style="padding-top: 30px;">
                             <button type="submit" class="button">
-                                BUSCAR
+                                Buscar
                             </button>
                             <a href="proveedores_panel.php" class="button button-outline">
-                                LIMPIAR
+                                Limpiar
                             </a>
                         </div>
                     </div>
@@ -113,12 +113,11 @@ require_once __DIR__ . '/auth.php';
             <div class="div-mayor">
                 <div class="b1">
                     <a class="button" href="proveedores_alta.php">Nuevo Proveedor</a>
-                    <a class="button" href="pedido_compra_panel.php"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10"/></svg> Compras a Proveedores</a>
-                    <a class="button" href="materia_prima_panel.php"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21V4m0 7c-3 0-5-2-5-5 3 0 5 2 5 5zm0 4c3 0 5-2 5-5-3 0-5 2-5 5z"/></svg> Materia Prima</a>
+                    <a class="button" href="pedido_compra_panel.php"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10"/></svg> Compras</a>
                 </div>
 
                 <div class="b1">
-                    <a class="button button-outline" href="page1.php">Volver al Menú</a>
+                    <a class="button button-outline" href="page1.php">Volver</a>
                 </div>
             </div>
         </div>
@@ -126,14 +125,9 @@ require_once __DIR__ . '/auth.php';
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Nombre</th>
-                    <th>Apellido</th>
+                    <th>Proveedor</th>
                     <th>Teléfono</th>
-                    <th>Razón Social</th>
-                    <th>Cuil</th>
                     <th>Provincia - Localidad</th>
-                    <th>¿Qué Vende?</th>
                     <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
@@ -153,14 +147,11 @@ require_once __DIR__ . '/auth.php';
                 ) {
                 ?>
                 <tr align="center">
-                    <td><?php echo htmlspecialchars($row_registros['id_proveedor']); ?></td>
-                    <td><strong><?php echo htmlspecialchars($row_registros['nombre']); ?></strong></td>
-                    <td><?php echo htmlspecialchars($row_registros['apellido']); ?></td>
+                    <td>
+                        <strong><?php echo htmlspecialchars($row_registros['apellido'] . ' ' . $row_registros['nombre']); ?></strong>
+                    </td>
                     <td><?php echo htmlspecialchars($row_registros['telefono']); ?></td>
-                    <td><?php echo htmlspecialchars($row_registros['razon_social']); ?></td>
-                    <td><?php echo htmlspecialchars($row_registros['cuil']); ?></td>
                     <td><?php echo htmlspecialchars($row_registros['provincia']); ?></td>
-                    <td><?php echo htmlspecialchars($row_registros['descripcion']); ?></td>
                     <td>
                         <select onchange="actualizarBaja('proveedor', <?php echo $row_registros['id_proveedor']; ?>, this.value)"
                         style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
@@ -173,6 +164,8 @@ require_once __DIR__ . '/auth.php';
                         </select>
                     </td>
                     <td>
+                        <div style="display:flex; gap:6px; justify-content:center;">
+                        <a class="button button-outline" style="padding: 5px 12px; margin: 0; font-size: 0.85rem; white-space: nowrap;" href="materia_prima_panel.php?proveedor=<?php echo $row_registros['id_proveedor']; ?>">Ver materias primas</a>
                         <form action="proveedores_modi.php" method="post" style="margin:0;">
                             <input type="hidden" name="id_proveedor" value="<?php echo $row_registros['id_proveedor']; ?>">
                             <button type="submit" class="table-action" title="Editar proveedor" aria-label="Editar proveedor">
@@ -182,6 +175,7 @@ require_once __DIR__ . '/auth.php';
                                 </svg>
                             </button>
                         </form>
+                        </div>
                     </td>
                 </tr>
                 <?php } ?>

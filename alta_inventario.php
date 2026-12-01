@@ -6,17 +6,49 @@ require_once __DIR__ . '/auth.php';
 if (isset($_REQUEST['enviar'])) { 
     // Obtiene los valores del formulario
     $nombre_mp = $_REQUEST['nombre_mp'];
-    $nombre_marca = $_REQUEST['nombre_marca']; 
     $cant_ingreso = $_REQUEST['cant_ingreso']; 
     $cant_salida = $_REQUEST['cant_salida'];
-    $stock_total = $_REQUEST['stock_total'];
     $fecha_modi = $_REQUEST['fecha_modi'];
 
     require_once("conexion.php"); 
     mysqli_query($conex, "SET NAMES 'UTF8'");
-    $resultado_alta = mysqli_query($conex, "INSERT INTO inventario (materia_prima_id, marca_id, cantidad_ingreso_mp, cantidad_salida_mp, stock_total, fecha_modi, baja) 
-    VALUES ('$nombre_mp', '$nombre_marca', '$cant_ingreso', '$cant_salida', '$stock_total', '$fecha_modi',1)") 
-    or die ("Problema en la consulta: ".mysqli_error($conex));
+
+    // LA MARCA SALE DE LA MATERIA PRIMA ELEGIDA
+    $row_mp = mysqli_fetch_assoc(mysqli_query($conex, "SELECT marca_id FROM materia_prima WHERE id_materia_prima = '$nombre_mp'"));
+    $nombre_marca = $row_mp['marca_id'];
+
+    // SI YA HAY UN REGISTRO ACTIVO DE ESA MATERIA PRIMA, SE SUMA AHÍ (un solo registro por materia prima)
+    $row_inv = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_inventario, stock_total FROM inventario
+    WHERE materia_prima_id = '$nombre_mp' AND marca_id = '$nombre_marca' AND baja = 1 ORDER BY id_inventario DESC LIMIT 1"));
+    if ($row_inv) {
+        $stock_total = $row_inv['stock_total'] + $cant_ingreso - $cant_salida;
+    } else {
+        $stock_total = $cant_ingreso - $cant_salida;
+    }
+
+    // NO SE PUEDE SACAR MÁS DE LO QUE HAY
+    if ($stock_total < 0) {
+        echo '<h2>No hay stock suficiente para esa salida.</h2>';
+        ?>
+        <form action="inventario_alta.php">
+            <input type="submit" value="Volver">
+        </form>
+        <?php
+        mysqli_close($conex);
+        exit();
+    }
+
+    if ($row_inv) {
+        $id_inventario = $row_inv['id_inventario'];
+        $resultado_alta = mysqli_query($conex, "UPDATE inventario SET cantidad_ingreso_mp = cantidad_ingreso_mp + '$cant_ingreso',
+        cantidad_salida_mp = cantidad_salida_mp + '$cant_salida', stock_total = '$stock_total', fecha_modi = '$fecha_modi'
+        WHERE id_inventario = '$id_inventario'")
+        or die ("Problema en la consulta: ".mysqli_error($conex));
+    } else {
+        $resultado_alta = mysqli_query($conex, "INSERT INTO inventario (materia_prima_id, marca_id, cantidad_ingreso_mp, cantidad_salida_mp, stock_total, fecha_modi, baja) 
+        VALUES ('$nombre_mp', '$nombre_marca', '$cant_ingreso', '$cant_salida', '$stock_total', '$fecha_modi',1)") 
+        or die ("Problema en la consulta: ".mysqli_error($conex));
+    }
 
     if ($resultado_alta) {
         // Obtiene el ID del último registro insertado

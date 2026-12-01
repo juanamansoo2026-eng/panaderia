@@ -2,106 +2,162 @@
 require_once __DIR__ . '/auth.php';
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Alta Pedido de Compra - Panadería M</title>
-    <script>
-        // Función para actualizar el precio, total de la compra y la marca
-        function actualizarPrecio() {
-            var cantidad = document.getElementById("cantidad").value;
-            var productoSeleccionado = document.getElementById("producto").options[document.getElementById("producto").selectedIndex];
-
-            // Obtener el precio del producto
-            var precio_unitario = productoSeleccionado.getAttribute("data-precio");
-            document.getElementById("precio").value = precio_unitario;
-
-            // Calcular el total
-            var total = cantidad * precio_unitario;
-            document.getElementById("total").value = total.toFixed(2); // Formato con 2 decimales
-
-            // Obtener la marca del producto seleccionado
-            var marca = productoSeleccionado.innerText.split(" - ")[1]; // Obtener la parte después del guion
-            document.getElementById("marca").value = marca; // Asignar la marca al campo de texto
-        }
-    </script>
+    <title>Nueva Compra - Panadería M</title>
     <link rel="stylesheet" href="css/panaderia-moderna.css">
 </head>
 <body>
     <?php include("menu.php"); ?>
-    <div class="container form-container" style="width: 600px">
-        <h2 style="text-align: center">Alta Pedido de Compra - Panadería M</h2>
+    <div class="container" style="max-width: 900px;">
+        <h2 style="text-align: center;">Registrar Nueva Compra - Panadería M</h2>
         <?php
             include_once ('conexion.php');
-            // CAJA ABIERTA (la compra se paga con esta caja)
-            $caja = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_turno FROM turno_caja WHERE estado = 'ABIERTO' ORDER BY id_turno DESC LIMIT 1"));
+            // LA COMPRA SE PAGA CON EL PRESUPUESTO DE COMPRAS (la caja solo queda como referencia)
+            $caja = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_turno FROM turno_caja ORDER BY id_turno DESC LIMIT 1"));
+            $presupuesto = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
+        (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'EGRESO' AND desripcion = 'Presupuesto de compras') -
+        (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'INGRESO' AND desripcion = 'Devolución de presupuesto de compras') -
+        (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE estado_compra <> 'Anulado'
+            AND EXISTS (SELECT 1 FROM registros_financieros WHERE tipo = 'COMPRA' AND desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))) AS disponible"));
         ?>
         <?php if (!$caja) { ?>
-            <p style="text-align: center">No hay caja abierta. Abrí la caja para comprar.</p>
+            <p style="text-align: center;">Todavía no hay ninguna caja registrada. Abrí una caja primero.</p>
             <div class="resultado-acciones"><a class="button" href="turno_caja_panel.php">Ir a Caja</a></div>
         <?php } else { ?>
-        <p style="text-align: center">Caja N° <?php echo $caja['id_turno']; ?> - Fecha: <?php echo date('d/m/Y H:i'); ?></p>
-        <form action="alta_pedido_compra.php" method="post" autocomplete="off" required>
+        <p style="text-align: center;">Presupuesto de compras disponible: <strong>$<?php echo number_format($presupuesto['disponible'], 2, ',', '.'); ?></strong></p>
 
-            <label>Proveedor:</label>
-            <select name="id_proveedor" required>
-                <?php
-                    include_once ('conexion.php'); 
-                    $resultado = mysqli_query($conex,"SELECT id_proveedor, nombre, apellido FROM proveedor Group by nombre"); 
-                ?>
-                <option value="">Seleccione..</option>
-                <?php
-                while ($row = mysqli_fetch_assoc($resultado)) { ?> 
-                    <option value="<?php echo $row['id_proveedor'];?>"> <?php echo $row['nombre'] . ' ' . $row['apellido'];?></option> 
-                <?php
-                }
-                ?>
-            </select>
-            <br>
+        <form action="alta_pedido_compra.php" method="post" autocomplete="off">
 
-            <label>Producto:</label>
-            <select name="id_materia_prima" id="producto" onchange="actualizarPrecio()" required>
-                <?php
-                include_once ('conexion.php');
-                $resultado = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp, precio, nombre_marca FROM materia_prima
-                                                            INNER JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
-                                                            ORDER BY nombre_mp" );
-                ?>
-                <option value="">Seleccione un producto</option>
-                <?php
-                while ($row = mysqli_fetch_assoc($resultado)) { ?>
-                    <option value="<?php echo $row['id_materia_prima']; ?>" data-precio="<?php echo $row['precio']; ?>"><?php echo $row['nombre_mp'] . " - " . $row['nombre_marca']; ?>
-                </option>
-                <?php
-                }
-                ?>
-            </select>
-            <br>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                <div>
+                    <label>Fecha:</label>
+                    <input type="text" value="<?php echo date('d/m/Y H:i'); ?>" readonly style="background:#F0E6D8;">
+                </div>
 
-            <label>Marca:</label>
-            <input type="text" name="marca_pc" id="marca" readonly>
-            <br>
+                <div>
+                    <label>Empleado:</label>
+                    <div style="padding:11px 16px; background:#F0E6D8; border-radius:8px; font-weight:600;"><?php echo htmlspecialchars($_SESSION['username']); ?></div>
+                </div>
 
-            <label>Cantidad:</label>
-            <input type="number" id="cantidad" name="cantidad" min="1" required oninput="actualizarPrecio()">
-            <br>
+                <div>
+                    <label for="proveedor">Proveedor:</label>
+                    <select name="id_proveedor" id="proveedor" onchange="filtrarProductos()" required>
+                        <?php
+                            $resultado = mysqli_query($conex,"SELECT id_proveedor, nombre, apellido FROM proveedor WHERE baja = 1 ORDER BY apellido"); 
+                        ?>
+                        <option value="">Seleccione..</option>
+                        <?php while ($row = mysqli_fetch_assoc($resultado)) { ?> 
+                            <option value="<?php echo $row['id_proveedor'];?>"> <?php echo $row['apellido'] . ' ' . $row['nombre'];?></option> 
+                        <?php } ?>
+                    </select>
+                </div>
+            </div>
 
-            <label>Precio Unitario:</label>
-            <input type="text" id="precio" name="precio" readonly>
-            <br>
+            <h3 style="color: var(--bakery-dark); margin-top: 25px;">Detalle de la Compra</h3>
+            <table id="tablaCompra" style="margin-top: 10px;">
+                <thead>
+                    <tr>
+                        <th>Materia Prima</th>
+                        <th style="width: 120px;">Cantidad</th>
+                        <th style="width: 120px;">P. Unitario</th>
+                        <th style="width: 130px;">Subtotal</th>
+                        <th style="width: 100px;">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="materia-row">
+                        <td>
+                            <select name="id_materia_prima[]" class="materia" required style="margin-bottom:0;">
+                                <?php
+                                $resultado = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp, precio, nombre_marca, proveedor_id FROM materia_prima
+                                                                            INNER JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
+                                                                            ORDER BY nombre_mp" );
+                                ?>
+                                <option value="">Primero elegí el proveedor</option>
+                                <?php while ($row = mysqli_fetch_assoc($resultado)) { ?>
+                                    <option value="<?php echo $row['id_materia_prima']; ?>" data-proveedor="<?php echo $row['proveedor_id']; ?>" hidden data-precio="<?php echo $row['precio']; ?>"><?php echo $row['nombre_mp'] . " - " . $row['nombre_marca']; ?></option>
+                                <?php } ?>
+                            </select>
+                        </td>
+                        <td><input type="number" name="cantidad[]" class="cantidad" value="1" min="1" required style="margin-bottom:0;"></td>
+                        <td><input type="text" class="precio" value="0" readonly style="margin-bottom:0; background:#F0E6D8;"></td>
+                        <td><input type="text" class="subtotal" value="0" readonly style="margin-bottom:0; background:#F0E6D8; font-weight:600;"></td>
+                        <td align="center"><button type="button" class="eliminar button-danger" style="padding: 5px 12px; margin:0;">Eliminar</button></td>
+                    </tr>
+                    <tr>
+                        <th colspan="3" style="text-align: right;">Total Compra ($):</th>
+                        <td colspan="2"><input type="text" id="total" value="0" readonly style="margin-bottom:0; font-weight:bold; color:var(--bakery-primary); font-size:1.1rem; background:#FFF8EE;"></td>
+                    </tr>
+                </tbody>
+            </table>
 
-            <label>Total Compra:</label>
-            <input type="text" id="total" name="total" readonly>
-            <br>
-
-
-            <input type="submit" name="enviar" value="Grabar">
-            <input type="submit" value="Cancelar" form="volver">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
+                <button type="button" id="agregarMateria" class="button-outline">+ Agregar Otra Materia Prima</button>
+                <div>
+                    <button type="submit" name="enviar"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Confirmar Compra</button>
+                    <a class="button button-outline" href="pedido_compra_panel.php">Cancelar</a>
+                </div>
+            </div>
         </form>
-        <form action="pedido_compra_panel.php" id="volver" method="post"></form>
         <?php } ?>
+        <?php mysqli_close($conex); ?>
     </div>
+    <?php if ($caja) { ?>
+    <script>
+    // Muestra en cada fila solo las materias primas del proveedor elegido
+    function filtrarProductos() {
+        var proveedor = document.getElementById("proveedor").value;
+        var selects = document.querySelectorAll(".materia");
+        selects.forEach(function (select) {
+            for (var i = 1; i < select.options.length; i++) {
+                select.options[i].hidden = (select.options[i].getAttribute("data-proveedor") != proveedor);
+            }
+            select.value = "";
+        });
+        calcularTotales();
+    }
+
+    // Precio, subtotal de cada fila y total de la compra
+    function calcularTotales() {
+        var total = 0;
+        document.querySelectorAll(".materia-row").forEach(function (fila) {
+            var select = fila.querySelector(".materia");
+            var precio = parseFloat(select.options[select.selectedIndex].getAttribute("data-precio")) || 0;
+            var cantidad = parseFloat(fila.querySelector(".cantidad").value) || 0;
+            fila.querySelector(".precio").value = precio.toFixed(2);
+            fila.querySelector(".subtotal").value = (precio * cantidad).toFixed(2);
+            total += precio * cantidad;
+        });
+        document.getElementById("total").value = total.toFixed(2);
+    }
+
+    document.getElementById("tablaCompra").addEventListener("change", calcularTotales);
+    document.getElementById("tablaCompra").addEventListener("input", calcularTotales);
+
+    // Agregar otra fila igual a la primera
+    document.getElementById("agregarMateria").addEventListener("click", function () {
+        var nuevaFila = document.querySelector(".materia-row").cloneNode(true);
+        nuevaFila.querySelector(".materia").value = "";
+        nuevaFila.querySelector(".cantidad").value = 1;
+        var filaTotal = document.getElementById("total").closest("tr");
+        filaTotal.parentNode.insertBefore(nuevaFila, filaTotal);
+        calcularTotales();
+    });
+
+    // Eliminar una fila (siempre queda una)
+    document.getElementById("tablaCompra").addEventListener("click", function (e) {
+        if (e.target.classList.contains("eliminar")) {
+            if (document.querySelectorAll(".materia-row").length > 1) {
+                e.target.closest("tr").remove();
+                calcularTotales();
+            }
+        }
+    });
+    </script>
+    <?php } ?>
     <?php include("footer.php"); ?>
 </body>
 </html>

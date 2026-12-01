@@ -182,3 +182,17 @@
         font-size: 13px;
     }
 }
+
+
+/* ESTILO CLÁSICO (01/12/2026): menú plano. Para volver, borrar este bloque. */
+.nav-class { box-shadow: none !important; background: #4E2C1B !important; background-image: none !important; }
+.link::after { display: none !important; }
+.logo:hover, .img-logos:hover, .btnwapp:hover { transform: none !important; }
+.link, .nav-user, .brand-link { font-family: Verdana, Arial, Helvetica, sans-serif !important; }
+.link:hover { text-decoration: underline !important; }
+
+/* ESTILO INTERMEDIO (01/12/2026): para volver al clásico, borrar este bloque. */
+.link, .nav-user, .brand-link { font-family: 'Poppins', Verdana, Arial, sans-serif !important; }
+
+/* Nav en tono caramelo (01/12/2026) */
+.nav-class { background: #96532F !important; }

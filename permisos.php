@@ -54,7 +54,6 @@ $PAGINAS_LIBRES = ['page1', 'cambiar_clave', 'sin_permiso', 'actualizar_baja'];
 $PAGINAS_ESPECIALES = [
     'modificar_emple'             => ['empleados', 'editar'],
     'empleados_clave'             => ['empleados', 'editar'],
-    'empleados_panel_baja'        => ['empleados', 'ver'],
     'ventas_pdf'                  => ['ventas', 'ver'],
     'cierre_turno_caja'           => ['caja', 'editar'],
     'turno_caja_cierre'           => ['caja', 'editar'],
@@ -67,6 +66,10 @@ $PAGINAS_ESPECIALES = [
     'pedido_compra_pdf'           => ['compras', 'ver'],
     'pedido_compra_anular'        => ['anular_compras', 'editar'],
     'anular_pedido_compra'        => ['anular_compras', 'editar'],
+    'proveedores_materias_panel'  => ['proveedores', 'ver'],
+    'proveedores_historial'       => ['proveedores', 'ver'],
+    'inventario_salida'           => ['inventario', 'editar'],
+    'salida_inventario'           => ['inventario', 'editar'],
 ];
 
 // Nombre base de la tabla/página -> módulo
@@ -83,6 +86,7 @@ $MODULO_DE_BASE = [
     'marca'                  => 'materia_prima',
     'proveedores'            => 'proveedores',
     'pedido_compra'          => 'compras',
+    'registros_financieros'  => 'finanzas',
 ];
 
 // Devuelve [modulo, accion] de una página (accion = 'ver' o 'editar'), o null si no se reconoce

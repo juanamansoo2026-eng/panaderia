@@ -55,28 +55,22 @@ if (isset($_REQUEST['id_inventario'])) {
             <select name="nombre_mp" required>
                 <?php
                     include_once('conexion.php'); 
-                    $resultado = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp FROM materia_prima"); 
+                    $resultado = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp, nombre_marca FROM materia_prima
+                    INNER JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
+                    ORDER BY nombre_mp, nombre_marca"); 
                     while ($row = mysqli_fetch_assoc($resultado)) {?> 
-                        <option value="<?php echo $row['id_materia_prima'];?>" <?php if($row['id_materia_prima'] == $row_registro['materia_prima_id']){ echo 'selected';} ?>> <?php echo htmlspecialchars($row['nombre_mp']);?> </option> 
-                    <?php } ?>
-            </select>
-
-            <label>Marca:</label>
-            <select name="nombre_marca" required>
-                <?php
-                    $resultado_m = mysqli_query($conex, "SELECT id_marca, nombre_marca FROM marca_mp"); 
-                    while ($row = mysqli_fetch_assoc($resultado_m)) {?> 
-                        <option value="<?php echo $row['id_marca'];?>" <?php if($row['id_marca'] == $row_registro['marca_id']){ echo 'selected';} ?>> <?php echo htmlspecialchars($row['nombre_marca']);?> </option> 
+                        <option value="<?php echo $row['id_materia_prima'];?>" <?php if($row['id_materia_prima'] == $row_registro['materia_prima_id']){ echo 'selected';} ?>> <?php echo htmlspecialchars($row['nombre_mp'] . ' - ' . $row['nombre_marca']);?> </option> 
                     <?php }
                     mysqli_close($conex);
                 ?>
             </select>
 
-            <label>Cantidad de Ingreso (+):</label>
-            <input type="number" step="1" name="cant_ingreso" value="0" required>
+
+            <!-- EL INGRESO LO HACEN SOLO LAS COMPRAS -->
+            <input type="hidden" name="cant_ingreso" value="0">
 
             <label>Cantidad de Salida (-):</label>
-            <input type="number" step="1" name="cant_salida" value="0" required>
+            <input type="number" step="1" min="0" name="cant_salida" value="0" required>
 
             <label>Stock Total Resultante:</label>
             <input type="number" step="1" name="stock_total" value="<?php echo htmlspecialchars($row_registro['stock_total']);?>" readonly style="background:#F0E6D8; font-weight:bold; color:var(--bakery-primary);">

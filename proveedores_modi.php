@@ -48,9 +48,6 @@ if (isset($_REQUEST['id_proveedor'])) {
             
             <label>Provincia:</label>
             <input type="text" name="provincia" maxlength="50" value="<?php echo htmlspecialchars($row_registro['provincia']); ?>">
-            
-            <label>¿Qué Vende?:</label>
-            <input type="text" name="descripcion" maxlength="50" value="<?php echo htmlspecialchars($row_registro['descripcion']); ?>">
 
             <div style="text-align: center; margin-top: 20px;">
                 <button type="submit" name="enviar"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Guardar Cambios</button>

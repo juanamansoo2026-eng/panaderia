@@ -27,7 +27,7 @@ if (isset($_REQUEST['enviar'])) {
         $totales = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
             (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado') AS ventas_total,
             (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas_efectivo,
-            (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE turno_id = '$id_turno' AND estado_compra <> 'Anulado') AS compras,
+            (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE turno_id = '$id_turno' AND estado_compra <> 'Anulado' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))) AS compras,
             (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE turno_id = '$id_turno') AS gastos"));
         $total_recaudado = $totales['ventas_total'];
         $esperado = $caja['monto_inicial'] + $totales['ventas_efectivo'] - $totales['compras'] - $totales['gastos'];

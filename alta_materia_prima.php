@@ -13,30 +13,35 @@ if (isset($_REQUEST['enviar'])) {
     require_once("conexion.php"); 
     mysqli_query($conex,"SET NAMES 'UTF8'");
     $resultado_alta= mysqli_query($conex,"INSERT INTO materia_prima (proveedor_id, nombre_mp, marca_id, precio) 
-    VALUE ('$apellido_prov','$nombre','$marca','$precio')") 
-    or die ("problema en la consulta".mysqli_error($conex));
+    VALUE ('$apellido_prov','$nombre','$marca','$precio')");
 
-    if ($resultado_alta) { // crea un if para verificar si la consulta se ejecutó correctamente
-        $materia_prima_grabado= mysqli_insert_id($conex); 
-
-        $query_marca = "SELECT nombre_marca FROM marca_mp WHERE id_marca = '$marca'";
-        $resultado_marca = mysqli_query($conex, $query_marca);
-        $row_marca = mysqli_fetch_assoc($resultado_marca);
-        $nombre_marca = $row_marca['nombre_marca']; // Nombre de la materia prima
-
-        echo '<h2>La Materia Prima:</h2> ' . "<b>" . $nombre . "</b>" . 
-        '<br> <h2>Marca:</h2> ' . "<b>" . $nombre_marca . "</b>" . 
-        '<br> <h2>Precio:</h2> ' . "<b>$ " . $precio . "</b>" . 
-        '<br> <h2>Se guardó correctamente.</h2>'; // Muestra un mensaje confirmando que el registro se guardó y muestra el ID del registro con el que se grabo
-        ?>
-        <form action="materia_prima_panel.php">
-            <input type="submit" value="Continuar">
-        </form>
-        <?php
-    
-    
+    if ($resultado_alta) { // si se grabó, vuelve al listado de materias primas del proveedor
+        mysqli_close($conex);
+        header('location: materia_prima_panel.php?proveedor=' . $apellido_prov);
+        exit();
     } else {
-        echo 'error en el proceso';
+        ?>
+        <!DOCTYPE html>
+        <html lang="es">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Error al guardar la Materia Prima - Panadería M</title>
+            <link rel="stylesheet" href="css/panaderia-moderna.css">
+        </head>
+        <body>
+            <?php include("menu.php"); ?>
+            <main class="container form-container resultado-container">
+                <h2>No se pudo registrar la materia prima</h2>
+                <div class="mensaje error" role="alert">Ocurrió un error. Revisá los datos e intentá de nuevo.</div>
+                <div class="resultado-acciones">
+                    <a class="button button-outline" href="materia_prima_alta.php?proveedor=<?php echo htmlspecialchars($apellido_prov); ?>">Volver al formulario</a>
+                </div>
+            </main>
+            <?php include("footer.php"); ?>
+        </body>
+        </html>
+        <?php
     }
     mysqli_close($conex);
 }

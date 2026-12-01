@@ -313,7 +313,7 @@ td input[type="image"]:hover {
     background: rgba(184, 92, 40, 0.2);
 }
 
-button.table-action {
+.table-action {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -329,12 +329,12 @@ button.table-action {
     box-shadow: none;
 }
 
-button.table-action:hover {
+.table-action:hover {
     color: #FFFFFF !important;
     background: var(--bakery-primary) !important;
 }
 
-button.table-action svg {
+.table-action svg {
     display: block;
     width: 20px;
     height: 20px;
@@ -607,3 +607,151 @@ select[onchange^="actualizarBaja"] option {
     color: var(--bakery-text);
     background: #FFFFFF;
 }
+
+/* ============================================================
+   ESTILO CLÁSICO (01/12/2026): más simple, menos moderno.
+   Pisa lo de arriba. Para volver al diseño anterior, borrar
+   desde acá hasta el final (copia en _respaldo_diseno_2026-12-01).
+   ============================================================ */
+body {
+    font-family: Verdana, Arial, Helvetica, sans-serif !important;
+    font-size: 14px;
+    background: #EFE9DF !important;
+}
+*, *::before, *::after {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: none !important;
+}
+h1, h2, h3, h4, h5, h6 {
+    font-family: Verdana, Arial, Helvetica, sans-serif !important;
+    letter-spacing: normal !important;
+}
+h2 { font-size: 1.4rem !important; }
+h2::after { display: none !important; }
+h3 { font-size: 1.1rem !important; }
+
+.container, div.container, .table-container {
+    border: 1px solid #8C7B6B !important;
+    background: #FFFFFF !important;
+}
+
+/* Botones planos y cuadrados */
+button, .button, input[type="submit"], input[type="button"], a.button {
+    background: #6B3E26 !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    border: 1px solid #3E2316 !important;
+    font-family: Verdana, Arial, Helvetica, sans-serif !important;
+    font-weight: normal !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    transform: none !important;
+}
+button:hover, .button:hover, input[type="submit"]:hover, a.button:hover {
+    background: #4E2C1B !important;
+    transform: none !important;
+}
+.button-outline, a.button-outline, button.button-outline, .button.button-outline, a.button.button-outline {
+    background: #E6DCCD !important;
+    color: #3E2316 !important;
+    border: 1px solid #8C7B6B !important;
+}
+.button-outline:hover, a.button-outline:hover, .button.button-outline:hover, a.button.button-outline:hover {
+    background: #D6C8B4 !important;
+}
+.button-danger, button.button-danger {
+    background: #9E2A2A !important;
+    border-color: #6E1C1C !important;
+}
+.table-action {
+    background: #E6DCCD !important;
+    border: 1px solid #8C7B6B !important;
+}
+
+/* Campos */
+input, select, textarea {
+    border: 1px solid #8C7B6B !important;
+    background-color: #FFFFFF;
+    font-family: Verdana, Arial, Helvetica, sans-serif !important;
+}
+input:focus, select:focus, textarea:focus {
+    outline: 1px solid #6B3E26 !important;
+}
+
+/* Tablas con grilla */
+table {
+    border-collapse: collapse !important;
+    border: 1px solid #8C7B6B !important;
+}
+th {
+    background: #6B3E26 !important;
+    background-image: none !important;
+    color: #FFFFFF !important;
+    border: 1px solid #3E2316 !important;
+    text-transform: none !important;
+    letter-spacing: normal !important;
+    font-weight: bold !important;
+}
+td {
+    border: 1px solid #C9BBA8 !important;
+}
+tr:hover td { background: #F5EFE6 !important; transform: none !important; }
+
+.bakery-badge {
+    background: transparent !important;
+    border: 1px solid #8C7B6B !important;
+    color: #3E2316 !important;
+}
+
+/* Tarjetas del Inicio */
+.dashboard-card { border: 1px solid #8C7B6B !important; }
+.dashboard-card:hover { transform: none !important; }
+.icon-badge { background: #E6DCCD !important; }
+
+/* ============================================================
+   ESTILO INTERMEDIO (01/12/2026): un toque más moderno que el
+   clásico. Para volver al clásico, borrar desde acá hasta el final.
+   ============================================================ */
+body, h1, h2, h3, h4, h5, h6, button, .button, a.button, input, select, textarea {
+    font-family: 'Poppins', Verdana, Arial, sans-serif !important;
+}
+h2 { font-weight: 600 !important; }
+.container, div.container, .table-container, .dashboard-card {
+    border-radius: 8px !important;
+    border-color: #D6C8B4 !important;
+    box-shadow: 0 1px 4px rgba(62, 35, 22, 0.10) !important;
+}
+button, .button, a.button, input[type="submit"], input[type="button"], .table-action {
+    border-radius: 5px !important;
+    transition: background-color 0.15s !important;
+}
+input, select, textarea { border-radius: 4px !important; border-color: #C9BBA8 !important; }
+.icon-badge { border-radius: 8px !important; }
+.bakery-badge { border-radius: 4px !important; }
+table { border-radius: 6px !important; overflow: hidden; border-collapse: separate !important; border-spacing: 0 !important; border-color: #D6C8B4 !important; }
+th { border: none !important; border-right: 1px solid #5A3320 !important; }
+td { border: none !important; border-bottom: 1px solid #E6DCCD !important; }
+.dashboard-card:hover { box-shadow: 0 3px 10px rgba(62, 35, 22, 0.16) !important; }
+/* Tono naranja más claro, sin grises (01/12/2026) */
+body { background: #FBF3EA !important; }
+.container, div.container, .table-container, .dashboard-card { border-color: #F0D5BC !important; }
+.icon-badge { background: #FDE8D6 !important; }
+button, .button, input[type="submit"], input[type="button"], a.button {
+    background: #A8613A !important;
+    border-color: #8A4D2C !important;
+}
+button:hover, .button:hover, input[type="submit"]:hover, a.button:hover { background: #8F5030 !important; }
+.button-outline, a.button-outline, button.button-outline, .button.button-outline, a.button.button-outline, .table-action {
+    background: #FDEBDC !important;
+    color: #8A4318 !important;
+    border-color: #EBC3A2 !important;
+}
+.button-outline:hover, a.button-outline:hover, .button.button-outline:hover, a.button.button-outline:hover { background: #F9DCC4 !important; }
+input, select, textarea { border-color: #EBC9AC !important; }
+th { background: #A8613A !important; border-right-color: #96532F !important; }
+td { border-bottom-color: #F6E2D0 !important; }
+tr:hover td { background: #FFF6EE !important; }
+table { border-color: #F0D5BC !important; }
+.bakery-badge { border-color: #EBC3A2 !important; color: #8A4318 !important; }

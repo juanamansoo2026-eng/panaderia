@@ -37,13 +37,13 @@ require_once __DIR__ . '/auth.php';
                 <form method="GET" action="clientes_panel.php">
                     <div class="div-filtros">
                         
-                        <!-- BUSCAR CLIENTE -->
+                        <!-- Buscar CLIENTE -->
                         <div>
                             <label for="buscar">Buscar cliente:</label>
                             <input type="text" name="buscar" id="buscar" placeholder="Buscar por nombre o apellido..." value="<?php echo htmlspecialchars($buscar); ?>">
                         </div>
 
-                        <!-- FILTRAR ESTADO -->
+                        <!-- Buscar ESTADO -->
                         <div>
                             <label for="estado">Estado:</label>
                             <select name="estado" id="estado">
@@ -55,8 +55,8 @@ require_once __DIR__ . '/auth.php';
 
                         <!-- BOTONES -->
                         <div style="padding-top: 30px;">
-                            <button type="submit" class="button">BUSCAR</button>
-                            <a href="clientes_panel.php" class="button button-outline">LIMPIAR</a>
+                            <button type="submit" class="button">Buscar</button>
+                            <a href="clientes_panel.php" class="button button-outline">Limpiar</a>
                         </div>
                     </div>
                 </form>
@@ -68,7 +68,7 @@ require_once __DIR__ . '/auth.php';
                 </div>
 
                 <div class="b1">
-                    <a class="button button-outline" href="page1.php">Volver al Menú</a>
+                    <a class="button button-outline" href="page1.php">Volver</a>
                 </div>
             </div>
         </div>

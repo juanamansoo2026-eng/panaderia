@@ -52,7 +52,7 @@ require_once __DIR__ . '/auth.php';
                 <form method="GET" action="productos_panel.php">
                     <div class="div-filtros">
 
-                        <!-- BUSCAR POR NOMBRE -->
+                        <!-- Buscar POR NOMBRE -->
                         <div>
                             <label for="nombre">Nombre del producto:</label>
                             <input
@@ -64,7 +64,7 @@ require_once __DIR__ . '/auth.php';
                             >
                         </div>
 
-                        <!-- FILTRAR POR TIPO -->
+                        <!-- Buscar POR TIPO -->
                         <div>
                             <label for="tipo">Tipo:</label>
                             <select name="tipo" id="tipo">
@@ -96,7 +96,7 @@ require_once __DIR__ . '/auth.php';
                             </select>
                         </div>
 
-                        <!-- FILTRAR ESTADO -->
+                        <!-- Buscar ESTADO -->
                         <div>
                             <label for="estado">Estado:</label>
                             <select name="estado" id="estado">
@@ -115,10 +115,10 @@ require_once __DIR__ . '/auth.php';
                         <!-- BOTONES -->
                         <div style="padding-top: 30px;">
                             <button type="submit" class="button">
-                                BUSCAR
+                                Buscar
                             </button>
                             <a href="productos_panel.php" class="button button-outline">
-                                LIMPIAR
+                                Limpiar
                             </a>
                         </div>
                     </div>
@@ -131,7 +131,7 @@ require_once __DIR__ . '/auth.php';
                 </div>
 
                 <div class="b1">
-                    <a class="button button-outline" href="page1.php">Volver al Menú</a>
+                    <a class="button button-outline" href="page1.php">Volver</a>
                 </div>
             </div>
         </div>

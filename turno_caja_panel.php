@@ -23,7 +23,7 @@ $registros = mysqli_query($conex, "SELECT id_turno, empleado_id, empleados.nombr
     fecha_apertura, fecha_cierre, monto_inicial, total_recaudado, monto_final, estado,
     (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE ventas.turno_caja_id = turno_caja.id_turno AND estado_venta <> 'Anulado') AS ventas_total,
     (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE ventas.turno_caja_id = turno_caja.id_turno AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas_efectivo,
-    (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE pedido_compra.turno_id = turno_caja.id_turno AND estado_compra <> 'Anulado') AS compras,
+    (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE pedido_compra.turno_id = turno_caja.id_turno AND estado_compra <> 'Anulado' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))) AS compras,
     (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE gastos_administrativos.turno_id = turno_caja.id_turno) AS gastos
     FROM turno_caja
     INNER JOIN empleados ON empleados.id_empleado = turno_caja.empleado_id
@@ -109,7 +109,6 @@ mysqli_close($conex);
                     <a class="button" href="ventas_alta.php">Nueva Venta</a>
                     <a class="button" href="pedido_compra_alta.php">Nueva Compra</a>
                     <a class="button" href="gastos_administrativos_alta.php">Nuevo Gasto</a>
-                    <a class="button button-outline" href="turno_caja_modi.php?id_turno=<?php echo $caja_abierta['id_turno']; ?>">Editar</a>
                     <a class="button button-outline" href="turno_caja_cierre.php?id_turno=<?php echo $caja_abierta['id_turno']; ?>">Cerrar Caja</a>
                 <?php } else { ?>
                     <a class="button" href="turno_caja_alta.php">Abrir Caja</a>
@@ -146,17 +145,19 @@ mysqli_close($conex);
                     <input type="date" name="fecha_hasta" value="<?php echo $fecha_hasta; ?>">
                 </div>
                 <div>
-                    <button type="submit">FILTRAR</button>
-                    <a href="turno_caja_panel.php" class="button button-outline">LIMPIAR</a>
+                    <button type="submit">Buscar</button>
+                    <a href="turno_caja_panel.php" class="button button-outline">Limpiar</a>
                 </div>
             </form>
 
             <div class="div-mayor">
                 <div class="b1">
+                    <?php if (puedo('ventas')) { ?><a class="button button-outline" href="ventas_panel.php?caja=<?php echo $caja_abierta ? $caja_abierta['id_turno'] : ''; ?>">Ver Ventas</a><?php } ?>
+                    <?php if (puedo('compras')) { ?><a class="button button-outline" href="pedido_compra_panel.php">Ver Compras</a><?php } ?>
                     <a class="button button-outline" href="registros_financieros_panel.php">Registros Financieros</a>
                 </div>
                 <div class="b1">
-                    <a class="button button-outline" href="page1.php">Volver al Menú</a>
+                    <a class="button button-outline" href="page1.php">Volver</a>
                 </div>
             </div>
         </div>
@@ -206,7 +207,17 @@ mysqli_close($conex);
                     <td class="num"><?php echo $abierta ? '-' : '$' . number_format($row_registros['monto_final'], 2, ',', '.'); ?></td>
                     <td><span class="bakery-badge"><?php echo $abierta ? 'Abierta' : 'Cerrada'; ?></span></td>
                     <td align="center">
+                        <div style="display:flex; gap:6px; justify-content:center; align-items:center;">
                         <a class="button <?php if (!$abierta) echo 'button-outline'; ?>" style="padding: 5px 14px; margin: 0;" href="turno_caja_cierre.php?id_turno=<?php echo $row_registros['id_turno']; ?>"><?php echo $abierta ? 'Cerrar' : 'Ver'; ?></a>
+                        <?php if ($abierta) { ?>
+                            <a class="table-action" href="turno_caja_modi.php?id_turno=<?php echo $row_registros['id_turno']; ?>" title="Editar observaciones" aria-label="Editar">
+                                <svg width="22px" height="22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </a>
+                        <?php } ?>
+                        </div>
                     </td>
                 </tr>
             <?php

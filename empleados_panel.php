@@ -46,12 +46,12 @@ require_once __DIR__ . '/auth.php';
             <div>
                 <form method="GET" action="empleados_panel.php">
                     <div class="div-filtros">
-                        <!-- BUSCAR EMPLEADO -->
+                        <!-- Buscar EMPLEADO -->
                         <div>
                             <label for="buscar">Buscar empleado:</label>
                             <input type="text" name="buscar" id="buscar" placeholder="Nombre, apellido o usuario..." value="<?php echo htmlspecialchars($buscar); ?>">
                         </div>
-                        <!-- FILTRAR ROL -->
+                        <!-- Buscar ROL -->
                         <div>
                             <label for="rol">Rol:</label>
                             <select name="rol" id="rol">
@@ -63,7 +63,7 @@ require_once __DIR__ . '/auth.php';
                                 <?php } ?>
                             </select>
                         </div>
-                        <!-- FILTRAR ESTADO -->
+                        <!-- Buscar ESTADO -->
                         <div>
                             <label for="estado">Estado:</label>
                             <select name="estado" id="estado">
@@ -74,8 +74,8 @@ require_once __DIR__ . '/auth.php';
                         </div>
                         <!-- BOTONES -->
                         <div style="padding-top: 30px;">
-                            <button type="submit" class="button">BUSCAR</button>
-                            <a href="empleados_panel.php" class="button button-outline">LIMPIAR</a>
+                            <button type="submit" class="button">Buscar</button>
+                            <a href="empleados_panel.php" class="button button-outline">Limpiar</a>
                         </div>
                     </div>
                 </form>
@@ -87,7 +87,7 @@ require_once __DIR__ . '/auth.php';
                 </div>
 
                 <div class="b1">
-                    <a class="button button-outline" href="page1.php">Volver al Menú</a>
+                    <a class="button button-outline" href="page1.php">Volver</a>
                 </div>
             </div>
         </div>

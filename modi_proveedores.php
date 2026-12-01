@@ -12,12 +12,11 @@ if (isset($_REQUEST['enviar'])){
     $razon_social = $_REQUEST['razon_social'];
     $cuil = $_REQUEST['cuil'];
     $provincia = $_REQUEST['provincia'];
-    $descripcion = $_REQUEST['descripcion'];
 
     require_once("conexion.php");
     
     $resultado_modi = mysqli_query($conex,"UPDATE proveedor SET nombre = '$nombre', apellido = '$apellido', 
-    telefono = '$telefono', razon_social = '$razon_social', cuil = '$cuil', provincia = '$provincia', descripcion = '$descripcion' 
+    telefono = '$telefono', razon_social = '$razon_social', cuil = '$cuil', provincia = '$provincia' 
     WHERE id_proveedor = $id_proveedor ") 
     or die ("problema en la consulta".mysqli_error($conex));
     if ($resultado_modi){

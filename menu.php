@@ -37,32 +37,29 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
     <section class="menu menu-desktop">
         <ul class="ul-links">
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>page1.php">Inicio</a></li>
-            <?php if (puedo('empleados')) { ?>
-            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>empleados_panel.php">Empleados</a></li>
+            <?php if (puedo('ventas')) { ?>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>ventas_panel.php">Ventas</a></li>
+            <?php } ?>
+            <?php if (puedo('caja')) { ?>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>turno_caja_panel.php">Caja</a></li>
             <?php } ?>
             <?php if (puedo('clientes')) { ?>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>clientes_panel.php">Clientes</a></li>
             <?php } ?>
-            <?php if (puedo('proveedores')) { ?>
-            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>proveedores_panel.php">Proveedores</a></li>
-            <?php } ?>
             <?php if (puedo('productos')) { ?>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>productos_panel.php">Productos</a></li>
-            <?php } ?>
-            <?php if (puedo('gastos')) { ?>
-            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>gastos_administrativos_panel.php">Gastos Administrativos</a></li>
             <?php } ?>
             <?php if (puedo('inventario')) { ?>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>inventario_panel.php">Inventario</a></li>
             <?php } ?>
-            <?php if (puedo('ventas')) { ?>
-            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>ventas_panel.php">Ventas</a></li>
+            <?php if (puedo('proveedores')) { ?>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>proveedores_panel.php">Proveedores</a></li>
             <?php } ?>
-            <?php if (puedo('compras')) { ?>
-            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>pedido_compra_panel.php">Compras</a></li>
+            <?php if (puedo('gastos')) { ?>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>gastos_administrativos_panel.php">Gastos Administrativos</a></li>
             <?php } ?>
-            <?php if (puedo('caja')) { ?>
-            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>turno_caja_panel.php">Caja</a></li>
+            <?php if (puedo('empleados')) { ?>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>empleados_panel.php">Empleados</a></li>
             <?php } ?>
         </ul>
     </section>

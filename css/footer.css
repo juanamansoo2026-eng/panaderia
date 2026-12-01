@@ -24,3 +24,7 @@ footer p:last-child {
     font-weight: 600;
     color: #D97706;
 }
+/* Footer en tono caramelo (01/12/2026) */
+footer { background-color: #96532F; border-top: 3px solid #7A4426; box-shadow: none; }
+.footer { color: #FDEBDC; }
+footer p:last-child { color: #FFFFFF; }

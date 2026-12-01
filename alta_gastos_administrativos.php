@@ -31,7 +31,7 @@ if (isset($_REQUEST['enviar'])) {
         // EFECTIVO DISPONIBLE EN LA CAJA
         $efectivo = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
             (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$turno_id' AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas,
-            (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE turno_id = '$turno_id' AND estado_compra <> 'Anulado') AS compras,
+            (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE turno_id = '$turno_id' AND estado_compra <> 'Anulado' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))) AS compras,
             (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE turno_id = '$turno_id') AS gastos"));
         $disponible = $caja['monto_inicial'] + $efectivo['ventas'] - $efectivo['compras'] - $efectivo['gastos'];
 

@@ -159,3 +159,48 @@ h3 {
         padding: 25px;
     }
 }
+/* ============================================================
+   ESTILO INTERMEDIO (01/12/2026): igual que el resto del sistema.
+   Para volver al login anterior, borrar desde acá hasta el final
+   (copia en _respaldo_diseno_2026-12-01).
+   ============================================================ */
+body { background: #EFE9DF; }
+.container {
+    border-radius: 8px;
+    border: 1px solid #D6C8B4;
+    box-shadow: 0 1px 4px rgba(62, 35, 22, 0.10);
+}
+.container h2 { font-size: 22px; font-weight: 600; }
+.container input[type="text"],
+.container input[type="password"] {
+    border: 1px solid #C9BBA8;
+    border-radius: 4px;
+    background-color: #FFFFFF;
+    transition: none;
+}
+.container input[type="text"]:focus,
+.container input[type="password"]:focus {
+    border-color: #6B3E26;
+    box-shadow: none;
+    outline: 1px solid #6B3E26;
+}
+.container button, .boton {
+    border-radius: 5px;
+    background: #6B3E26;
+    border: 1px solid #3E2316;
+    box-shadow: none;
+    font-weight: 500;
+    transition: background-color 0.15s;
+}
+.container button:hover, .boton:hover {
+    background: #4E2C1B;
+    transform: none;
+    box-shadow: none;
+}
+.mensaje { border-radius: 4px; }
+/* Tono naranja más claro (01/12/2026) */
+body { background: #FBF3EA; }
+.container { border-color: #F0D5BC; }
+.container input[type="text"], .container input[type="password"] { border-color: #EBC9AC; }
+.container button, .boton { background: #A8613A; border-color: #8A4D2C; }
+.container button:hover, .boton:hover { background: #8F5030; }

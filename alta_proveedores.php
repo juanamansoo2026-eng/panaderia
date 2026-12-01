@@ -10,7 +10,7 @@ if (isset($_REQUEST['enviar'])) {
     $razon_social=$_REQUEST['razon_social'];
     $cuil=$_REQUEST['cuil'];
     $provincia=$_REQUEST['provincia'];
-    $descripcion=$_REQUEST['descripcion'];    
+    $descripcion=''; // lo que vende ahora se ve en sus materias primas
 
     require_once("conexion.php"); 
     mysqli_query($conex,"SET NAMES 'UTF8'");

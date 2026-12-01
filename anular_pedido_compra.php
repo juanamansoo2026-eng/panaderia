@@ -54,9 +54,14 @@ if (isset($_REQUEST['anular'])) {
                 WHERE id_inventario = '$id_inventario'");
         }
 
-        // DEVOLVER LA PLATA: si la caja está abierta, la compra deja de restar en la caja.
-        // Si la caja ya se cerró, la plata vuelve al capital.
-        if ($ok && $compra['estado_caja'] == 'CERRADO') {
+        // DEVOLVER LA PLATA:
+        // - pagada con el presupuesto de compras: al quedar Anulado, el presupuesto se libera solo
+        // - pagada con el capital, o con una caja que ya se cerró: vuelve al capital
+        // - pagada con una caja que sigue abierta: deja de restar en esa caja
+        $marca_compra = mysqli_fetch_assoc(mysqli_query($conex, "SELECT tipo FROM registros_financieros
+            WHERE desripcion = 'Compra #$id_pedido_compra'"));
+        $vuelve_al_capital = ($marca_compra && $marca_compra['tipo'] == 'EGRESO') || (!$marca_compra && $compra['estado_caja'] == 'CERRADO');
+        if ($ok && $vuelve_al_capital) {
             $total = $compra['total'];
             $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
             VALUE ('INGRESO','$total','Anulación compra #$id_pedido_compra', NOW())");

@@ -12,19 +12,6 @@ $fecha_actual = date('Y-m-d');
     <link rel="stylesheet" href="css/panaderia-moderna.css">
     <title>Alta de Inventario - Panadería M</title>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-        function actualizarStock() {
-            var ingreso = parseInt(document.getElementsByName('cant_ingreso')[0].value) || 0;
-            var salida = parseInt(document.getElementsByName('cant_salida')[0].value) || 0;
-            var stockTotal = ingreso - salida;
-            document.getElementsByName('stock_total')[0].value = stockTotal;
-        }
-
-        window.onload = function() {
-            document.getElementsByName('cant_ingreso')[0].addEventListener('input', actualizarStock);
-            document.getElementsByName('cant_salida')[0].addEventListener('input', actualizarStock);
-        };
-    </script>
 </head>
 <body>
     <?php include("menu.php"); ?>
@@ -37,35 +24,23 @@ $fecha_actual = date('Y-m-d');
                 <option value="">Seleccione una materia prima...</option>
                 <?php
                     include_once('conexion.php'); 
-                    $resultado = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp FROM materia_prima"); 
+                    $resultado = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp, nombre_marca FROM materia_prima
+                    INNER JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
+                    ORDER BY nombre_mp, nombre_marca"); 
                     while ($row = mysqli_fetch_assoc($resultado)) {
                 ?>
-                    <option value="<?php echo $row['id_materia_prima']; ?>"><?php echo htmlspecialchars($row['nombre_mp']); ?></option> 
-                <?php } ?>
-            </select>
-
-            <label>Marca:</label>
-            <select name="nombre_marca" required>
-                <option value="">Seleccione una marca...</option>
-                <?php
-                    $resultado_m = mysqli_query($conex, "SELECT id_marca, nombre_marca FROM marca_mp"); 
-                    while ($row = mysqli_fetch_assoc($resultado_m)) {
-                ?>
-                    <option value="<?php echo $row['id_marca']; ?>"><?php echo htmlspecialchars($row['nombre_marca']); ?></option> 
-                <?php
-                    }
+                    <option value="<?php echo $row['id_materia_prima']; ?>"><?php echo htmlspecialchars($row['nombre_mp'] . ' - ' . $row['nombre_marca']); ?></option> 
+                <?php }
                     mysqli_close($conex);
                 ?>
             </select>
 
+
             <label>Cantidad de Ingreso:</label>
-            <input type="number" step="1" name="cant_ingreso" value="0" required>
+            <input type="number" step="1" min="0" name="cant_ingreso" value="0" required>
 
             <label>Cantidad de Salida:</label>
-            <input type="number" step="1" name="cant_salida" value="0" required>
-
-            <label>Stock Total (Calculado Auto):</label>
-            <input type="number" step="1" name="stock_total" value="0" readonly style="background:#F0E6D8; font-weight:bold; color:var(--bakery-primary);">
+            <input type="number" step="1" min="0" name="cant_salida" value="0" required>
 
             <label>Fecha Modificación:</label>
             <input type="date" name="fecha_modi" value="<?php echo $fecha_actual; ?>" readonly style="background:#F0E6D8;">

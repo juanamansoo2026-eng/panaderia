@@ -6,19 +6,49 @@ require_once __DIR__ . '/auth.php';
 
     require_once("conexion.php");
 
-    $registros = mysqli_query($conex, "SELECT id_inventario, materia_prima_id,
+    $registros = mysqli_query($conex, "SELECT id_inventario, materia_prima_id, inventario.marca_id,
     materia_prima.nombre_mp, marca_mp.nombre_marca,
     cantidad_ingreso_mp, cantidad_salida_mp, stock_total,
     fecha_modi, baja
     FROM inventario
     INNER JOIN marca_mp ON marca_mp.id_marca = inventario.marca_id
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = inventario.materia_prima_id
-    ORDER BY baja DESC, id_inventario ASC")
+    WHERE inventario.baja = 1
+    ORDER BY id_inventario ASC")
     or die("Problema en la consulta " . mysqli_error($conex));
 
     // BUSCADOR Y FILTRO    
     $buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : ''; // isset() comprueba si existe, $_GET obtiene el texto que pusimos, ? indica si existe se ejecuta antes de los :, trim() elimina los espacios, : indica falso y '' deja vacío, : si no pongo nada, '' muestra vacio.
     $estado = isset($_GET['estado']) ? $_GET['estado'] : 'todos'; // isset() comprueba si existe el estado, $_GET obtiene el estado seleccionado que pusimos, ? indica verdadero, : indica falso y 'todos' establece el estado predeterminado.
+
+    // VER LOS REGISTROS DE UNA MATERIA PRIMA Y MARCA (si viene vacío se muestra el resumen)
+    $materia = isset($_GET['materia']) ? $_GET['materia'] : '';
+    $marca = isset($_GET['marca']) ? $_GET['marca'] : '';
+
+    // RESUMEN: una fila por materia prima y marca, sumando el stock de los registros activos
+    $resumen = [];
+    while ($row = mysqli_fetch_assoc($registros)) {
+        $clave = $row['materia_prima_id'] . '-' . $row['marca_id'];
+        if (!isset($resumen[$clave])) {
+            $resumen[$clave] = [
+                'materia_prima_id' => $row['materia_prima_id'],
+                'marca_id' => $row['marca_id'],
+                'nombre_mp' => $row['nombre_mp'],
+                'nombre_marca' => $row['nombre_marca'],
+                'stock' => 0,
+                'fecha_modi' => $row['fecha_modi'],
+                'cantidad' => 0
+            ];
+        }
+        if ($row['baja'] == 1) {
+            $resumen[$clave]['stock'] += $row['stock_total'];
+        }
+        if ($row['fecha_modi'] > $resumen[$clave]['fecha_modi']) {
+            $resumen[$clave]['fecha_modi'] = $row['fecha_modi'];
+        }
+        $resumen[$clave]['cantidad']++;
+    }
+    mysqli_data_seek($registros, 0); // vuelve al principio para recorrer los registros otra vez
 
     mysqli_close($conex);
 ?>
@@ -38,13 +68,15 @@ require_once __DIR__ . '/auth.php';
     <div class="table-container">
         <div style="text-align: center; margin-bottom: 20px;">
             <h2>Inventario de Materia Prima - Panadería M</h2>
+
+            <?php if ($materia == '') { ?>
             
-            <!-- BUSCAR Y FILTRAR -->
+            <!-- Buscar Y Buscar -->
             <div>
                 <form method="GET" action="inventario_panel.php">
                     <div class="div-filtros">
 
-                        <!-- BUSCAR MATERIA PRIMA -->
+                        <!-- Buscar MATERIA PRIMA -->
                         <div>
                             <label for="buscar">Buscar materia prima:</label>
                             <input
@@ -56,30 +88,13 @@ require_once __DIR__ . '/auth.php';
                             >
                         </div>
 
-                        <!-- FILTRAR ESTADO -->
-                        <div>
-                            <label for="estado">Estado:</label>
-
-                            <select name="estado" id="estado">
-                                <option value="todos" <?php if($estado == 'todos') echo 'selected'; ?>>
-                                    Todos
-                                </option>
-                                <option value="1" <?php if($estado == '1') echo 'selected'; ?>>
-                                    Activos
-                                </option>
-                                <option value="0" <?php if($estado == '0') echo 'selected'; ?>>
-                                    Inactivos
-                                </option>
-                            </select>
-                        </div>
-
                         <!-- BOTONES -->
                         <div style="padding-top: 30px;">
                             <button type="submit" class="button">
-                                BUSCAR
+                                Buscar
                             </button>
                             <a href="inventario_panel.php" class="button button-outline">
-                                LIMPIAR
+                                Limpiar
                             </a>
                         </div>
                     </div>
@@ -88,13 +103,44 @@ require_once __DIR__ . '/auth.php';
 
             <div class="div-mayor">
                 <div class="b1">
-                    <a class="button" href="inventario_alta.php">Nuevo Registro</a>
-                </div>
-                <div class="b1">
-                    <a class="button button-outline" href="page1.php">Volver al Menú</a>
+                    <a class="button button-outline" href="page1.php">Volver</a>
                 </div>
             </div>
 
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Materia Prima</th>
+                    <th>Marca</th>
+                    <th>Stock Total</th>
+                    <th>Última Modificación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($resumen as $fila) { ?>
+                <?php if ($buscar == '' || stripos($fila['nombre_mp'], $buscar) === 0) { ?>
+                <tr align="center">
+                    <td><strong><?php echo htmlspecialchars($fila['nombre_mp']); ?></strong></td>
+                    <td><?php echo htmlspecialchars($fila['nombre_marca']); ?></td>
+                    <td><strong style="color:var(--bakery-primary); font-size:1.05rem;"><?php echo $fila['stock']; ?></strong></td>
+                    <td><?php echo htmlspecialchars($fila['fecha_modi']); ?></td>
+                    <td><a class="button button-outline" style="padding: 5px 12px; margin: 0; font-size: 0.85rem; white-space: nowrap;" href="inventario_salida.php?materia=<?php echo $fila['materia_prima_id']; ?>&marca=<?php echo $fila['marca_id']; ?>">Registrar salida</a></td>
+                </tr>
+                <?php } ?>
+            <?php } ?>
+            </tbody>
+        </table>
+
+            <?php } else { ?>
+            <!-- REGISTROS DE UNA MATERIA PRIMA Y MARCA -->
+            <div class="div-mayor">
+                <div class="b1">
+                    <a class="button button-outline" href="inventario_panel.php">Volver</a>
+                </div>
+            </div>
         </div>
 
         <table>
@@ -116,6 +162,7 @@ require_once __DIR__ . '/auth.php';
                 <?php
                 // COMPROBAR BUSCADOR Y FILTRO
                 if (
+                    $row_registros['materia_prima_id'] == $materia && $row_registros['marca_id'] == $marca && // muestra solo la materia prima y marca elegidas
                     ($buscar == '' || stripos($row_registros['nombre_mp'], $buscar) === 0) && // == compara si está vacío el campo, || significa "o", stripos() busca el texto, [] accede al elemento del array o contiene lo que pusimos y === 0 comprueba que comience al principio.
                     ($estado == 'todos' || $row_registros['baja'] == $estado) // "todos" comprueba si el estado es "todos", || significa "o", [] accede al elemento del array de la bd y comprueba si el estado $estado coincide con el que elegeimo.
                 ) { // Si se cumplen las condiciones, se muestra el registro en la tabla.
@@ -155,8 +202,8 @@ require_once __DIR__ . '/auth.php';
             <?php } ?>
 
             </tbody>
-            </tbody>
         </table>
+            <?php } ?>
     </div>
 
     <?php include("footer.php"); ?>

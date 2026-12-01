@@ -52,7 +52,7 @@ require_once __DIR__ . '/auth.php';
 
                     <div class="div-filtros">
 
-                        <!-- FILTRAR POR CATEGORIA -->
+                        <!-- Buscar POR CATEGORIA -->
                         <div>
                             <label for="categoria">Categoría:</label>
 
@@ -100,7 +100,7 @@ require_once __DIR__ . '/auth.php';
                             >
                         </div>
 
-                        <!-- FILTRAR ESTADO -->
+                        <!-- Buscar ESTADO -->
                         <div>
                             <label for="estado">Estado:</label>
 
@@ -125,11 +125,11 @@ require_once __DIR__ . '/auth.php';
                         <div style="padding-top: 30px;">
 
                             <button type="submit" class="button">
-                                BUSCAR
+                                Buscar
                             </button>
 
                             <a href="gastos_administrativos_panel.php" class="button button-outline">
-                                LIMPIAR
+                                Limpiar
                             </a>
 
                         </div>
@@ -145,7 +145,7 @@ require_once __DIR__ . '/auth.php';
                 </div>
 
                 <div class="b1">
-                    <a class="button button-outline" href="page1.php">Volver al Menú</a>
+                    <a class="button button-outline" href="page1.php">Volver</a>
                 </div>
             </div>
         </div>
