@@ -65,8 +65,8 @@ if (isset($_REQUEST['enviar'])) {
         mysqli_query($conex, "START TRANSACTION");
 
         // VENTA (número, fecha, usuario, caja y estado automáticos)
-        $ok = mysqli_query($conex,"INSERT INTO ventas (cliente_id, empleado_id, turno_caja_id, subtotal, descuento, total, forma_pago, fecha, estado_venta, baja)
-        VALUES ('$cliente_id', '$empleado_id', '$turno_caja_id', '$subtotal', '$descuento', '$total', '$forma_pago', NOW(), 'Confirmado', 1)");
+        $ok = mysqli_query($conex,"INSERT INTO ventas (cliente_id, empleado_id, turno_caja_id, subtotal, descuento, total, forma_pago, fecha, estado_venta)
+        VALUES ('$cliente_id', '$empleado_id', '$turno_caja_id', '$subtotal', '$descuento', '$total', '$forma_pago', NOW(), 'Confirmado')");
         $ventas_id = mysqli_insert_id($conex);
 
         // DETALLE
@@ -80,8 +80,8 @@ if (isset($_REQUEST['enviar'])) {
         if ($ok) {
             mysqli_query($conex, "COMMIT");
         } else {
+            $error = 'No se pudo guardar la venta. ' . mysqli_error($conex);
             mysqli_query($conex, "ROLLBACK");
-            $error = 'No se pudo guardar la venta.';
         }
     }
     mysqli_close($conex);
