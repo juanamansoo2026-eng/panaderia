@@ -47,11 +47,6 @@ $tablas = [
         'campo' => 'id_proveedor',
         'fecha_baja' => false
     ],
-    'gasto' => [
-        'tabla' => 'gastos_administrativos',
-        'campo' => 'id_gasto',
-        'fecha_baja' => false
-    ],
     'inventario' => [
         'tabla' => 'inventario',
         'campo' => 'id_inventario',
@@ -76,7 +71,6 @@ $modulos = [
     'cliente'    => 'clientes',
     'producto'   => 'productos',
     'proveedor'  => 'proveedores',
-    'gasto'      => 'gastos',
     'inventario' => 'inventario',
     'ventas'     => 'ventas'
 ];
@@ -127,6 +121,7 @@ if ($tablas[$tipo]['fecha_baja']) {
 if ($stmt && $stmt->execute()) {
 
     if ($stmt->affected_rows > 0) {
+
         echo 'success';
     } else {
         // Puede ser que el registro ya tuviera ese estado.

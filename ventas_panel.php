@@ -109,6 +109,7 @@ require_once __DIR__ . '/auth.php';
                         <!-- BOTONES Buscar Y Limpiar -->
                         <div style="padding-top: 30px;">
                             <button type="submit" class="button">Buscar</button>
+                            <button type="submit" class="button" formaction="ventas_historial_pdf.php" formtarget="_blank">Historial PDF</button>
                             <a href="ventas_panel.php" class="button button-outline">Limpiar</a>
                         </div>
                     </div>

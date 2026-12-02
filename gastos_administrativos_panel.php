@@ -28,6 +28,9 @@ require_once __DIR__ . '/auth.php';
     ) or die("Problema en la consulta: " . mysqli_error($conex));
 
     mysqli_close($conex);
+
+    // PERMISOS DEL USUARIO
+    $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'gastos_administrativos_anular.php');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -103,21 +106,10 @@ require_once __DIR__ . '/auth.php';
                         <!-- Buscar ESTADO -->
                         <div>
                             <label for="estado">Estado:</label>
-
                             <select name="estado" id="estado">
-
-                                <option value="todos" <?php if($estado == 'todos') echo 'selected'; ?>>
-                                    Todos
-                                </option>
-
-                                <option value="1" <?php if($estado == '1') echo 'selected'; ?>>
-                                    Activos
-                                </option>
-
-                                <option value="0" <?php if($estado == '0') echo 'selected'; ?>>
-                                    Inactivos
-                                </option>
-
+                                <option value="todos" <?php if($estado == 'todos') echo 'selected'; ?>>Todos</option>
+                                <option value="1" <?php if($estado == '1') echo 'selected'; ?>>Confirmados</option>
+                                <option value="0" <?php if($estado == '0') echo 'selected'; ?>>Anulados</option>
                             </select>
                         </div>
 
@@ -127,6 +119,7 @@ require_once __DIR__ . '/auth.php';
                             <button type="submit" class="button">
                                 Buscar
                             </button>
+                            <button type="submit" class="button" formaction="gastos_administrativos_historial_pdf.php" formtarget="_blank">Historial PDF</button>
 
                             <a href="gastos_administrativos_panel.php" class="button button-outline">
                                 Limpiar
@@ -157,7 +150,6 @@ require_once __DIR__ . '/auth.php';
                     <th>Descripción</th>
                     <th>Categoría</th>
                     <th>Monto</th>
-                    <th>Turno</th>
                     <th>Empleado</th>
                     <th>Fecha</th>
                     <th>Estado</th>
@@ -170,7 +162,7 @@ require_once __DIR__ . '/auth.php';
                 // COMPROBAR LOS FILTROS
                 if (
                     ($categoria == '' || $row_registros['categoria_gasto_id'] == $categoria) &&
-                    ($fecha_desde == '' || $row_registros['fecha'] >= $fecha_desde) &&
+                    ($fecha_desde == '' || date('Y-m-d', strtotime($row_registros['fecha'])) >= $fecha_desde) &&
                     ($fecha_hasta == '' || date('Y-m-d', strtotime($row_registros['fecha'])) <= $fecha_hasta) &&
                     ($estado == 'todos' || $row_registros['baja'] == $estado)
                 ) {
@@ -180,30 +172,13 @@ require_once __DIR__ . '/auth.php';
                     <td><strong><?php echo htmlspecialchars($row_registros['descripcion']); ?></strong></td>
                     <td><?php echo htmlspecialchars($row_registros['nombre_categoria']); ?></td>
                     <td><strong style="color:var(--bakery-danger);">$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?></strong></td>
-                    <td><?php echo htmlspecialchars($row_registros['turno']); ?></td>
                     <td><?php echo htmlspecialchars($row_registros['empleado']); ?></td>
-                    <td><?php echo htmlspecialchars($row_registros['fecha']); ?></td>
+                    <td><?php echo date('d/m/Y H:i', strtotime($row_registros['fecha'])); ?></td>
+                    <td><span class="bakery-badge"><?php echo ($row_registros['baja'] == 1) ? 'Confirmado' : 'Anulado'; ?></span></td>
                     <td>
-                        <select onchange="actualizarBaja('gasto', <?php echo $row_registros['id_gasto']; ?>, this.value)"
-                        style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
-                            <option value="1" <?php echo ($row_registros['baja'] == 1) ? 'selected' : ''; ?>>
-                                Activo
-                            </option>
-                            <option value="0" <?php echo ($row_registros['baja'] == 0) ? 'selected' : ''; ?>>
-                                No Activo
-                            </option>
-                        </select>
-                    </td>
-                    <td>
-                        <form action="gastos_administrativos_modi.php" method="post" style="margin:0;">
-                            <input type="hidden" name="id_gasto" value="<?php echo $row_registros['id_gasto']; ?>">
-                            <button type="submit" class="table-action" title="Editar gasto" aria-label="Editar gasto">
-                                <svg width="22px" height="22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                                </svg>
-                            </button>
-                        </form>
+                        <?php if ($row_registros['baja'] == 1 && $puede_anular) { ?>
+                            <a href="gastos_administrativos_anular.php?id_gasto=<?php echo $row_registros['id_gasto']; ?>">Anular</a>
+                        <?php } else { echo '-'; } ?>
                     </td>
                 </tr>
                 <?php } ?>

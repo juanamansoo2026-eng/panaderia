@@ -34,6 +34,9 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
         <img class="logo" src="<?php echo $prefix; ?>img/logo_panaderia.png" alt="Panader&iacute;a M">
         <span>Panader&iacute;a "M"</span>
     </a>
+    <!-- MENÚ EN CELULAR: el botón ☰ abre y cierra la lista (sin JavaScript) -->
+    <input type="checkbox" id="menu-toggle" class="menu-toggle">
+    <label for="menu-toggle" class="menu-boton" title="Menú" aria-label="Abrir menú">&#9776;</label>
     <section class="menu menu-desktop">
         <ul class="ul-links">
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>page1.php">Inicio</a></li>

@@ -24,7 +24,7 @@ $registros = mysqli_query($conex, "SELECT id_turno, empleado_id, empleados.nombr
     (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE ventas.turno_caja_id = turno_caja.id_turno AND estado_venta <> 'Anulado') AS ventas_total,
     (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE ventas.turno_caja_id = turno_caja.id_turno AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas_efectivo,
     (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE pedido_compra.turno_id = turno_caja.id_turno AND estado_compra <> 'Anulado' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))) AS compras,
-    (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE gastos_administrativos.turno_id = turno_caja.id_turno) AS gastos
+    (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE gastos_administrativos.turno_id = turno_caja.id_turno AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Gasto #', gastos_administrativos.id_gasto)) AND gastos_administrativos.baja = 1) AS gastos
     FROM turno_caja
     INNER JOIN empleados ON empleados.id_empleado = turno_caja.empleado_id
     ORDER BY id_turno DESC")
@@ -108,7 +108,6 @@ mysqli_close($conex);
                 <?php if ($caja_abierta) { ?>
                     <a class="button" href="ventas_alta.php">Nueva Venta</a>
                     <a class="button" href="pedido_compra_alta.php">Nueva Compra</a>
-                    <a class="button" href="gastos_administrativos_alta.php">Nuevo Gasto</a>
                     <a class="button button-outline" href="turno_caja_cierre.php?id_turno=<?php echo $caja_abierta['id_turno']; ?>">Cerrar Caja</a>
                 <?php } else { ?>
                     <a class="button" href="turno_caja_alta.php">Abrir Caja</a>
@@ -154,7 +153,7 @@ mysqli_close($conex);
                 <div class="b1">
                     <?php if (puedo('ventas')) { ?><a class="button button-outline" href="ventas_panel.php?caja=<?php echo $caja_abierta ? $caja_abierta['id_turno'] : ''; ?>">Ver Ventas</a><?php } ?>
                     <?php if (puedo('compras')) { ?><a class="button button-outline" href="pedido_compra_panel.php">Ver Compras</a><?php } ?>
-                    <a class="button button-outline" href="registros_financieros_panel.php">Registros Financieros</a>
+                    <a class="button button-outline" href="registros_financieros_panel.php">Ver Capital</a>
                 </div>
                 <div class="b1">
                     <a class="button button-outline" href="page1.php">Volver</a>

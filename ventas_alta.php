@@ -22,7 +22,8 @@ $username = isset($_SESSION['username']) ? htmlspecialchars((string) $_SESSION['
 // Pre-fetch product options HTML so JavaScript clones work smoothly
 $product_options = '<option value="">Seleccione un producto</option>';
 while ($row_producto = $productos_result->fetch_assoc()) {
-    $product_options .= '<option value="' . $row_producto['id_producto'] . '" data-precio="' . $row_producto['precio'] . '">' . htmlspecialchars($row_producto['nombre']) . ' ($' . number_format($row_producto['precio'], 2, ',', '.') . ')</option>';
+    $texto_producto = htmlspecialchars($row_producto['nombre']) . ' ($' . number_format($row_producto['precio'], 2, ',', '.') . ')';
+    $product_options .= '<option value="' . $row_producto['id_producto'] . '" data-precio="' . $row_producto['precio'] . '">' . $texto_producto . '</option>';
 }
 ?>
 
@@ -33,6 +34,14 @@ while ($row_producto = $productos_result->fetch_assoc()) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/panaderia-moderna.css">
     <title>Nueva Venta - Panadería M</title>
+    <style>
+        /* BUSCADOR DE PRODUCTOS (autocompletado) */
+        .celda-buscador { position: relative; }
+        .sugerencias { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #D9B99B; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); max-height: 240px; overflow-y: auto; }
+        .sugerencias div { padding: 8px 12px; cursor: pointer; }
+        .sugerencias div:hover, .sugerencias div.activa { background: #FDE8D6; }
+        .sugerencias .sin-resultados { color: #888; cursor: default; }
+    </style>
 </head>
 <body>
 
@@ -66,17 +75,26 @@ while ($row_producto = $productos_result->fetch_assoc()) {
                 </div>
 
 
-                <div>
-                    <label for="cliente_id">Cliente:</label>
-                    <select name="cliente_id" id="cliente_id" required>
-                        <?php while ($row_cliente = $clientes_result->fetch_assoc()) { ?>
-                            <option 
-                                value="<?= $row_cliente['id_cliente'] ?>"
-                                <?= ($row_cliente['nombre'] == 'Consumidor Final') ? 'selected' : '' ?>
-                            >
-                                <?= htmlspecialchars($row_cliente['nombre'] . " " . $row_cliente['apellido']) ?>
-                            </option>
-                        <?php } ?>
+                <div class="celda-buscador">
+                    <label for="buscar_cliente">Cliente:</label>
+                    <?php
+                    // BUSCADOR DE CLIENTES: el select queda oculto y se completa desde el buscador
+                    $opciones_clientes = '<option value="">Seleccione un cliente</option>';
+                    $cliente_texto = '';
+                    while ($row_cliente = $clientes_result->fetch_assoc()) {
+                        $texto = htmlspecialchars($row_cliente['nombre'] . " " . $row_cliente['apellido']);
+                        if ($row_cliente['nombre'] == 'Consumidor Final') {
+                            $opciones_clientes .= '<option value="' . $row_cliente['id_cliente'] . '" selected>' . $texto . '</option>';
+                            $cliente_texto = $texto;
+                        } else {
+                            $opciones_clientes .= '<option value="' . $row_cliente['id_cliente'] . '">' . $texto . '</option>';
+                        }
+                    }
+                    ?>
+                    <input type="text" id="buscar_cliente" class="buscador" value="<?= $cliente_texto ?>" placeholder="Escribí para buscar..." autocomplete="off" required style="margin-bottom:0;">
+                    <div class="sugerencias"></div>
+                    <select name="cliente_id" id="cliente_id" style="display:none;">
+                        <?php echo $opciones_clientes; ?>
                     </select>
                 </div>
 
@@ -103,8 +121,11 @@ while ($row_producto = $productos_result->fetch_assoc()) {
                 </thead>
                 <tbody>
                     <tr class="producto-row">
-                        <td>
-                            <select name="productos[]" class="producto" required style="margin-bottom:0;">
+                        <td class="celda-buscador">
+                            <!-- BUSCADOR: se escribe el nombre y se elige de la lista -->
+                            <input type="text" class="buscar_producto buscador" placeholder="Escribí para buscar..." autocomplete="off" required style="margin-bottom:0;">
+                            <div class="sugerencias"></div>
+                            <select name="productos[]" class="producto" style="display:none;">
                                 <?php echo $product_options; ?>
                             </select>
                         </td>
@@ -149,6 +170,22 @@ while ($row_producto = $productos_result->fetch_assoc()) {
     });
 
     document.getElementById('formVenta').addEventListener('input', function (e) {
+        // BUSCADOR: si lo escrito es un producto/cliente, lo elige; y muestra la lista
+        if (e.target.classList.contains('buscador')) {
+            const select = e.target.closest('.celda-buscador').querySelector('select');
+            const escrito = e.target.value.trim().toLowerCase();
+            select.selectedIndex = 0;
+            for (let i = 1; i < select.options.length; i++) {
+                const texto = select.options[i].text.trim().toLowerCase();
+                if (texto == escrito || texto.split(' ($')[0] == escrito) {
+                    select.selectedIndex = i;
+                    break;
+                }
+            }
+            e.target.setCustomValidity(select.selectedIndex == 0 ? 'Elegí uno de la lista' : '');
+            mostrarSugerencias(e.target);
+            calcularTotales();
+        }
         if (e.target.classList.contains('cantidad') || e.target.id === 'descuento') {
             calcularTotales();
         }
@@ -162,6 +199,9 @@ while ($row_producto = $productos_result->fetch_assoc()) {
         inputs.forEach(input => {
             if (input.classList.contains('cantidad')) {
                 input.value = 1;
+            } else if (input.classList.contains('buscar_producto')) {
+                input.value = '';
+                input.setCustomValidity('');
             } else {
                 input.value = 0;
             }
@@ -172,8 +212,12 @@ while ($row_producto = $productos_result->fetch_assoc()) {
             select.selectedIndex = 0;
         });
 
+        nuevaFila.querySelector('.sugerencias').innerHTML = '';
+        nuevaFila.querySelector('.sugerencias').style.display = 'none';
+
         const filaSubtotal = document.getElementById('tablaProductos').querySelector('tr:nth-last-child(3)');
         tablaProductos.insertBefore(nuevaFila, filaSubtotal);
+        nuevaFila.querySelector('.buscar_producto').focus();
 
         calcularTotales();
     });
@@ -187,6 +231,95 @@ while ($row_producto = $productos_result->fetch_assoc()) {
             } else {
                 alert('Debe incluir al menos un producto en la venta.');
             }
+        }
+    });
+
+    // ===== BUSCADOR DE PRODUCTOS Y CLIENTES (autocompletado) =====
+    function mostrarSugerencias(input, todos) {
+        const celda = input.closest('.celda-buscador');
+        const select = celda.querySelector('select');
+        const lista = celda.querySelector('.sugerencias');
+        const escrito = todos ? '' : input.value.trim().toLowerCase(); // al entrar muestra todos
+        lista.innerHTML = '';
+        for (let i = 1; i < select.options.length; i++) {
+            if (select.options[i].text.toLowerCase().indexOf(escrito) != -1) {
+                const item = document.createElement('div');
+                item.textContent = select.options[i].text.trim();
+                item.setAttribute('data-indice', i);
+                lista.appendChild(item);
+            }
+        }
+        if (lista.children.length == 0) {
+            lista.innerHTML = '<div class="sin-resultados">Sin resultados</div>';
+        }
+        lista.style.display = 'block';
+    }
+
+    function elegirProducto(item) {
+        const celda = item.closest('.celda-buscador');
+        const select = celda.querySelector('select');
+        const input = celda.querySelector('.buscador');
+        select.selectedIndex = item.getAttribute('data-indice');
+        input.value = item.textContent;
+        input.setCustomValidity('');
+        celda.querySelector('.sugerencias').style.display = 'none';
+        calcularTotales();
+        // en productos pasa a la cantidad
+        if (input.classList.contains('buscar_producto')) {
+            celda.closest('tr').querySelector('.cantidad').focus();
+        }
+    }
+
+    // al entrar al buscador, muestra la lista
+    document.getElementById('formVenta').addEventListener('focusin', function (e) {
+        if (e.target.classList.contains('buscador')) {
+            e.target.select();
+            mostrarSugerencias(e.target, true);
+        }
+    });
+
+    // click en una sugerencia
+    document.getElementById('formVenta').addEventListener('mousedown', function (e) {
+        if (e.target.parentNode.classList && e.target.parentNode.classList.contains('sugerencias') && e.target.hasAttribute('data-indice')) {
+            e.preventDefault();
+            elegirProducto(e.target);
+        }
+    });
+
+    // flechas, Enter y Escape
+    document.getElementById('formVenta').addEventListener('keydown', function (e) {
+        if (!e.target.classList.contains('buscador')) return;
+        const lista = e.target.closest('.celda-buscador').querySelector('.sugerencias');
+        const items = lista.querySelectorAll('div[data-indice]');
+        let activa = lista.querySelector('.activa');
+        let pos = -1;
+        for (let i = 0; i < items.length; i++) {
+            if (items[i] == activa) pos = i;
+        }
+        if (e.key == 'ArrowDown' || e.key == 'ArrowUp') {
+            e.preventDefault();
+            if (lista.style.display != 'block') mostrarSugerencias(e.target);
+            if (items.length == 0) return;
+            if (activa) activa.classList.remove('activa');
+            pos = (e.key == 'ArrowDown') ? pos + 1 : pos - 1;
+            if (pos >= items.length) pos = 0;
+            if (pos < 0) pos = items.length - 1;
+            items[pos].classList.add('activa');
+            items[pos].scrollIntoView({ block: 'nearest' });
+        } else if (e.key == 'Enter') {
+            if (lista.style.display == 'block' && items.length > 0) {
+                e.preventDefault();
+                elegirProducto(activa ? activa : items[0]);
+            }
+        } else if (e.key == 'Escape') {
+            lista.style.display = 'none';
+        }
+    });
+
+    // al salir del buscador, se cierra la lista
+    document.getElementById('formVenta').addEventListener('focusout', function (e) {
+        if (e.target.classList.contains('buscador')) {
+            e.target.closest('.celda-buscador').querySelector('.sugerencias').style.display = 'none';
         }
     });
 

@@ -11,14 +11,14 @@ $id_inventario= $_REQUEST["id_inventario"];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eliminar Inventario - Panadería M</title>
+    <title>Dar de baja Inventario - Panadería M</title>
     <link rel="stylesheet" href="css/panaderia-moderna.css">
 </head>
 <body>
     <?php include("menu.php"); ?>
     <div class="container form-container" style= "text-align: center">
-    <h2>Eliminar Inventario - Panadería M</h2>
-    <h3>Esta por eliminar el Inventario de:</h3>
+    <h2>Dar de baja Inventario - Panadería M</h2>
+    <h3>Va a dar de baja el Inventario de:</h3>
     <form action="baja_inventario.php">
         <input type="hidden" name="id_inventario" value="<?php echo $id_inventario;?>">
         <h3><b><?php echo $nombre; ?></b></h3>

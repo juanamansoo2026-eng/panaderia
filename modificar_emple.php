@@ -2,7 +2,7 @@
 require_once __DIR__ . '/auth.php';
 ?>
 <?php
-// MODIFICACIÓN DE USUARIO: solo se edita el correo y se actualiza sola la fecha de última modificación
+// MODIFICACIÓN DE USUARIO: se edita el rol y el correo, y se actualiza sola la fecha de última modificación
 if (isset($_REQUEST['Guardar'])) {
     $id_empleado = $_REQUEST['id_empleado'];
     $email = trim($_REQUEST['email']);
@@ -10,7 +10,19 @@ if (isset($_REQUEST['Guardar'])) {
 
     require_once("conexion.php");
 
-    $resultado_modi = mysqli_query($conex, "UPDATE empleados SET email = '$email', fecha_modi = '$fecha_modi'
+    // El rol solo se cambia si vino en el formulario (el usuario logueado no puede cambiarse el suyo)
+    $cambio_rol = '';
+    if (isset($_REQUEST['id_rol']) && $_REQUEST['id_rol'] != '') {
+        $id_rol = (int) $_REQUEST['id_rol'];
+        $registro_emple = mysqli_query($conex, "SELECT username FROM empleados WHERE id_empleado = '$id_empleado'")
+        or die("problema en la consulta" . mysqli_error($conex));
+        $fila_emple = mysqli_fetch_assoc($registro_emple);
+        if ($fila_emple && $fila_emple['username'] !== $_SESSION['username']) {
+            $cambio_rol = ", id_rol = '$id_rol'";
+        }
+    }
+
+    $resultado_modi = mysqli_query($conex, "UPDATE empleados SET email = '$email'$cambio_rol, fecha_modi = '$fecha_modi'
     WHERE id_empleado = '$id_empleado'")
     or die("problema en la consulta" . mysqli_error($conex));
 

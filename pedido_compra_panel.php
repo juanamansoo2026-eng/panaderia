@@ -95,6 +95,7 @@ $puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta
                     </div>
                     <div style="padding-top: 30px;">
                         <button type="submit" class="button">Buscar</button>
+                        <button type="submit" class="button" formaction="pedido_compra_historial_pdf.php" formtarget="_blank">Historial PDF</button>
                         <a href="pedido_compra_panel.php" class="button button-outline">Limpiar</a>
                     </div>
                 </div>

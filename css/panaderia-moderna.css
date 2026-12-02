@@ -755,3 +755,133 @@ td { border-bottom-color: #F6E2D0 !important; }
 tr:hover td { background: #FFF6EE !important; }
 table { border-color: #F0D5BC !important; }
 .bakery-badge { border-color: #EBC3A2 !important; color: #8A4318 !important; }
+
+
+/* ============================================================
+   CELULAR Y TABLET (02/12/2026): pantallas chicas.
+   Para volver, borrar este bloque (copia en _respaldo_responsive_2026-12-02).
+   ============================================================ */
+/* Tablet: los filtros pasan a otra línea si no entran */
+@media (max-width: 1000px) {
+    .div-filtros { flex-wrap: wrap; gap: 12px 20px; }
+}
+
+@media (max-width: 900px) {
+    body { padding-top: 76px !important; }
+}
+
+@media (max-width: 768px) {
+    .container, div.container, .table-container {
+        width: 96% !important;
+        padding: 16px !important;
+        margin: 12px auto 24px !important;
+    }
+    h2 { font-size: 1.25rem !important; }
+
+    /* Tablas de listados dentro de una tarjeta: se deslizan hacia el costado */
+    .container table:not(.resumen):not(.detalle):not(#tablaProductos):not(#tablaCompra) {
+        display: block;
+        overflow-x: auto !important;
+        white-space: nowrap;
+    }
+
+    /* Botones de abajo de los formularios: uno debajo del otro si no entran */
+    form > div[style*="space-between"], .resultado-acciones {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+
+/* Detalle de productos de la venta y de materias primas de la compra:
+   en el celular cada renglón se muestra como una tarjeta */
+@media (max-width: 600px) {
+    #tablaProductos thead, #tablaCompra thead { display: none; }
+    #tablaProductos, #tablaCompra, #tablaProductos tbody, #tablaCompra tbody { display: block; width: 100%; }
+    .producto-row, .materia-row {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #F6E2D0;
+    }
+    .producto-row td, .materia-row td,
+    #tablaProductos tr:not(.producto-row) th, #tablaProductos tr:not(.producto-row) td,
+    #tablaCompra tr:not(.materia-row) th, #tablaCompra tr:not(.materia-row) td {
+        display: block;
+        padding: 0 !important;
+        border: none !important;
+        background: transparent !important;
+    }
+    .producto-row td:first-child, .materia-row td:first-child { grid-column: 1 / -1; }
+    .producto-row td:last-child, .materia-row td:last-child { align-self: end; }
+    .producto-row td::before, .materia-row td::before {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #7A6257;
+    }
+    .producto-row td:nth-child(2)::before, .materia-row td:nth-child(2)::before { content: "Cantidad"; }
+    .producto-row td:nth-child(3)::before, .materia-row td:nth-child(3)::before { content: "P. Unitario"; }
+    .producto-row td:nth-child(4)::before, .materia-row td:nth-child(4)::before { content: "Subtotal"; }
+    #tablaProductos tr:not(.producto-row), #tablaCompra tr:not(.materia-row) {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+    }
+    #tablaProductos tr:not(.producto-row) th, #tablaCompra tr:not(.materia-row) th {
+        color: var(--bakery-text) !important;
+        text-align: left !important;
+    }
+    #tablaProductos tr:not(.producto-row) td, #tablaCompra tr:not(.materia-row) td { width: 50%; }
+}
+
+/* ============================================================
+   ORDEN DE BOTONES (02/12/2026): todos los botones con la misma
+   altura, en la misma línea y con el mismo espacio entre ellos.
+   Para volver, borrar desde acá hasta el final.
+   ============================================================ */
+button, .button, a.button, input[type="submit"], input[type="button"] {
+    box-sizing: border-box !important;
+    height: 42px !important;
+    padding: 0 20px !important;
+    margin: 4px !important;
+    line-height: 1 !important;
+    vertical-align: middle !important;
+    white-space: nowrap;
+    gap: 6px;
+}
+/* Un botón suelto dentro de un form se acomoda como los demás */
+.div-mayor form, .b1 form, td form { display: inline-flex; margin: 0 !important; vertical-align: middle; }
+
+/* Fila de botones de arriba de cada listado */
+.div-mayor { align-items: center !important; flex-wrap: wrap; gap: 8px; }
+.div-mayor .b1 { display: flex; align-items: center; flex-wrap: wrap; }
+
+/* Filtros: campos y botones apoyados en la misma línea */
+.div-filtros { align-items: flex-end !important; flex-wrap: wrap; row-gap: 12px !important; }
+.div-filtros input, .div-filtros select { box-sizing: border-box; height: 42px !important; margin-bottom: 0 !important; }
+.div-filtros label { display: block; }
+.div-filtros > div[style*="padding-top"] {
+    padding-top: 0 !important;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* Botones dentro de las tablas: más chicos pero todos iguales */
+td button, td .button, td a.button, td input[type="submit"] {
+    height: 34px !important;
+    padding: 0 12px !important;
+    margin: 2px !important;
+    font-size: 0.85rem !important;
+}
+td .table-action { width: 34px; padding: 0 !important; }
+td .table-action svg { width: 18px; height: 18px; }
+.div-filtros button, .div-filtros .button { margin: 0 4px !important; }
+.div-filtros + .div-mayor, form + .div-mayor, div + .div-mayor { margin-top: 18px !important; }
+@media (max-width: 768px) {
+    .div-filtros { align-items: stretch !important; }
+    .div-filtros > div[style*="padding-top"] { justify-content: center; flex-wrap: wrap; }
+}

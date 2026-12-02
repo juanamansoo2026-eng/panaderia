@@ -196,3 +196,50 @@
 
 /* Nav en tono caramelo (01/12/2026) */
 .nav-class { background: #96532F !important; }
+
+
+/* ============================================================
+   CELULAR Y TABLET (02/12/2026): menú desplegable con el botón ☰.
+   Para volver, borrar este bloque y el botón en menu.php
+   (copia en _respaldo_responsive_2026-12-02).
+   ============================================================ */
+.menu-toggle, .menu-boton { display: none; }
+
+@media (max-width: 900px) {
+    .nav-class {
+        height: auto !important;
+        min-height: 64px;
+        max-height: 100vh;
+        overflow-y: auto;
+        flex-wrap: wrap;
+        padding: 6px 16px !important;
+    }
+    .logo { height: 48px; width: 48px; }
+    .brand-link span { display: inline !important; font-size: 1rem; }
+    .menu-boton {
+        display: block;
+        margin-left: auto;
+        padding: 4px 10px;
+        color: #FFFFFF;
+        font-size: 30px;
+        line-height: 1;
+        cursor: pointer;
+        user-select: none;
+    }
+    .menu, .nav-user { display: none !important; width: 100%; margin: 0 !important; }
+    .menu-toggle:checked ~ .menu { display: block !important; }
+    .menu-toggle:checked ~ .nav-user { display: flex !important; }
+    .menu-desktop .ul-links { flex-direction: column; align-items: stretch; gap: 0 !important; }
+    .li-links .link, .nav-user .link {
+        display: block;
+        padding: 12px 4px;
+        font-size: 15px !important;
+    }
+    .li-links { border-top: 1px solid rgba(255, 255, 255, 0.15); }
+    .nav-user {
+        justify-content: space-between;
+        padding: 6px 4px 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .nav-user-identity { align-items: flex-start; }
+}

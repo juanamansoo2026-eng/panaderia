@@ -1,0 +1,132 @@
+<?php
+require_once __DIR__ . '/auth.php';
+?>
+<?php
+require_once("conexion.php");
+require_once ('vendor/autoload.php');
+date_default_timezone_set('America/Argentina/Salta');
+
+// FILTROS (los mismos de la pantalla Capital Total)
+$tipo = isset($_GET['tipo']) ? $_GET['tipo'] : 'todos';
+$fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
+$fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
+
+// CAPITAL TOTAL (sin filtros)
+$capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
+    IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) - IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total
+    FROM registros_financieros"))
+or die ("problema en la consulta".mysqli_error($conex));
+
+// MOVIMIENTOS DEL CAPITAL
+// manual = dinero cargado a mano con "Ingresar dinero" (se puede anular); gasto_desc = qué fue el gasto
+$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha,
+    g.descripcion AS gasto_desc, c.nombre_categoria,
+    (r.tipo = 'INGRESO' AND r.desripcion NOT LIKE 'Cierre de caja%' AND r.desripcion NOT LIKE 'Anulación%'
+        AND r.desripcion <> 'Devolución de presupuesto de compras') AS manual,
+    (SELECT COUNT(*) FROM registros_financieros u WHERE u.tipo = 'EGRESO' AND u.id_registro_financiero > r.id_registro_financiero) AS usado,
+    (SELECT COUNT(*) FROM registros_financieros a WHERE a.desripcion LIKE CONCAT('Anulación ingreso #', r.id_registro_financiero, ' -%')) AS anulado
+    FROM registros_financieros r
+    LEFT JOIN gastos_administrativos g ON r.desripcion = CONCAT('Gasto #', g.id_gasto)
+    LEFT JOIN categoria_gasto c ON c.id_categoria_gasto = g.categoria_gasto_id
+    WHERE r.tipo <> 'COMPRA' ORDER BY r.fecha DESC, r.id_registro_financiero DESC")
+or die ("problema en la consulta".mysqli_error($conex));
+
+$rellenocuadro = '';
+$entro = 0;
+$salio = 0;
+while ($row_registros = mysqli_fetch_assoc($registros)) {
+    $fecha = substr($row_registros['fecha'], 0, 10);
+
+    // COMPROBAR BUSCADOR Y FILTRO
+    if (($tipo == 'todos' || $row_registros['tipo'] == $tipo)
+        && ($fecha_desde == '' || $fecha >= $fecha_desde)
+        && ($fecha_hasta == '' || $fecha <= $fecha_hasta)) {
+
+        if ($row_registros['tipo'] == 'INGRESO') {
+            $entro += $row_registros['monto'];
+            $col_entro = '$ '.number_format($row_registros['monto'], 2, ',', '.');
+            $col_salio = '';
+        } else {
+            $salio += $row_registros['monto'];
+            $col_entro = '';
+            $col_salio = '$ '.number_format($row_registros['monto'], 2, ',', '.');
+        }
+
+        $rellenocuadro = $rellenocuadro.'<tr>
+            <td>'.date('d/m/Y H:i', strtotime($row_registros['fecha'])).'</td>
+            <td style="text-align:left;">'.htmlspecialchars($row_registros['desripcion'])
+                .($row_registros['gasto_desc'] != '' ? ' - '.htmlspecialchars($row_registros['gasto_desc']).' ('.htmlspecialchars($row_registros['nombre_categoria']).')' : '')
+                .($row_registros['anulado'] > 0 ? ' (anulado)' : '').'</td>
+            <td style="text-align:right;">'.$col_entro.'</td>
+            <td style="text-align:right;">'.$col_salio.'</td>
+            </tr>';
+    }
+}
+mysqli_close($conex);
+
+// TEXTO DEL PERIODO
+if ($fecha_desde == '' && $fecha_hasta == '') {
+    $periodo = 'Todas las fechas';
+} else {
+    $periodo = 'Desde: '.($fecha_desde == '' ? '-' : date('d/m/Y', strtotime($fecha_desde))).'  Hasta: '.($fecha_hasta == '' ? '-' : date('d/m/Y', strtotime($fecha_hasta)));
+}
+if ($tipo == 'INGRESO') {
+    $periodo = $periodo.' - Solo lo que entró';
+} elseif ($tipo == 'EGRESO') {
+    $periodo = $periodo.' - Solo lo que salió';
+}
+
+$html = '
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Historial del Capital</title>
+    <style type="text/css">
+        body { font-family: Arial; font-size: 0.9em; }
+        .negrita { font-weight: bold; }
+        table.lista { border-collapse: collapse; }
+        table.lista td { padding: 4px; border-bottom: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <table width="100%" border=0>
+        <tr>
+            <td style="font-size:29px;" align="right">
+                <div>PANADERIA M</div>
+                <div style="font-size:17px;">Historial del Capital Total</div>
+            </td>
+        </tr>
+    </table>
+    <p>______________________________________________________________________________________________________</p>
+    <table border=0 width="100%">
+        <tr><td class="negrita">Fecha de impresión: '.date('d/m/Y H:i').'</td></tr>
+        <tr><td class="negrita">'.$periodo.'</td></tr>
+        <tr><td class="negrita">Capital total hoy: $ '.number_format($capital['total'], 2, ',', '.').'</td></tr>
+    </table>
+    <br>
+    <table class="lista" width="100%" style="text-align:center;">
+        <tr>
+            <td colspan=4 style="background:silver;">MOVIMIENTOS</td>
+        </tr>
+        <tr class="negrita">
+            <td width="20%">FECHA</td>
+            <td width="50%" style="text-align:left;">DETALLE</td>
+            <td width="15%" style="text-align:right;">ENTRÓ</td>
+            <td width="15%" style="text-align:right;">SALIÓ</td>
+        </tr>
+        '.$rellenocuadro.'
+        <tr class="negrita">
+            <td colspan=2 style="text-align:right;">Total:</td>
+            <td style="text-align:right;">$ '.number_format($entro, 2, ',', '.').'</td>
+            <td style="text-align:right;">$ '.number_format($salio, 2, ',', '.').'</td>
+        </tr>
+    </table>
+</body>
+</html>
+';
+
+$mpdf = new \Mpdf\Mpdf([ 'format' => 'A4', 'margin_left' => '20', 'margin_right' =>'15', 'margin_top'=>'15', 'margin_bottom'=>'20']);
+$mpdf ->setAutoBottomMargin = 'stretch';
+$mpdf -> writeHTML($html);
+$mpdf -> Output ('Historial_capital.pdf', 'I');
+?>

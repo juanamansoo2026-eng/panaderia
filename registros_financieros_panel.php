@@ -9,10 +9,29 @@ $tipo = isset($_GET['tipo']) ? $_GET['tipo'] : 'todos';
 $fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
 $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
 
-$registros = mysqli_query($conex, "SELECT id_registro_financiero, tipo, monto, desripcion, fecha
-    FROM registros_financieros ORDER BY fecha DESC, id_registro_financiero DESC")
+// CAPITAL TOTAL (ingresos - egresos, sin filtros)
+$capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
+    IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) - IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total
+    FROM registros_financieros"))
+or die ("problema en la consulta".mysqli_error($conex));
+
+// MOVIMIENTOS DEL CAPITAL (las COMPRA se pagan con el presupuesto de compras y se ven en Compras)
+// manual = dinero cargado a mano con "Ingresar dinero" (se puede anular); gasto_desc = qué fue el gasto
+$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha,
+    g.descripcion AS gasto_desc, c.nombre_categoria,
+    (r.tipo = 'INGRESO' AND r.desripcion NOT LIKE 'Cierre de caja%' AND r.desripcion NOT LIKE 'Anulación%'
+        AND r.desripcion <> 'Devolución de presupuesto de compras') AS manual,
+    (SELECT COUNT(*) FROM registros_financieros u WHERE u.tipo = 'EGRESO' AND u.id_registro_financiero > r.id_registro_financiero) AS usado,
+    (SELECT COUNT(*) FROM registros_financieros a WHERE a.desripcion LIKE CONCAT('Anulación ingreso #', r.id_registro_financiero, ' -%')) AS anulado
+    FROM registros_financieros r
+    LEFT JOIN gastos_administrativos g ON r.desripcion = CONCAT('Gasto #', g.id_gasto)
+    LEFT JOIN categoria_gasto c ON c.id_categoria_gasto = g.categoria_gasto_id
+    WHERE r.tipo <> 'COMPRA' ORDER BY r.fecha DESC, r.id_registro_financiero DESC")
 or die ("problema en la consulta".mysqli_error($conex));
 mysqli_close($conex);
+
+// PERMISOS DEL USUARIO
+$puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anular.php');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -20,8 +39,9 @@ mysqli_close($conex);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/panaderia-moderna.css">
-    <title>Registros Financieros - Panadería M</title>
+    <title>Capital Total - Panadería M</title>
     <style>
+        .resumen td { text-align: center; font-size: 1.3rem; }
         td.num { text-align: right; white-space: nowrap; }
         .ingreso { color: var(--bakery-primary); font-weight: 700; }
         .egreso { color: var(--bakery-dark); font-weight: 700; }
@@ -32,17 +52,30 @@ mysqli_close($conex);
 
     <div class="table-container">
         <div style="text-align: center; margin-bottom: 20px;">
-            <h2>Registros Financieros - Panadería M</h2>
+            <h2>Capital Total - Panadería M</h2>
+
+            <!-- RESUMEN -->
+            <table class="resumen">
+                <thead>
+                    <tr>
+                        <th>Capital total hoy</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><b class="ingreso">$<?php echo number_format($capital['total'], 2, ',', '.'); ?></b></td>
+                    </tr>
+                </tbody>
+            </table>
 
             <!-- FILTROS -->
             <form method="GET" action="registros_financieros_panel.php" class="div-filtros">
                 <div>
-                    <label>Tipo:</label>
+                    <label>Ver:</label>
                     <select name="tipo">
-                        <option value="todos" <?php if ($tipo == 'todos') echo 'selected'; ?>>Todos</option>
-                        <option value="INGRESO" <?php if ($tipo == 'INGRESO') echo 'selected'; ?>>Ingresos</option>
-                        <option value="EGRESO" <?php if ($tipo == 'EGRESO') echo 'selected'; ?>>Egresos</option>
-                        <option value="COMPRA" <?php if ($tipo == 'COMPRA') echo 'selected'; ?>>Compras</option>
+                        <option value="todos" <?php if ($tipo == 'todos') echo 'selected'; ?>>Todo</option>
+                        <option value="INGRESO" <?php if ($tipo == 'INGRESO') echo 'selected'; ?>>Solo lo que entró</option>
+                        <option value="EGRESO" <?php if ($tipo == 'EGRESO') echo 'selected'; ?>>Solo lo que salió</option>
                     </select>
                 </div>
                 <div>
@@ -55,6 +88,8 @@ mysqli_close($conex);
                 </div>
                 <div>
                     <button type="submit">Buscar</button>
+                    <button type="submit" formaction="registros_financieros_pdf.php" formtarget="_blank">Historial PDF</button>
+                    <a href="registros_financieros_panel.php?fecha_desde=<?php echo date('Y-m-d'); ?>&fecha_hasta=<?php echo date('Y-m-d'); ?>" class="button button-outline">Hoy</a>
                     <a href="registros_financieros_panel.php" class="button button-outline">Limpiar</a>
                 </div>
             </form>
@@ -74,17 +109,17 @@ mysqli_close($conex);
         <table>
             <thead>
                 <tr>
-                    <th>N°</th>
                     <th>Fecha</th>
-                    <th>Tipo</th>
-                    <th>Descripción</th>
-                    <th>Monto</th>
+                    <th>Detalle</th>
+                    <th>Entró</th>
+                    <th>Salió</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
             <?php
-            $ingresos = 0;
-            $egresos = 0;
+            $entro = 0;
+            $salio = 0;
             while ($row_registros = mysqli_fetch_assoc($registros)) {
                 $fecha = substr($row_registros['fecha'], 0, 10);
 
@@ -93,34 +128,41 @@ mysqli_close($conex);
                     && ($fecha_desde == '' || $fecha >= $fecha_desde)
                     && ($fecha_hasta == '' || $fecha <= $fecha_hasta)) {
 
-                    // las COMPRA se pagan con el presupuesto de compras: se muestran pero no cambian el capital
                     if ($row_registros['tipo'] == 'INGRESO') {
-                        $ingresos += $row_registros['monto'];
-                    } elseif ($row_registros['tipo'] == 'EGRESO') {
-                        $egresos += $row_registros['monto'];
+                        $entro += $row_registros['monto'];
+                    } else {
+                        $salio += $row_registros['monto'];
                     }
             ?>
                 <tr>
-                    <td><?php echo $row_registros['id_registro_financiero']; ?></td>
                     <td><?php echo date('d/m/Y H:i', strtotime($row_registros['fecha'])); ?></td>
-                    <td><span class="bakery-badge"><?php echo $row_registros['tipo']; ?></span></td>
-                    <?php if ($row_registros['tipo'] == 'COMPRA') { ?>
-                        <td><?php echo $row_registros['desripcion']; ?> <small>(del presupuesto de compras)</small></td>
-                        <td class="num egreso">-$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?></td>
+                    <td>
+                        <?php echo htmlspecialchars($row_registros['desripcion']); ?>
+                        <?php if ($row_registros['gasto_desc'] != '') { echo ' - ' . htmlspecialchars($row_registros['gasto_desc']) . ' (' . htmlspecialchars($row_registros['nombre_categoria']) . ')'; } ?>
+                        <?php if ($row_registros['anulado'] > 0) { ?> <span class="bakery-badge">Anulado</span><?php } ?>
+                    </td>
+                    <?php if ($row_registros['tipo'] == 'INGRESO') { ?>
+                        <td class="num ingreso">$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?></td>
+                        <td></td>
                     <?php } else { ?>
-                        <td><?php echo $row_registros['desripcion']; ?></td>
-                        <td class="num <?php echo ($row_registros['tipo'] == 'INGRESO') ? 'ingreso' : 'egreso'; ?>">
-                            <?php echo ($row_registros['tipo'] == 'INGRESO') ? '+' : '-'; ?>$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?>
-                        </td>
+                        <td></td>
+                        <td class="num egreso">$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?></td>
                     <?php } ?>
+                    <td style="text-align: center;">
+                        <?php if ($row_registros['manual'] == 1 && $row_registros['anulado'] == 0 && $row_registros['usado'] == 0 && $puede_anular) { ?>
+                            <a href="registros_financieros_anular.php?id=<?php echo $row_registros['id_registro_financiero']; ?>">Anular</a>
+                        <?php } ?>
+                    </td>
                 </tr>
             <?php
                 }
             }
             ?>
                 <tr>
-                    <td colspan="4" style="text-align: right;"><b>Ingresos - Egresos:</b></td>
-                    <td class="num"><b>$<?php echo number_format($ingresos - $egresos, 2, ',', '.'); ?></b></td>
+                    <td colspan="2" style="text-align: right;"><b>Total de la lista:</b></td>
+                    <td class="num ingreso">$<?php echo number_format($entro, 2, ',', '.'); ?></td>
+                    <td class="num egreso">$<?php echo number_format($salio, 2, ',', '.'); ?></td>
+                    <td></td>
                 </tr>
             </tbody>
         </table>
