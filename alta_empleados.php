@@ -79,8 +79,9 @@ if (isset($_POST['enviar'])) {
                 Clave temporal: <b style="font-size: 1.2rem; letter-spacing: 1px;"><?php echo htmlspecialchars($clave_temporal); ?></b><br>
                 Se pedirá cambiarla al ingresar.
             </div>
-            <a class="button" href="empleados_panel.php">Volver al Panel de Empleados</a>
-
+            <div style="text-align: center;">
+                <a class="button" href="empleados_panel.php">Volver al Panel de Empleados</a>
+            </div>
         <?php else: ?>
 
             <?php if ($mensajeError != ""): ?>
@@ -125,11 +126,11 @@ if (isset($_POST['enviar'])) {
                     <?php } ?>
                 </select>
 
-                <label for="username">Usuario (automático):</label>
-                <input style="background: #e0e0e0;" type="text" id="username" name="username" readonly placeholder="Se genera con el apellido y la inicial del nombre">
+                <label for="username">Usuario (Se genera con el apellido y la inicial del nombre):</label>
+                <input style="background: #e0e0e0;" type="text" id="username" name="username" readonly>
 
                 <label>Clave temporal:</label>
-                <input style="background: #e0e0e0;" type="text" value="Se genera sola al guardar (cifrada con hash)" readonly>
+                <input style="background: #e0e0e0;" type="text" value="Se genera sola al guardar" readonly>
 
                 <label for="baja">Activo:</label>
                 <select name="baja" id="baja" required>
@@ -137,15 +138,17 @@ if (isset($_POST['enviar'])) {
                     <option value="0">No</option>
                 </select>
 
-                <label>Fecha última modificación (automática):</label>
+                <label>Fecha última modificación:</label>
                 <input style="background: #e0e0e0;" type="date" value="<?php echo $fecha_actual; ?>" readonly>
 
-                <label>Fecha baja (automática):</label>
-                <input style="background: #e0e0e0;" type="text" value="Se carga sola cuando el usuario queda No activo" readonly>
+                <label>Fecha baja:</label>
+                <input style="background: #e0e0e0;" type="text" readonly>
 
                 <br>
-                <button type="submit" name="enviar" class="button">Guardar</button>
-                <a class="button button-outline" href="empleados_panel.php">Cancelar</a>
+                <div style="text-align: center;">
+                    <button type="submit" name="enviar" class="button"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Guardar</button>
+                    <a class="button button-outline" href="empleados_panel.php">Cancelar</a>
+                </div>
             </form>
 
         <?php endif; ?>

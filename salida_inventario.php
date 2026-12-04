@@ -8,7 +8,7 @@ if (isset($_REQUEST['enviar'])){
     $materia = $_REQUEST['materia'];
     $marca = $_REQUEST['marca'];
     $cant_salida = $_REQUEST['cant_salida'];
-    $fecha_modi = date('Y-m-d');
+    $fecha_modi = date('Y-m-d H:i:s');
 
     require_once("conexion.php");
 

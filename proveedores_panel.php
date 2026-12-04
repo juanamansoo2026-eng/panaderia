@@ -127,6 +127,8 @@ require_once __DIR__ . '/auth.php';
                 <tr>
                     <th>Proveedor</th>
                     <th>Teléfono</th>
+                    <th>Razón Social</th>
+                    <th>Cuil</th>
                     <th>Provincia - Localidad</th>
                     <th>Estado</th>
                     <th>Acciones</th>
@@ -147,10 +149,10 @@ require_once __DIR__ . '/auth.php';
                 ) {
                 ?>
                 <tr align="center">
-                    <td>
-                        <strong><?php echo htmlspecialchars($row_registros['apellido'] . ' ' . $row_registros['nombre']); ?></strong>
-                    </td>
+                    <td><strong><?php echo htmlspecialchars($row_registros['apellido'] . ' ' . $row_registros['nombre']); ?></strong></td>
                     <td><?php echo htmlspecialchars($row_registros['telefono']); ?></td>
+                    <td><?php echo htmlspecialchars($row_registros['razon_social']); ?></td>
+                    <td><?php echo htmlspecialchars($row_registros['cuil']); ?></td>
                     <td><?php echo htmlspecialchars($row_registros['provincia']); ?></td>
                     <td>
                         <select onchange="actualizarBaja('proveedor', <?php echo $row_registros['id_proveedor']; ?>, this.value)"

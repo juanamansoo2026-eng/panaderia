@@ -3,32 +3,29 @@ require_once __DIR__ . '/auth.php';
 ?>
 <?php
 require_once("conexion.php");
-$registros= mysqli_query($conex,"SELECT id_materia_prima, nombre_mp, materia_prima.marca_id, marca_mp.nombre_marca, proveedor_id, proveedor.nombre, proveedor.apellido, precio
+
+$proveedor = isset($_GET['proveedor']) ? $_GET['proveedor'] : '';
+
+$registros = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp, materia_prima.marca_id, marca_mp.nombre_marca, proveedor_id, proveedor.nombre, proveedor.apellido, precio
 FROM materia_prima
 INNER JOIN proveedor ON proveedor.id_proveedor = materia_prima.proveedor_id
 INNER JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
-order by nombre_mp asc")
-or die ("problema en la consulta".mysqli_error($conex));
+WHERE materia_prima.proveedor_id = '$proveedor'
+ORDER BY nombre_mp ASC")
+or die("Problema en la consulta " . mysqli_error($conex));
 
-// LISTAS PARA LOS FILTROS
-$marcas = mysqli_query($conex,"SELECT id_marca, nombre_marca FROM marca_mp ORDER BY nombre_marca")
-or die ("problema en la consulta".mysqli_error($conex));
-$proveedores = mysqli_query($conex,"SELECT id_proveedor, nombre, apellido FROM proveedor ORDER BY apellido")
-or die ("problema en la consulta".mysqli_error($conex));
+// BUSCADOR
+$buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
 
-// BUSCADOR Y FILTROS
-$buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : ''; // texto a buscar, si no viene queda vacío
-$marca = isset($_GET['marca']) ? $_GET['marca'] : 'todas'; // marca elegida, si no viene son todas
-$proveedor = isset($_GET['proveedor']) ? $_GET['proveedor'] : 'todos'; // proveedor elegido, si no viene son todos
-
-// NOMBRE DEL PROVEEDOR ELEGIDO (para el título cuando se entra desde Proveedores)
+// NOMBRE DEL PROVEEDOR
 $nombre_proveedor = '';
-while ($row = mysqli_fetch_assoc($proveedores)) {
-    if ($row['id_proveedor'] == $proveedor) {
-        $nombre_proveedor = $row['apellido'] . ' ' . $row['nombre'];
-    }
+
+$consulta_proveedor = mysqli_query($conex, "SELECT nombre, apellido FROM proveedor WHERE id_proveedor = '$proveedor'")
+or die("Problema en la consulta " . mysqli_error($conex));
+
+if ($row = mysqli_fetch_assoc($consulta_proveedor)) {
+    $nombre_proveedor = $row['apellido'] . ' ' . $row['nombre'];
 }
-mysqli_data_seek($proveedores, 0); // vuelve al principio para armar la lista del filtro
 
 mysqli_close($conex);
 ?>
@@ -54,9 +51,9 @@ mysqli_close($conex);
             <!-- Buscar Y Buscar -->
             <div>
                 <form method="GET" action="materia_prima_panel.php">
+                    <input type="hidden" name="proveedor" value="<?php echo htmlspecialchars($proveedor); ?>">
                     <div class="div-filtros">
 
-                        <!-- Buscar MATERIA PRIMA -->
                         <div>
                             <label for="buscar">Buscar materia prima:</label>
                             <input
@@ -68,38 +65,12 @@ mysqli_close($conex);
                             >
                         </div>
 
-                        <!-- Buscar MARCA -->
-                        <div>
-                            <label for="marca">Marca:</label>
-                            <select name="marca" id="marca">
-                                <option value="todas">Todas</option>
-                                <?php while ($row = mysqli_fetch_assoc($marcas)) { ?>
-                                    <option value="<?php echo $row['id_marca']; ?>" <?php if($marca == $row['id_marca']) echo 'selected'; ?>>
-                                        <?php echo htmlspecialchars($row['nombre_marca']); ?>
-                                    </option>
-                                <?php } ?>
-                            </select>
-                        </div>
-
-                        <!-- Buscar PROVEEDOR -->
-                        <div>
-                            <label for="proveedor">Proveedor:</label>
-                            <select name="proveedor" id="proveedor">
-                                <option value="todos">Todos</option>
-                                <?php while ($row = mysqli_fetch_assoc($proveedores)) { ?>
-                                    <option value="<?php echo $row['id_proveedor']; ?>" <?php if($proveedor == $row['id_proveedor']) echo 'selected'; ?>>
-                                        <?php echo htmlspecialchars($row['apellido'] . ' ' . $row['nombre']); ?>
-                                    </option>
-                                <?php } ?>
-                            </select>
-                        </div>
-
                         <!-- BOTONES -->
                         <div style="padding-top: 30px;">
                             <button type="submit" class="button">
                                 Buscar
                             </button>
-                            <a href="materia_prima_panel.php" class="button button-outline">
+                            <a href="materia_prima_panel.php?proveedor=<?php echo $proveedor; ?>" class="button button-outline">
                                 Limpiar
                             </a>
                         </div>
@@ -135,29 +106,25 @@ mysqli_close($conex);
                 <?php
                 // COMPROBAR BUSCADOR Y FILTROS
                 if (
-                    ($buscar == '' || stripos($row_registros['nombre_mp'], $buscar) !== false) && // stripos() busca el texto en cualquier parte del nombre, sin importar mayúsculas
-                    ($marca == 'todas' || $row_registros['marca_id'] == $marca) && // la marca coincide con la elegida
-                    ($proveedor == 'todos' || $row_registros['proveedor_id'] == $proveedor) // el proveedor coincide con el elegido
+                    ($buscar == '' || stripos($row_registros['nombre_mp'], $buscar) === 0)
                 ) { // Si se cumplen las condiciones, se muestra el registro en la tabla.
                 ?>
-                <tr>   
+                <tr align="center">   
                     <td><strong><?php echo htmlspecialchars($row_registros['nombre_mp']);?></strong></td>
                     <td><?php echo htmlspecialchars($row_registros['nombre_marca']);?></td>
                     <td><strong>$<?php echo number_format($row_registros['precio'], 2, ',', '.');?></strong></td>
                     <td><?php echo htmlspecialchars($row_registros['apellido'] . ' ' . $row_registros['nombre']);?></td>
-                    <td align="center">
-                        <form action="materia_prima_modi.php" method="post">
-                            <input type="hidden" name="id_materia_prima" value="<?php echo $row_registros['id_materia_prima'];?>">
-                            <input type="image" name="editar" src="img/lapiz2.png" width="22" title="Editar">
+                    <td>
+                        <form action="materia_prima_modi.php" method="post" style="margin:0;">
+                            <input type="hidden" name="id_materia_prima" value="<?php echo $row_registros['id_materia_prima']; ?>">
+                            <button type="submit" class="table-action" title="Editar materia prima" aria-label="Editar materia prima">
+                                <svg width="22px" height="22px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
                         </form>
                     </td>
-                    <!-- <td align="center">
-                        <form action="materia_prima_baja.php" method="post">
-                            <input type="hidden" name="id_materia_prima" value="<?php echo $row_registros['id_materia_prima']; ?>">
-                            <input type="hidden" name="nombre_mp" value="<?php echo htmlspecialchars($row_registros['nombre_mp']);?>">
-                            <input type="image" name="eliminar" src="img/papelera2.png" width="22" title="Eliminar">
-                        </form>
-                    </td> -->
                 </tr>
                 <?php } ?>
             <?php } ?>

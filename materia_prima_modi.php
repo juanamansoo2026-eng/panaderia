@@ -5,12 +5,14 @@ require_once __DIR__ . '/auth.php';
 if (isset($_REQUEST['id_materia_prima'])) {
     $id_materia_prima = $_REQUEST['id_materia_prima'];
     require_once("conexion.php"); //conexion a la bd
-    $registro= mysqli_query($conex, "SELECT id_materia_prima, nombre_mp, marca_id, nombre_marca, proveedor_id, proveedor.apellido, precio
+
+    $registro = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp, marca_id, nombre_marca, proveedor_id, proveedor.nombre, proveedor.apellido, precio
     FROM materia_prima
     INNER JOIN proveedor ON proveedor.id_proveedor = materia_prima.proveedor_id
     INNER JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
     WHERE id_materia_prima = $id_materia_prima")
-    or die ("problema en la consulta".mysqli_error($conex)); //mysqli_error me muestra un mensaje con el problema y su linea, "or die" es si sale bien no pasa nada, "O die" o te sale el mensaje error
+    or die("Problema en la consulta " . mysqli_error($conex));    
+    
     if ($registro) {
         $row_registro= mysqli_fetch_assoc($registro); //carga cada columna/campo como id, nombre, etc, lo guardad aca
     } else {
@@ -36,6 +38,10 @@ if (isset($_REQUEST['id_materia_prima'])) {
         <input style="background:silver;" type="text" name="id_materia_prima" value="<?php echo $row_registro['id_materia_prima'];?>" readonly>
         <br>
 
+        <label>Proveedor:</label>
+        <input style="background:silver;" type="text" value="<?php echo htmlspecialchars($row_registro['apellido'] . ' ' . $row_registro['nombre']); ?>" readonly>
+        <br>
+
         <label>Nombre de la Materia Prima:</label>
         <input type="text" name="nombre_mp" maxlength="50" value="<?php echo $row_registro['nombre_mp']; ?>" required>
         <br>
@@ -56,25 +62,15 @@ if (isset($_REQUEST['id_materia_prima'])) {
         <label>Precio:</label>
         <input type="number" step="0.01" name="precio" value="<?php echo $row_registro['precio']; ?>" required>
         <br>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <button type="submit" name="enviar"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Guardar</button>
+            <a class="button button-outline" href="materia_prima_panel.php?proveedor=<?php echo $row_registro['proveedor_id']; ?>">Cancelar</a>        
+        </div>
 
-        <label>Apellido del Proveedor:</label>
-            <select name="apellido" required>
-                <?php
-                    include_once ('conexion.php'); 
-                    $resultado = mysqli_query($conex,"SELECT id_proveedor, apellido FROM proveedor GROUP BY apellido");
-                    while ($row= mysqli_fetch_assoc($resultado)) { ?> 
-                        <option value="<?php echo $row['id_proveedor'];?>" <?php if($row['id_proveedor'] == $row_registro['proveedor_id']){ echo 'selected';} ?>> <?php echo $row['apellido'];?> </option> 
-                    <?php
-                    }
-                    mysqli_close($conex);
-                ?>
-            </select>
-        <br>
-        <input type="submit" name="enviar" value="Grabar">
-        <input type="submit"  value="Cancelar" form="volver">
     </form>
     </div>
-    <form action="materia_prima_panel.php" id="volver" method="post"></form>        
+
     <?php include("footer.php"); ?>
 </body>
 </html>

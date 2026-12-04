@@ -128,7 +128,7 @@ require_once __DIR__ . '/auth.php';
                     <td data-label="Teléfono"><?php echo htmlspecialchars($row_registros['telefono']); ?></td>
                     <td data-label="Email"><?php echo htmlspecialchars($row_registros['email']); ?></td>
                     <td data-label="Rol"><span style="font-weight:600; color:var(--bakery-primary);"><?php echo htmlspecialchars($row_registros['nombre_rol']); ?></span></td>
-                    <td data-label="Fecha Modificación"><?php echo ($row_registros['fecha_modi'] == '' || $row_registros['fecha_modi'] == '0000-00-00') ? '-' : $row_registros['fecha_modi']; ?></td>
+                    <td data-label="Fecha Modificación"><?php echo ($row_registros['fecha_modi'] == '' || $row_registros['fecha_modi'] == '0000-00-00') ? '-' : date('d/m/Y', strtotime($row_registros['fecha_modi'])); ?></td>
                     <td data-label="Fecha Baja"><?php echo ($row_registros['fecha_baja'] == '' || $row_registros['fecha_baja'] == '0000-00-00') ? '-' : $row_registros['fecha_baja']; ?></td>
                     <td data-label="Activo">
                         <select onchange="actualizarBaja('empleado', <?php echo $row_registros['id_empleado']; ?>, this.value)"

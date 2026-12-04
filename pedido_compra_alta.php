@@ -95,7 +95,7 @@ require_once __DIR__ . '/auth.php';
             </table>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
-                <button type="button" id="agregarMateria" class="button-outline">+ Agregar Otra Materia Prima</button>
+                <button type="button" id="agregarMateria" class="button-outline"><svg width="22px" height="22px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <circle cx="12" cy="12" r="10" stroke="#B85C28" stroke-width="1.5"></circle> <path d="M15 12L12 12M12 12L9 12M12 12L12 9M12 12L12 15" stroke="#B85C28" stroke-width="1.5" stroke-linecap="round"></path></g></svg>Agregar Otra Materia Prima</button>
                 <div>
                     <button type="submit" name="enviar"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Confirmar Compra</button>
                     <a class="button button-outline" href="pedido_compra_panel.php">Cancelar</a>
@@ -160,4 +160,4 @@ require_once __DIR__ . '/auth.php';
     <?php } ?>
     <?php include("footer.php"); ?>
 </body>
-</html>
+</html>

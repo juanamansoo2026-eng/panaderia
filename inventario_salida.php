@@ -2,7 +2,7 @@
 require_once __DIR__ . '/auth.php';
 ?>
 <?php
-$fecha_actual = date('Y-m-d');
+$fecha_actual = date('Y-m-d H:i:s');
 $materia = isset($_GET['materia']) ? $_GET['materia'] : '';
 $marca = isset($_GET['marca']) ? $_GET['marca'] : '';
 
@@ -61,11 +61,14 @@ if (!$row_registro) {
             <label>Stock que queda:</label>
             <input type="number" name="stock_total" value="<?php echo $row_registro['stock']; ?>" readonly style="background:#F0E6D8; font-weight:bold; color:var(--bakery-primary);">
 
-            <label>Fecha:</label>
-            <input type="date" name="fecha_modi" value="<?php echo $fecha_actual; ?>" readonly style="background:#F0E6D8;">
+            <label>Fecha Última Modificación:</label>
+            <input type="datetime-local" name="fecha_modi" value="<?php echo $fecha_actual; ?>" readonly style="background:#F0E6D8;">
 
             <div style="text-align: center; margin-top: 20px;">
-                <button type="submit" name="enviar">Guardar Salida</button>
+                <button type="submit" name="enviar">
+                    <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>    
+                    Guardar Salida
+                </button>
                 <a class="button button-outline" href="inventario_panel.php">Cancelar</a>
             </div>
         </form>

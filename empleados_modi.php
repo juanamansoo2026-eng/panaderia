@@ -70,13 +70,13 @@ if (!$row_registro) {
             <input type="email" name="email" maxlength="50" value="<?php echo htmlspecialchars($row_registro['email']); ?>" required>
 
             <label>Fecha Alta:</label>
-            <input style="background: #e0e0e0;" type="text" value="<?php echo $row_registro['fecha_alta']; ?>" readonly>
+            <input style="background: #e0e0e0;" type="text" value="<?php echo date('d/m/Y', strtotime($row_registro['fecha_alta'])); ?>" readonly>
 
             <label>Fecha Última Modificación:</label>
-            <input style="background: #e0e0e0;" type="text" value="<?php echo $row_registro['fecha_modi']; ?>" readonly>
-
+            <input style="background: #e0e0e0;" type="text" value="<?php echo empty($row_registro['fecha_modi']) ? '' : date('d/m/Y', strtotime($row_registro['fecha_modi'])); ?>" readonly>
+            
             <label>Fecha Baja:</label>
-            <input style="background: #e0e0e0;" type="text" value="<?php echo $row_registro['fecha_baja']; ?>" readonly>
+            <input style="background: #e0e0e0;" type="text" value="<?php echo empty($row_registro['fecha_baja']) ? '' : date('d/m/Y', strtotime($row_registro['fecha_baja'])); ?>" readonly>
 
             <div style="text-align: center; margin-top: 20px;">
                 <button type="submit" name="Guardar"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Guardar Cambios</button>

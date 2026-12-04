@@ -6,7 +6,7 @@ require_once __DIR__ . '/auth.php';
 
     require_once("conexion.php");
 
-    $registros = mysqli_query($conex, "SELECT id_inventario, materia_prima_id, inventario.marca_id,
+    $registros = mysqli_query($conex, "SELECT inventario.id_inventario, materia_prima_id, inventario.marca_id,
     materia_prima.nombre_mp, marca_mp.nombre_marca,
     cantidad_ingreso_mp, cantidad_salida_mp, stock_total,
     fecha_modi, baja
@@ -31,13 +31,15 @@ require_once __DIR__ . '/auth.php';
         $clave = $row['materia_prima_id'] . '-' . $row['marca_id'];
         if (!isset($resumen[$clave])) {
             $resumen[$clave] = [
+                'id_inventario' => $row['id_inventario'],
                 'materia_prima_id' => $row['materia_prima_id'],
                 'marca_id' => $row['marca_id'],
                 'nombre_mp' => $row['nombre_mp'],
                 'nombre_marca' => $row['nombre_marca'],
                 'stock' => 0,
                 'fecha_modi' => $row['fecha_modi'],
-                'cantidad' => 0
+                'cantidad' => 0,
+                'baja' => $row['baja']
             ];
         }
         if ($row['baja'] == 1) {
@@ -88,6 +90,16 @@ require_once __DIR__ . '/auth.php';
                             >
                         </div>
 
+                        <!-- Buscar ESTADO -->
+                        <div>
+                            <label for="estado">Estado:</label>
+                            <select name="estado" id="estado">
+                                <option value="todos" <?php if($estado == 'todos') echo 'selected'; ?>>Todos</option>
+                                <option value="1" <?php if($estado == '1') echo 'selected'; ?>>Activos</option>
+                                <option value="0" <?php if($estado == '0') echo 'selected'; ?>>No Activos</option>
+                            </select>
+                        </div>
+
                         <!-- BOTONES -->
                         <div style="padding-top: 30px;">
                             <button type="submit" class="button">
@@ -97,6 +109,7 @@ require_once __DIR__ . '/auth.php';
                                 Limpiar
                             </a>
                         </div>
+
                     </div>
                 </form>
             </div>
@@ -112,10 +125,12 @@ require_once __DIR__ . '/auth.php';
         <table>
             <thead>
                 <tr>
+                    <th>ID</th>
                     <th>Materia Prima</th>
                     <th>Marca</th>
                     <th>Stock Total</th>
                     <th>Última Modificación</th>
+                    <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -123,10 +138,22 @@ require_once __DIR__ . '/auth.php';
             <?php foreach ($resumen as $fila) { ?>
                 <?php if ($buscar == '' || stripos($fila['nombre_mp'], $buscar) === 0) { ?>
                 <tr align="center">
+                    <td><?php echo $fila['id_inventario']; ?></td>
                     <td><strong><?php echo htmlspecialchars($fila['nombre_mp']); ?></strong></td>
                     <td><?php echo htmlspecialchars($fila['nombre_marca']); ?></td>
                     <td><strong style="color:var(--bakery-primary); font-size:1.05rem;"><?php echo $fila['stock']; ?></strong></td>
-                    <td><?php echo htmlspecialchars($fila['fecha_modi']); ?></td>
+                    <td><?php echo date('d/m/Y H:i:s', strtotime($fila['fecha_modi'])); ?></td>
+                    <td>
+                        <select onchange="actualizarBaja('inventario', <?php echo $fila['id_inventario']; ?>, this.value)"
+                        style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
+                            <option value="1" <?php echo ($fila['baja'] == 1) ? 'selected' : ''; ?>>
+                                Activo
+                            </option>
+                            <option value="0" <?php echo ($fila['baja'] == 0) ? 'selected' : ''; ?>>
+                                No Activo
+                            </option>
+                        </select>
+                    </td>
                     <td><a class="button button-outline" style="padding: 5px 12px; margin: 0; font-size: 0.85rem; white-space: nowrap;" href="inventario_salida.php?materia=<?php echo $fila['materia_prima_id']; ?>&marca=<?php echo $fila['marca_id']; ?>">Registrar salida</a></td>
                 </tr>
                 <?php } ?>

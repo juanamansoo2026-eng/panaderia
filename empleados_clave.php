@@ -63,7 +63,9 @@ if (isset($_POST['Restablecer'])) {
                 Nueva clave temporal: <b style="font-size: 1.2rem; letter-spacing: 1px;"><?php echo htmlspecialchars($claveNueva); ?></b><br>
                 Se pedirá cambiarla al ingresar.
             </div>
-            <a class="button" href="empleados_panel.php">Volver al Panel de Empleados</a>
+            <div style="text-align: center;">
+                <a class="button" href="empleados_panel.php">Volver al Panel de Empleados</a>
+            </div>
 
         <?php else: ?>
 
