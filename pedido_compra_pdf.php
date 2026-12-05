@@ -20,12 +20,12 @@ $row_registro = mysqli_fetch_assoc($registro);
 $proveedor_id = $row_registro['proveedor_id'];
 $fecha = $row_registro['fecha'];
 $empleado_id = $row_registro['empleado_id'];
-$filtro_empleado = ($empleado_id == '') ? "empleado_id IS NULL" : "empleado_id = '$empleado_id'"; // compras viejas sin empleado
+$filtro_empleado = ($empleado_id == '') ? "pedido_compra.empleado_id IS NULL" : "pedido_compra.empleado_id = '$empleado_id'"; // compras viejas sin empleado
 $items = mysqli_query($conex, "SELECT pedido_compra.*, materia_prima.nombre_mp
     FROM pedido_compra
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
-    WHERE proveedor_id = '$proveedor_id' AND fecha = '$fecha' AND $filtro_empleado
-    ORDER BY id_pedido_compra") or die('Problemas con la consulta');
+    WHERE pedido_compra.proveedor_id = '$proveedor_id' AND pedido_compra.fecha = '$fecha' AND $filtro_empleado
+    ORDER BY pedido_compra.id_pedido_compra") or die('Problemas con la consulta: ' . mysqli_error($conex));
 
 $filas = '';
 $total_compra = 0;
