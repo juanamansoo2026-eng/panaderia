@@ -59,6 +59,14 @@ mysqli_close($conex);
     <style>
         .detalle td.num { text-align: right; white-space: nowrap; }
         .fila-total td { font-weight: 700; }
+        .form-container h2 { display: block; text-align: center !important; margin-bottom: 6px; }
+        .datos-caja { text-align: center; color: #7A6257; margin-bottom: 18px; }
+        .detalle th:first-child { text-align: left; }
+        .detalle th:not(:first-child) { text-align: right; }
+        .campos-cierre { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-top: 20px; }
+        .acciones-cierre { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+        .form-container h3 { margin-top: 26px !important; }
+        @media (max-width: 600px) { .campos-cierre { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -71,7 +79,7 @@ mysqli_close($conex);
     <?php } else { ?>
 
         <h2 style="text-align: center"><?php echo $abierta ? 'Cerrar Caja' : 'Detalle de Caja'; ?> N° <?php echo $caja['id_turno']; ?></h2>
-        <p style="text-align: center">
+        <p class="datos-caja">
             Abrió: <b><?php echo $caja['nombre'] . ' ' . $caja['apellido']; ?></b> -
             <?php echo date('d/m/Y H:i', strtotime($caja['fecha_apertura'])); ?>
             <?php if (!$abierta && substr($caja['fecha_cierre'], 0, 4) != '0000') { ?>
@@ -87,8 +95,12 @@ mysqli_close($conex);
             <tbody>
                 <tr><td>Monto inicial</td><td class="num">$<?php echo number_format($caja['monto_inicial'], 2, ',', '.'); ?></td></tr>
                 <tr><td>+ Ventas en efectivo</td><td class="num">$<?php echo number_format($totales['ventas_efectivo'], 2, ',', '.'); ?></td></tr>
+                <?php if ($totales['compras'] > 0) { // solo cajas viejas: hoy las compras salen del presupuesto, no de la caja ?>
                 <tr><td>- Compras</td><td class="num">$<?php echo number_format($totales['compras'], 2, ',', '.'); ?></td></tr>
+                <?php } ?>
+                <?php if ($totales['gastos'] > 0) { // solo cajas viejas: hoy los gastos salen del capital, no de la caja ?>
                 <tr><td>- Gastos</td><td class="num">$<?php echo number_format($totales['gastos'], 2, ',', '.'); ?></td></tr>
+                <?php } ?>
                 <tr class="fila-total"><td>Efectivo esperado</td><td class="num">$<?php echo number_format($esperado, 2, ',', '.'); ?></td></tr>
                 <?php if (!$abierta) { ?>
                     <tr class="fila-total"><td>Efectivo contado</td><td class="num">$<?php echo number_format($caja['monto_final'], 2, ',', '.'); ?></td></tr>
@@ -99,16 +111,23 @@ mysqli_close($conex);
 
         <?php if ($abierta) { ?>
         <!-- CIERRE -->
-        <form action="cierre_turno_caja.php" method="post" autocomplete="off" style="margin-top: 20px;">
+        <form action="cierre_turno_caja.php" method="post" autocomplete="off">
             <input type="hidden" name="id_turno" value="<?php echo $caja['id_turno']; ?>">
-            <label>Efectivo contado ($):</label>
-            <input type="number" step="0.01" min="0" name="monto_final" required>
-            <label>Observaciones:</label>
-            <input type="text" name="observaciones" maxlength="200">
-            <input type="submit" name="enviar" value="Cerrar Caja">
-            <input type="submit" value="Cancelar" form="volver">
+            <div class="campos-cierre">
+                <div>
+                    <label>Efectivo contado ($):</label>
+                    <input type="number" step="0.01" min="0" name="monto_final" required>
+                </div>
+                <div>
+                    <label>Observaciones:</label>
+                    <input type="text" name="observaciones" maxlength="200">
+                </div>
+            </div>
+            <div class="acciones-cierre">
+                <button type="submit" name="enviar" value="Cerrar Caja">Cerrar Caja</button>
+                <a class="button button-outline" href="turno_caja_panel.php">Cancelar</a>
+            </div>
         </form>
-        <form action="turno_caja_panel.php" id="volver"></form>
         <?php } ?>
 
         <!-- VENTAS POR FORMA DE PAGO -->
@@ -133,7 +152,8 @@ mysqli_close($conex);
             </tbody>
         </table>
 
-        <!-- COMPRAS -->
+        <!-- COMPRAS (solo cajas viejas: hoy las compras salen del presupuesto, no de la caja) -->
+        <?php if ($totales['compras'] > 0) { ?>
         <h3 style="margin-top: 20px;">Compras a proveedores</h3>
         <table class="detalle">
             <thead><tr><th>Materia prima</th><th>Proveedor</th><th>Cantidad</th><th>Total</th></tr></thead>
@@ -143,8 +163,10 @@ mysqli_close($conex);
                 <?php } ?>
             </tbody>
         </table>
+        <?php } ?>
 
-        <!-- GASTOS -->
+        <!-- GASTOS (solo cajas viejas: hoy los gastos salen del capital, no de la caja) -->
+        <?php if ($totales['gastos'] > 0) { ?>
         <h3 style="margin-top: 20px;">Gastos</h3>
         <table class="detalle">
             <thead><tr><th>Descripción</th><th>Categoría</th><th>Monto</th></tr></thead>
@@ -154,10 +176,13 @@ mysqli_close($conex);
                 <?php } ?>
             </tbody>
         </table>
+        <?php } ?>
 
-        <div class="resultado-acciones" style="margin-top: 20px;">
+        <?php if (!$abierta) { // si está abierta ya está el botón Cancelar arriba ?>
+        <div class="acciones-cierre" style="margin-top: 20px;">
             <a class="button button-outline" href="turno_caja_panel.php">Volver</a>
         </div>
+        <?php } ?>
     <?php } ?>
 
     </div>
