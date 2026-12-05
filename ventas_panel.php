@@ -6,26 +6,20 @@ require_once __DIR__ . '/auth.php';
 
     // FILTROS
     $buscar_cliente = isset($_GET['buscar_cliente']) ? trim($_GET['buscar_cliente']) : '';
-    $producto = isset($_GET['producto']) ? $_GET['producto'] : '';
     $fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
     $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
     $estado = isset($_GET['estado']) ? $_GET['estado'] : 'todos';
     $caja = isset($_GET['caja']) ? trim($_GET['caja']) : ''; // número de caja (viene desde el panel de Caja)
 
-    // CONSULTA INICIAL (con los productos de cada venta para el filtro)
+    // CONSULTA INICIAL
     $registros = mysqli_query($conex, "SELECT id_venta, cliente_id, empleado_id, turno_caja_id,
         clientes.nombre AS c_nombre, clientes.apellido AS c_apellido,
         empleados.nombre AS e_nombre, empleados.apellido AS e_apellido,
-        subtotal, descuento, total, forma_pago, fecha, estado_venta,
-        (SELECT GROUP_CONCAT(producto_id) FROM detalle_venta WHERE detalle_venta.venta_id = ventas.id_venta) AS productos
+        subtotal, descuento, total, forma_pago, fecha, estado_venta
         FROM ventas
         INNER JOIN clientes ON clientes.id_cliente = ventas.cliente_id
         INNER JOIN empleados ON empleados.id_empleado = ventas.empleado_id
         ORDER BY ventas.id_venta DESC")
-        or die("Problema en la consulta " . mysqli_error($conex));
-
-    // PRODUCTOS PARA EL FILTRO
-    $productos = mysqli_query($conex, "SELECT id_producto, nombre FROM productos ORDER BY nombre")
         or die("Problema en la consulta " . mysqli_error($conex));
 
     mysqli_close($conex);
@@ -63,19 +57,6 @@ require_once __DIR__ . '/auth.php';
                             <label for="buscar_cliente">Buscar cliente:</label>
                             <input type="text" name="buscar_cliente" id="buscar_cliente" placeholder="Nombre o apellido..."
                                 value="<?php echo htmlspecialchars($buscar_cliente); ?>">
-                        </div>
-
-                        <!-- Buscar POR PRODUCTO -->
-                        <div>
-                            <label for="producto">Producto:</label>
-                            <select name="producto" id="producto">
-                                <option value="">Todos</option>
-                                <?php while ($row_producto = mysqli_fetch_assoc($productos)) { ?>
-                                    <option value="<?php echo $row_producto['id_producto']; ?>" <?php if ($producto == $row_producto['id_producto']) echo 'selected'; ?>>
-                                        <?php echo $row_producto['nombre']; ?>
-                                    </option>
-                                <?php } ?>
-                            </select>
                         </div>
 
                         <!-- Buscar DESDE FECHA -->
@@ -155,7 +136,6 @@ require_once __DIR__ . '/auth.php';
                 // COMPROBAR LOS FILTROS
                 if (
                     ($buscar_cliente == '' || stripos($row_registros['c_nombre'] . ' ' . $row_registros['c_apellido'], $buscar_cliente) !== false) &&
-                    ($producto == '' || in_array($producto, explode(',', $row_registros['productos']))) &&
                     ($fecha_desde == '' || date('Y-m-d', strtotime($row_registros['fecha'])) >= $fecha_desde) &&
                     ($fecha_hasta == '' || date('Y-m-d', strtotime($row_registros['fecha'])) <= $fecha_hasta) &&
                     ($caja == '' || $row_registros['turno_caja_id'] == $caja) && // solo las ventas de esa caja

@@ -136,6 +136,15 @@ if (!isset($_SESSION['username'])) {
             </div>
             <?php } ?>
 
+            <?php if (puedo('finanzas')) { ?>
+            <div class="dashboard-card">
+                <div class="icon-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10m4 11V10m6 11V10m4 11V10M2 10l10-6 10 6z"/></svg></div>
+                <h3>Capital</h3>
+                <p>Plata que entró y salió del capital total</p>
+                <a class="button" href="registros_financieros_panel.php">Ver Capital</a>
+            </div>
+            <?php } ?>
+
             <?php if (puedo('empleados')) { ?>
             <div class="dashboard-card">
                 <div class="icon-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="14" r="5"/><path d="M7 14H5a3 3 0 1 1 1-5.8A4 4 0 0 1 14 6a3 3 0 1 1 4 4h-1"/></svg></div>

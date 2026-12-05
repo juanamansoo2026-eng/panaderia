@@ -4,9 +4,20 @@ require_once __DIR__ . '/auth.php';
 <?php
 if (isset($_REQUEST['enviar'])) {
     $monto = $_REQUEST['monto'];
-    $descripcion = trim($_REQUEST['descripcion']);
+    $tipo_aporte = isset($_REQUEST['tipo_aporte']) ? $_REQUEST['tipo_aporte'] : '';
+    $detalle = trim($_REQUEST['descripcion']);
 
-    if ($monto == '' || $monto <= 0 || $descripcion == '') {
+    // TIPO DE APORTE (de la lista) + detalle opcional; "Otro" necesita el detalle
+    if ($tipo_aporte != 'Aporte del dueño' && $tipo_aporte != 'Préstamo' && $tipo_aporte != 'Otro') {
+        $tipo_aporte = '';
+    }
+    if ($tipo_aporte == 'Otro') {
+        $descripcion = $detalle;
+    } else {
+        $descripcion = $tipo_aporte . ($detalle != '' ? ' - ' . $detalle : '');
+    }
+
+    if ($monto == '' || $monto <= 0 || $tipo_aporte == '' || $descripcion == '') {
         header('location: registros_financieros_alta.php');
         exit();
     }

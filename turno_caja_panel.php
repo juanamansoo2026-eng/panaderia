@@ -44,7 +44,9 @@ while ($fila = mysqli_fetch_assoc($registros)) {
 mysqli_data_seek($registros, 0);
 
 // EMPLEADOS PARA EL FILTRO
-$empleados = mysqli_query($conex, "SELECT id_empleado, nombre, apellido FROM empleados ORDER BY nombre")
+// solo los que manejan la caja: los que abrieron al menos una
+$empleados = mysqli_query($conex, "SELECT DISTINCT id_empleado, nombre, apellido FROM empleados
+    INNER JOIN turno_caja ON turno_caja.empleado_id = empleados.id_empleado ORDER BY nombre")
 or die ("problema en la consulta".mysqli_error($conex));
 
 mysqli_close($conex);
@@ -172,6 +174,7 @@ mysqli_close($conex);
                     <th>Vendido</th>
                     <th>Esperado</th>
                     <th>Contado</th>
+                    <th>Dif.</th>
                     <th>Estado</th>
                     <th></th>
                 </tr>
@@ -202,6 +205,7 @@ mysqli_close($conex);
                     <td class="num ingreso">$<?php echo number_format($row_registros['ventas_total'], 2, ',', '.'); ?></td>
                     <td class="num">$<?php echo number_format($esperado, 2, ',', '.'); ?></td>
                     <td class="num"><?php echo $abierta ? '-' : '$' . number_format($row_registros['monto_final'], 2, ',', '.'); ?></td>
+                    <td class="num"><?php echo $abierta ? '-' : '$' . number_format($row_registros['monto_final'] - $esperado, 2, ',', '.'); ?></td>
                     <td><span class="bakery-badge"><?php echo $abierta ? 'Abierta' : 'Cerrada'; ?></span></td>
                     <td align="center">
                         <div style="display:flex; gap:6px; justify-content:center; align-items:center;">
@@ -221,7 +225,7 @@ mysqli_close($conex);
                 }
             }
             if ($encontrados == 0) { ?>
-                <tr><td colspan="10" class="sin-resultados">No se encontraron cajas.</td></tr>
+                <tr><td colspan="11" class="sin-resultados">No se encontraron cajas.</td></tr>
             <?php } ?>
             </tbody>
         </table>

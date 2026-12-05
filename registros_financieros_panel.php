@@ -113,6 +113,7 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                     <th>Detalle</th>
                     <th>Entró</th>
                     <th>Salió</th>
+                    <th>Saldo</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -120,8 +121,15 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
             <?php
             $entro = 0;
             $salio = 0;
+            $saldo = $capital['total']; // SALDO: se arranca del capital de hoy y se va para atrás, movimiento por movimiento
             while ($row_registros = mysqli_fetch_assoc($registros)) {
                 $fecha = substr($row_registros['fecha'], 0, 10);
+                $saldo_despues = $saldo;
+                if ($row_registros['tipo'] == 'INGRESO') {
+                    $saldo -= $row_registros['monto'];
+                } else {
+                    $saldo += $row_registros['monto'];
+                }
 
                 // COMPROBAR BUSCADOR Y FILTRO
                 if (($tipo == 'todos' || $row_registros['tipo'] == $tipo)
@@ -148,6 +156,7 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                         <td></td>
                         <td class="num egreso">$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?></td>
                     <?php } ?>
+                    <td class="num">$<?php echo number_format($saldo_despues, 2, ',', '.'); ?></td>
                     <td style="text-align: center;">
                         <?php if ($row_registros['manual'] == 1 && $row_registros['anulado'] == 0 && $row_registros['usado'] == 0 && $puede_anular) { ?>
                             <a href="registros_financieros_anular.php?id=<?php echo $row_registros['id_registro_financiero']; ?>">Anular</a>
@@ -162,6 +171,7 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                     <td colspan="2" style="text-align: right;"><b>Total de la lista:</b></td>
                     <td class="num ingreso">$<?php echo number_format($entro, 2, ',', '.'); ?></td>
                     <td class="num egreso">$<?php echo number_format($salio, 2, ',', '.'); ?></td>
+                    <td></td>
                     <td></td>
                 </tr>
             </tbody>

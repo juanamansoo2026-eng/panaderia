@@ -34,8 +34,15 @@ or die ("problema en la consulta".mysqli_error($conex));
 $rellenocuadro = '';
 $entro = 0;
 $salio = 0;
+$saldo = $capital['total']; // SALDO: se arranca del capital de hoy y se va para atrás
 while ($row_registros = mysqli_fetch_assoc($registros)) {
     $fecha = substr($row_registros['fecha'], 0, 10);
+    $saldo_despues = $saldo;
+    if ($row_registros['tipo'] == 'INGRESO') {
+        $saldo -= $row_registros['monto'];
+    } else {
+        $saldo += $row_registros['monto'];
+    }
 
     // COMPROBAR BUSCADOR Y FILTRO
     if (($tipo == 'todos' || $row_registros['tipo'] == $tipo)
@@ -59,6 +66,7 @@ while ($row_registros = mysqli_fetch_assoc($registros)) {
                 .($row_registros['anulado'] > 0 ? ' (anulado)' : '').'</td>
             <td style="text-align:right;">'.$col_entro.'</td>
             <td style="text-align:right;">'.$col_salio.'</td>
+            <td style="text-align:right;">$ '.number_format($saldo_despues, 2, ',', '.').'</td>
             </tr>';
     }
 }
@@ -101,24 +109,25 @@ $html = '
     <table border=0 width="100%">
         <tr><td class="negrita">Fecha de impresión: '.date('d/m/Y H:i').'</td></tr>
         <tr><td class="negrita">'.$periodo.'</td></tr>
-        <tr><td class="negrita">Capital total hoy: $ '.number_format($capital['total'], 2, ',', '.').'</td></tr>
     </table>
     <br>
     <table class="lista" width="100%" style="text-align:center;">
         <tr>
-            <td colspan=4 style="background:silver;">MOVIMIENTOS</td>
+            <td colspan=5 style="background:silver;">MOVIMIENTOS</td>
         </tr>
         <tr class="negrita">
-            <td width="20%">FECHA</td>
-            <td width="50%" style="text-align:left;">DETALLE</td>
-            <td width="15%" style="text-align:right;">ENTRÓ</td>
-            <td width="15%" style="text-align:right;">SALIÓ</td>
+            <td width="17%">FECHA</td>
+            <td width="41%" style="text-align:left;">DETALLE</td>
+            <td width="14%" style="text-align:right;">ENTRÓ</td>
+            <td width="14%" style="text-align:right;">SALIÓ</td>
+            <td width="14%" style="text-align:right;">SALDO</td>
         </tr>
         '.$rellenocuadro.'
         <tr class="negrita">
             <td colspan=2 style="text-align:right;">Total:</td>
             <td style="text-align:right;">$ '.number_format($entro, 2, ',', '.').'</td>
             <td style="text-align:right;">$ '.number_format($salio, 2, ',', '.').'</td>
+            <td></td>
         </tr>
     </table>
 </body>

@@ -18,8 +18,15 @@ require_once __DIR__ . '/auth.php';
             <label>Monto:</label>
             <input type="number" step="0.01" min="0.01" name="monto" required>
 
-            <label>Descripción:</label>
-            <input type="text" name="descripcion" maxlength="100" placeholder="Ej: Aporte de capital" required>
+            <label>Tipo:</label>
+            <select name="tipo_aporte" id="tipo_aporte" onchange="document.getElementById('descripcion').required = (this.value == 'Otro');" required>
+                <option value="Aporte del dueño">Aporte del dueño</option>
+                <option value="Préstamo">Préstamo</option>
+                <option value="Otro">Otro</option>
+            </select>
+
+            <label>Detalle:</label>
+            <input type="text" name="descripcion" id="descripcion" maxlength="80">
 
             <div style="text-align: center; margin-top: 20px;">
                 <button type="submit" name="enviar"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Grabar</button>
