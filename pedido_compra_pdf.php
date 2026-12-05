@@ -9,17 +9,50 @@ $id_pedido_compra = $_REQUEST['id_pedido_compra'];
 
 // DATOS DE LA COMPRA
 $registro = mysqli_query($conex, "SELECT pedido_compra.*, proveedor.nombre, proveedor.apellido, proveedor.razon_social, proveedor.cuil,
-    materia_prima.nombre_mp, empleados.nombre AS e_nombre, empleados.apellido AS e_apellido
+    empleados.nombre AS e_nombre, empleados.apellido AS e_apellido
     FROM pedido_compra
     INNER JOIN proveedor ON proveedor.id_proveedor = pedido_compra.proveedor_id
-    INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
     LEFT JOIN empleados ON empleados.id_empleado = pedido_compra.empleado_id
     WHERE id_pedido_compra = '$id_pedido_compra'") or die('Problemas con la consulta');
 $row_registro = mysqli_fetch_assoc($registro);
+
+// TODA LA COMPRA: las materias primas que se cargaron juntas (mismo proveedor, fecha y empleado)
+$proveedor_id = $row_registro['proveedor_id'];
+$fecha = $row_registro['fecha'];
+$empleado_id = $row_registro['empleado_id'];
+$filtro_empleado = ($empleado_id == '') ? "empleado_id IS NULL" : "empleado_id = '$empleado_id'"; // compras viejas sin empleado
+$items = mysqli_query($conex, "SELECT pedido_compra.*, materia_prima.nombre_mp
+    FROM pedido_compra
+    INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
+    WHERE proveedor_id = '$proveedor_id' AND fecha = '$fecha' AND $filtro_empleado
+    ORDER BY id_pedido_compra") or die('Problemas con la consulta');
+
+$filas = '';
+$total_compra = 0;
+$numeros = [];
+$hay_anuladas = false;
+while ($row = mysqli_fetch_assoc($items)) {
+    $numeros[] = $row['id_pedido_compra'];
+    $estado_fila = '';
+    if ($row['estado_compra'] == 'Anulado') {
+        $hay_anuladas = true;
+        $estado_fila = ' (ANULADA)';
+    } else {
+        $total_compra += $row['total'];
+    }
+    $filas .= '
+        <tr>
+            <td style="text-align:left;">' . strtoupper($row['nombre_mp']) . $estado_fila . '</td>
+            <td>' . $row['marca_pc'] . '</td>
+            <td>' . $row['cantidad'] . '</td>
+            <td>$ ' . number_format($row['precio'], 2, ',', '.') . '</td>
+            <td style="text-align:right;">$ ' . number_format($row['total'], 2, ',', '.') . '</td>
+        </tr>';
+}
 mysqli_close($conex);
 
 $anulada = '';
-if ($row_registro['estado_compra'] == 'Anulado') {
+if (count($numeros) == 1 && $row_registro['estado_compra'] == 'Anulado') {
     $anulada = '<div class="negrita" style="text-align:center; font-size:22px;">ANULADA</div>
         <div style="text-align:center;">' . date('d/m/Y H:i', strtotime($row_registro['fecha_anulacion'])) . ' - ' . $row_registro['usuario_anulacion'] . ' - Motivo: ' . $row_registro['motivo_anulacion'] . '</div>';
 }
@@ -40,14 +73,14 @@ $html = '
             <td style="font-size:29px;" align="right">PANADERIA M</td>
         </tr>
     </table>
-    <div class="negrita" style="text-align:right;">PEDIDO DE COMPRA Nº ' . $row_registro['id_pedido_compra'] . '</div>
+    <div class="negrita" style="text-align:right;">PEDIDO DE COMPRA Nº ' . implode(' - ', $numeros) . '</div>
     ' . $anulada . '
     <div class="linea"></div>
     <table border=0 width="100%">
         <tr><td class="negrita">Fecha: ' . date('d/m/Y H:i', strtotime($row_registro['fecha'])) . '</td></tr>
         <tr><td class="negrita">Proveedor: ' . $row_registro['apellido'] . ' ' . $row_registro['nombre'] . ' - ' . $row_registro['razon_social'] . ' - CUIL: ' . $row_registro['cuil'] . '</td></tr>
         <tr><td class="negrita">Registró: ' . $row_registro['e_apellido'] . ' ' . $row_registro['e_nombre'] . '</td></tr>
-        <tr><td class="negrita">Estado: ' . $row_registro['estado_compra'] . '</td></tr>
+        <tr><td class="negrita">Estado: ' . ($hay_anuladas && count($numeros) > 1 ? 'Con materias primas anuladas' : $row_registro['estado_compra']) . '</td></tr>
     </table>
     <table border=0 width="100%" style="text-align:center;">
         <tr><td colspan=5 style="background:silver;">DETALLE DE LA COMPRA</td></tr>
@@ -58,16 +91,10 @@ $html = '
             <td width="15%">PRECIO UNITARIO</td>
             <td width="15%">TOTAL</td>
         </tr>
-        <tr>
-            <td style="text-align:left;">' . strtoupper($row_registro['nombre_mp']) . '</td>
-            <td>' . $row_registro['marca_pc'] . '</td>
-            <td>' . $row_registro['cantidad'] . '</td>
-            <td>$ ' . number_format($row_registro['precio'], 2, ',', '.') . '</td>
-            <td style="text-align:right;">$ ' . number_format($row_registro['total'], 2, ',', '.') . '</td>
-        </tr>
+        ' . $filas . '
     </table>
     <div class="linea"></div>
-    <div class="negrita" style="text-align:right;">Total: $' . number_format($row_registro['total'], 2, ',', '.') . '</div>
+    <div class="negrita" style="text-align:right;">Total: $' . number_format($total_compra, 2, ',', '.') . '</div>
 </body>
 </html>';
 

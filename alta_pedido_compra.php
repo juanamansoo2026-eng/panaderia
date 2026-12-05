@@ -80,6 +80,10 @@ if (isset($_REQUEST['enviar'])) {
         mysqli_query($conex, "START TRANSACTION");
         $ok = true;
 
+        // MISMA FECHA Y HORA PARA TODAS LAS FILAS: así el comprobante junta toda la compra
+        $ahora = mysqli_fetch_assoc(mysqli_query($conex, "SELECT NOW() AS fecha"));
+        $fecha = $ahora['fecha'];
+
         for ($i = 0; $i < count($items) && $ok; $i++) {
             $materia_prima_id = $items[$i]['id_materia_prima'];
             $marca_pc = $items[$i]['nombre_marca'];
@@ -90,7 +94,7 @@ if (isset($_REQUEST['enviar'])) {
 
             // COMPRA (número, fecha, usuario, caja y estado automáticos)
             $ok = mysqli_query($conex, "INSERT INTO pedido_compra (proveedor_id, materia_prima_id, marca_pc, cantidad, precio, total, turno_id, fecha, empleado_id, estado_compra)
-            VALUE ('$proveedor_id','$materia_prima_id','$marca_pc','$cantidad','$precio','$total','$turno_id', NOW(),'$empleado_id','Confirmado')");
+            VALUE ('$proveedor_id','$materia_prima_id','$marca_pc','$cantidad','$precio','$total','$turno_id', '$fecha','$empleado_id','Confirmado')");
             $id_pedido = mysqli_insert_id($conex);
             $items[$i]['id_pedido'] = $id_pedido;
 
@@ -148,7 +152,6 @@ if (isset($_REQUEST['enviar'])) {
                             <th>Materia Prima</th>
                             <th>Cantidad</th>
                             <th>Total</th>
-                            <th>Comprobante</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -158,12 +161,11 @@ if (isset($_REQUEST['enviar'])) {
                             <td><?php echo $item['nombre_mp'] . ' - ' . $item['nombre_marca']; ?></td>
                             <td><?php echo $item['cantidad']; ?></td>
                             <td>$<?php echo number_format($item['total'], 2, ',', '.'); ?></td>
-                            <td><a href="pedido_compra_pdf.php?id_pedido_compra=<?php echo $item['id_pedido']; ?>" target="_blank"><img src="img/pdf.png" width="22" title="Comprobante PDF"></a></td>
                         </tr>
                     <?php } ?>
                         <tr>
                             <th colspan="3" style="text-align: right;">Total:</th>
-                            <td colspan="2"><strong>$<?php echo number_format($total_general, 2, ',', '.'); ?></strong></td>
+                            <td><strong>$<?php echo number_format($total_general, 2, ',', '.'); ?></strong></td>
                         </tr>
                     </tbody>
                 </table>
@@ -172,6 +174,9 @@ if (isset($_REQUEST['enviar'])) {
                 <p style="text-align: center"><?php echo $error; ?></p>
             <?php } ?>
             <div class="resultado-acciones">
+                <?php if ($error == '') { ?>
+                <a class="button button-outline" href="pedido_compra_pdf.php?id_pedido_compra=<?php echo $items[0]['id_pedido']; ?>" target="_blank">Comprobante PDF</a>
+                <?php } ?>
                 <a class="button" href="pedido_compra_panel.php">Continuar</a>
             </div>
         </main>
