@@ -10,6 +10,10 @@ require_once __DIR__ . '/auth.php';
     $tipo = isset($_GET['tipo']) ? $_GET['tipo'] : 'Todos';
     $orden = isset($_GET['orden']) ? $_GET['orden'] : '';
     $estado = isset($_GET['estado']) ? $_GET['estado'] : 'todos';
+    // SOLO VER (Vendedor y Depósito): ve solo los productos activos, sin estado ni acciones
+    if (!puedo('productos', 'editar')) {
+        $estado = '1';
+    }
 
     // CONSULTA INICIAL
     if ($orden == 'mayor') {
@@ -97,6 +101,7 @@ require_once __DIR__ . '/auth.php';
                         </div>
 
                         <!-- Buscar ESTADO -->
+                        <?php if (puedo('productos', 'editar')) { ?>
                         <div>
                             <label for="estado">Estado:</label>
                             <select name="estado" id="estado">
@@ -111,6 +116,7 @@ require_once __DIR__ . '/auth.php';
                                 </option>
                             </select>
                         </div>
+                        <?php } ?>
 
                         <!-- BOTONES -->
                         <div style="padding-top: 30px;">
@@ -127,7 +133,9 @@ require_once __DIR__ . '/auth.php';
 
             <div class="div-mayor">
                 <div class="b1">
+                    <?php if (puedo('productos', 'editar')) { ?>
                     <a class="button" href="productos_alta.php">Nuevo Producto</a>
+                    <?php } ?>
                 </div>
 
                 <div class="b1">
@@ -143,8 +151,10 @@ require_once __DIR__ . '/auth.php';
                     <th>Nombre</th>
                     <th>Tipo</th>
                     <th>Precio Unitario</th>
+                    <?php if (puedo('productos', 'editar')) { ?>
                     <th>Estado</th>
                     <th>Acciones</th>
+                    <?php } ?>
                 </tr>
             </thead>
             <tbody>
@@ -162,6 +172,7 @@ require_once __DIR__ . '/auth.php';
                     <td><strong><?php echo htmlspecialchars($row_registros['nombre']);?></strong></td>
                     <td><?php echo htmlspecialchars($row_registros['tipo']);?></td>
                     <td><strong>$<?php echo number_format($row_registros['precio'], 2, ',', '.');?></strong></td>
+                    <?php if (puedo('productos', 'editar')) { ?>
                     <td>
                         <select onchange="actualizarBaja('producto', <?php echo $row_registros['id_producto']; ?>, this.value)"
                          style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
@@ -180,6 +191,7 @@ require_once __DIR__ . '/auth.php';
                             </button>
                         </form>
                     </td>
+                    <?php } ?>
                 </tr>
                 <?php } ?>
             <?php } ?>

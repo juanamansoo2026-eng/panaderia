@@ -103,11 +103,13 @@ require_once __DIR__ . '/auth.php';
                     <td><?php echo htmlspecialchars($row_registros['telefono']);?></td>
                     <td><?php echo htmlspecialchars($row_registros['descripcion']);?></td>                   
                     <td>
+                        <?php if (puedo('baja_clientes', 'editar')) { ?>
                         <select onchange="actualizarBaja('cliente', <?php echo $row_registros['id_cliente']; ?>, this.value)"
                         style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
                             <option value="1" <?php echo ($row_registros['baja'] == 1) ? 'selected' : ''; ?>>Activo</option>
                             <option value="0" <?php echo ($row_registros['baja'] == 0) ? 'selected' : ''; ?>>No Activo</option>
                         </select>
+                        <?php } else { echo ($row_registros['baja'] == 1) ? 'Activo' : 'No Activo'; } ?>
                     </td>               
                     <td>
                         <form action="clientes_modi.php" method="post" style="margin:0;">

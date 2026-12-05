@@ -74,14 +74,14 @@ mysqli_close($conex);
             <table class="resumen">
                 <thead>
                     <tr>
-                        <th>Capital total</th>
+                        <?php if (puedo('finanzas')) { ?><th>Capital total</th><?php } ?>
                         <th>Caja</th>
                         <th>Efectivo en caja</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td><b class="ingreso">$<?php echo number_format($capital_total, 2, ',', '.'); ?></b></td>
+                        <?php if (puedo('finanzas')) { ?><td><b class="ingreso">$<?php echo number_format($capital_total, 2, ',', '.'); ?></b></td><?php } ?>
                         <td>
                             <?php if ($caja_abierta) { ?>
                                 <span class="bakery-badge">Abierta</span> N° <?php echo $caja_abierta['id_turno']; ?> - <?php echo $caja_abierta['nombre'] . ' ' . $caja_abierta['apellido']; ?>
@@ -107,7 +107,7 @@ mysqli_close($conex);
             <div style="margin: 15px 0;">
                 <?php if ($caja_abierta) { ?>
                     <a class="button" href="ventas_alta.php">Nueva Venta</a>
-                    <a class="button" href="pedido_compra_alta.php">Nueva Compra</a>
+                    <?php if (puedo('compras', 'editar')) { ?><a class="button" href="pedido_compra_alta.php">Nueva Compra</a><?php } ?>
                     <a class="button button-outline" href="turno_caja_cierre.php?id_turno=<?php echo $caja_abierta['id_turno']; ?>">Cerrar Caja</a>
                 <?php } else { ?>
                     <a class="button" href="turno_caja_alta.php">Abrir Caja</a>
@@ -153,7 +153,7 @@ mysqli_close($conex);
                 <div class="b1">
                     <?php if (puedo('ventas')) { ?><a class="button button-outline" href="ventas_panel.php?caja=<?php echo $caja_abierta ? $caja_abierta['id_turno'] : ''; ?>">Ver Ventas</a><?php } ?>
                     <?php if (puedo('compras')) { ?><a class="button button-outline" href="pedido_compra_panel.php">Ver Compras</a><?php } ?>
-                    <a class="button button-outline" href="registros_financieros_panel.php">Ver Capital</a>
+                    <?php if (puedo('finanzas')) { ?><a class="button button-outline" href="registros_financieros_panel.php">Ver Capital</a><?php } ?>
                 </div>
                 <div class="b1">
                     <a class="button button-outline" href="page1.php">Volver</a>

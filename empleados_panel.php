@@ -148,6 +148,7 @@ require_once __DIR__ . '/auth.php';
                                 </svg>
                             </button>
                         </form>
+                        <?php if ($row_registros['baja'] == 1) { // clave solo para usuarios activos ?>
                         <form action="empleados_clave.php" method="post" style="margin:0;">
                             <input type="hidden" name="id_empleado" value="<?php echo $row_registros['id_empleado']; ?>">
                             <button type="submit" class="table-action" title="Restablecer clave" aria-label="Restablecer clave">
@@ -157,6 +158,7 @@ require_once __DIR__ . '/auth.php';
                                 </svg>
                             </button>
                         </form>
+                        <?php } ?>
                         </div>
                     </td>
                 </tr>

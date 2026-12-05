@@ -3,6 +3,10 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
+// SIN CACHÉ: después de cerrar sesión, el botón "atrás" no muestra páginas del usuario anterior
+header('Cache-Control: no-store, no-cache, must-revalidate');
+header('Pragma: no-cache');
+
 if (empty($_SESSION['username'])) {
     header('Location: login.php');
     exit();

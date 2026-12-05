@@ -39,6 +39,8 @@ if (isset($_REQUEST['enviar'])) {
         $error = 'Elegí un proveedor.';
     } elseif (count($materias_ids) == 0) {
         $error = 'Agregá al menos una materia prima.';
+    } elseif (count($materias_ids) != count(array_unique($materias_ids))) {
+        $error = 'No repitas la misma materia prima.';
     } else {
         // CADA FILA: precio y marca salen de la base
         for ($i = 0; $i < count($materias_ids); $i++) {

@@ -112,12 +112,28 @@ require_once __DIR__ . '/auth.php';
         var proveedor = document.getElementById("proveedor").value;
         var selects = document.querySelectorAll(".materia");
         selects.forEach(function (select) {
-            for (var i = 1; i < select.options.length; i++) {
-                select.options[i].hidden = (select.options[i].getAttribute("data-proveedor") != proveedor);
-            }
             select.value = "";
         });
+        ocultarRepetidas();
         calcularTotales();
+    }
+
+    // En cada fila oculta las materias primas de otro proveedor y las que ya se eligieron en otra fila
+    function ocultarRepetidas() {
+        var proveedor = document.getElementById("proveedor").value;
+        var selects = document.querySelectorAll(".materia");
+        selects.forEach(function (select) {
+            for (var i = 1; i < select.options.length; i++) {
+                var opcion = select.options[i];
+                var usada = false;
+                selects.forEach(function (otro) {
+                    if (otro !== select && otro.value == opcion.value) {
+                        usada = true;
+                    }
+                });
+                opcion.hidden = (opcion.getAttribute("data-proveedor") != proveedor) || usada;
+            }
+        });
     }
 
     // Precio, subtotal de cada fila y total de la compra
@@ -134,16 +150,31 @@ require_once __DIR__ . '/auth.php';
         document.getElementById("total").value = total.toFixed(2);
     }
 
-    document.getElementById("tablaCompra").addEventListener("change", calcularTotales);
+    document.getElementById("tablaCompra").addEventListener("change", function () {
+        ocultarRepetidas();
+        calcularTotales();
+    });
     document.getElementById("tablaCompra").addEventListener("input", calcularTotales);
 
     // Agregar otra fila igual a la primera
     document.getElementById("agregarMateria").addEventListener("click", function () {
+        // No deja agregar más filas que materias primas tiene el proveedor
+        var proveedor = document.getElementById("proveedor").value;
+        var disponibles = document.querySelector(".materia").querySelectorAll("option[data-proveedor='" + proveedor + "']").length;
+        if (proveedor == "") {
+            alert("Primero elegí el proveedor.");
+            return;
+        }
+        if (document.querySelectorAll(".materia-row").length >= disponibles) {
+            alert("Ya agregaste todas las materias primas de este proveedor.");
+            return;
+        }
         var nuevaFila = document.querySelector(".materia-row").cloneNode(true);
         nuevaFila.querySelector(".materia").value = "";
         nuevaFila.querySelector(".cantidad").value = 1;
         var filaTotal = document.getElementById("total").closest("tr");
         filaTotal.parentNode.insertBefore(nuevaFila, filaTotal);
+        ocultarRepetidas();
         calcularTotales();
     });
 
@@ -152,6 +183,7 @@ require_once __DIR__ . '/auth.php';
         if (e.target.classList.contains("eliminar")) {
             if (document.querySelectorAll(".materia-row").length > 1) {
                 e.target.closest("tr").remove();
+                ocultarRepetidas();
                 calcularTotales();
             }
         }

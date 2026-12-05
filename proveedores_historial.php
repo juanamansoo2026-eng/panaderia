@@ -97,7 +97,7 @@ $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
 
             <div class="div-mayor">
                 <div class="b1">
-                    <a class="button" href="pedido_compra_alta.php">Nueva Compra</a>
+                    <?php if (puedo('compras', 'editar')) { ?><a class="button" href="pedido_compra_alta.php">Nueva Compra</a><?php } ?>
                 </div>
                 <div class="b1">
                     <a class="button button-outline" href="proveedores_panel.php">Volver</a>

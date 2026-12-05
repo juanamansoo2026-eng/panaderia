@@ -22,7 +22,8 @@ if (!$row_registro) {
 
 $claveNueva = "";
 
-if (isset($_POST['Restablecer'])) {
+// CLAVE SOLO PARA USUARIOS ACTIVOS (un usuario No activo no puede entrar al sistema)
+if (isset($_POST['Restablecer']) && $row_registro['baja'] == 1) {
     // Clave nueva al azar de 8 caracteres (sin letras que se confunden como l, 1, O, 0)
     $claveNueva = substr(str_shuffle('abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'), 0, 8);
 
@@ -68,8 +69,9 @@ if (isset($_POST['Restablecer'])) {
         <?php else: ?>
 
             <?php if ($row_registro['baja'] != 1): ?>
-                <div class="mensaje error">Usuario No activo.</div>
-            <?php endif; ?>
+                <div class="mensaje error">Usuario No activo. Activalo para cambiarle la clave.</div>
+                <a class="button button-outline" href="empleados_panel.php">Volver</a>
+            <?php else: ?>
 
             <p>Se generará una clave nueva.</p>
 
@@ -80,6 +82,8 @@ if (isset($_POST['Restablecer'])) {
                     <a class="button button-outline" href="empleados_panel.php">Cancelar</a>
                 </div>
             </form>
+
+            <?php endif; ?>
 
         <?php endif; ?>
     </div>

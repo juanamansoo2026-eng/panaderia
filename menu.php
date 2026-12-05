@@ -76,3 +76,12 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
         <a class="link" href="<?php echo $prefix; ?>cerrar.php">Cerrar Sesi&oacute;n</a>
     </div>
 </nav>
+<script>
+    // SESIÓN EN OTRAS PESTAÑAS: si en otra pestaña se cierra sesión o entra otro usuario, esta vuelve al inicio
+    localStorage.setItem('panaderia_usuario', '<?php echo $username; ?>');
+    window.addEventListener('storage', function (e) {
+        if (e.key == 'panaderia_usuario' && e.newValue != '<?php echo $username; ?>') {
+            location.href = '<?php echo $prefix; ?>page1.php';
+        }
+    });
+</script>

@@ -68,7 +68,7 @@ if (!isset($tablas[$tipo])) {
 // PERMISO DEL ROL PARA ESA TABLA
 $modulos = [
     'empleado'   => 'empleados',
-    'cliente'    => 'clientes',
+    'cliente'    => 'baja_clientes',
     'producto'   => 'productos',
     'proveedor'  => 'proveedores',
     'inventario' => 'inventario',
