@@ -23,19 +23,6 @@ if ($caja) {
     $esperado = $caja['monto_inicial'] + $totales['ventas_efectivo'] - $totales['compras'] - $totales['gastos'];
     $abierta = ($caja['estado'] == 'ABIERTO');
 
-    // VENTAS POR FORMA DE PAGO
-    $ventas = mysqli_query($conex, "SELECT forma_pago, COUNT(*) AS cantidad, SUM(total) AS total
-        FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' GROUP BY forma_pago");
-
-    // PRODUCTOS VENDIDOS
-    $productos = mysqli_query($conex, "SELECT productos.nombre, SUM(detalle_venta.cantidad) AS cantidad,
-        SUM(detalle_venta.cantidad * detalle_venta.precio_unitario) AS total
-        FROM detalle_venta
-        INNER JOIN ventas ON ventas.id_venta = detalle_venta.venta_id
-        INNER JOIN productos ON productos.id_producto = detalle_venta.producto_id
-        WHERE ventas.turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado'
-        GROUP BY productos.nombre ORDER BY cantidad DESC");
-
     // COMPRAS A PROVEEDORES
     $compras = mysqli_query($conex, "SELECT materia_prima.nombre_mp, proveedor.nombre, proveedor.apellido, cantidad, pedido_compra.total
         FROM pedido_compra
@@ -135,27 +122,10 @@ mysqli_close($conex);
         </form>
         <?php } ?>
 
-        <!-- VENTAS POR FORMA DE PAGO -->
-        <h3 style="margin-top: 20px;">Ventas</h3>
-        <table class="detalle">
-            <tbody>
-                <?php while ($row = mysqli_fetch_assoc($ventas)) { ?>
-                    <tr><td><?php echo ucfirst($row['forma_pago']) . ' (' . $row['cantidad'] . ')'; ?></td><td class="num">$<?php echo number_format($row['total'], 2, ',', '.'); ?></td></tr>
-                <?php } ?>
-                <tr class="fila-total"><td>Total vendido</td><td class="num">$<?php echo number_format($totales['ventas_total'], 2, ',', '.'); ?></td></tr>
-            </tbody>
-        </table>
-
-        <!-- PRODUCTOS VENDIDOS -->
-        <h3 style="margin-top: 20px;">Productos vendidos</h3>
-        <table class="detalle">
-            <thead><tr><th>Producto</th><th>Cantidad</th><th>Total</th></tr></thead>
-            <tbody>
-                <?php while ($row = mysqli_fetch_assoc($productos)) { ?>
-                    <tr><td><?php echo $row['nombre']; ?></td><td class="num"><?php echo $row['cantidad']; ?></td><td class="num">$<?php echo number_format($row['total'], 2, ',', '.'); ?></td></tr>
-                <?php } ?>
-            </tbody>
-        </table>
+        <!-- PRODUCTOS VENDIDOS: en una página aparte -->
+        <div class="acciones-cierre" style="margin-top: 20px;">
+            <a class="button button-outline" href="turno_caja_productos.php?id_turno=<?php echo $caja['id_turno']; ?>">Ver productos vendidos</a>
+        </div>
 
         <!-- COMPRAS (solo cajas viejas: hoy las compras salen del presupuesto, no de la caja) -->
         <?php if ($totales['compras'] > 0) { ?>

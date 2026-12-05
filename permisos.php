@@ -60,6 +60,7 @@ $PAGINAS_ESPECIALES = [
     'ventas_pdf'                  => ['ventas', 'ver'],
     'cierre_turno_caja'           => ['caja', 'editar'],
     'turno_caja_cierre'           => ['caja', 'editar'],
+    'turno_caja_productos'        => ['caja', 'ver'],
     'quitar_compra_caja'          => ['caja', 'editar'],
     'registros_financieros_panel' => ['finanzas', 'ver'],
     'registros_financieros_pdf'   => ['finanzas', 'ver'],
