@@ -78,7 +78,7 @@ $html = '
     <div class="linea"></div>
     <table border=0 width="100%">
         <tr><td class="negrita">Fecha: ' . date('d/m/Y H:i', strtotime($row_registro['fecha'])) . '</td></tr>
-        <tr><td class="negrita">Proveedor: ' . $row_registro['apellido'] . ' ' . $row_registro['nombre'] . ' - ' . $row_registro['razon_social'] . ' - CUIL: ' . $row_registro['cuil'] . '</td></tr>
+        <tr><td class="negrita">Proveedor: ' . $row_registro['apellido'] . ' ' . $row_registro['nombre'] . ($row_registro['razon_social'] != '' ? ' - ' . $row_registro['razon_social'] : '') . ' - CUIL: ' . $row_registro['cuil'] . '</td></tr>
         <tr><td class="negrita">Registró: ' . $row_registro['e_apellido'] . ' ' . $row_registro['e_nombre'] . '</td></tr>
         <tr><td class="negrita">Estado: ' . ($hay_anuladas && count($numeros) > 1 ? 'Con materias primas anuladas' : $row_registro['estado_compra']) . '</td></tr>
     </table>

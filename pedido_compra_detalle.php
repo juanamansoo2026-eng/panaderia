@@ -34,7 +34,7 @@ mysqli_close($conex);
         <p style="text-align: center">
             <span class="bakery-badge"><?php echo $compra['estado_compra']; ?></span><br>
             Fecha: <?php echo date('d/m/Y H:i', strtotime($compra['fecha'])); ?><br>
-            Proveedor: <b><?php echo $compra['nombre'] . ' ' . $compra['apellido']; ?></b> (<?php echo $compra['razon_social']; ?>)<br>
+            Proveedor: <b><?php echo $compra['nombre'] . ' ' . $compra['apellido']; ?></b><?php if ($compra['razon_social'] != '') { echo ' (' . $compra['razon_social'] . ')'; } ?><br>
             Registró: <?php echo $compra['e_nombre'] ? $compra['e_nombre'] . ' ' . $compra['e_apellido'] : '-'; ?>
         </p>
 
