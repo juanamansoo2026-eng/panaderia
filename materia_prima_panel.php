@@ -109,7 +109,7 @@ mysqli_close($conex);
 
             <div class="div-mayor">
                 <div class="b1">
-                    <a class="button" href="materia_prima_alta.php?proveedor=<?php echo htmlspecialchars($proveedor); ?>">Nueva Materia Prima</a>
+                    <?php if (puedo('materia_prima', 'editar')) { ?><a class="button" href="materia_prima_alta.php?proveedor=<?php echo htmlspecialchars($proveedor); ?>">Nueva Materia Prima</a><?php } ?>
                     <a class="button" href="marca_panel.php"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 13 13 20 4 11V4h7z"/><circle cx="8" cy="8" r="1"/></svg> Marcas</a>
                 </div>
 
@@ -127,7 +127,7 @@ mysqli_close($conex);
                     <th>Marca</th>
                     <th>Precio</th>
                     <th>Proveedor</th>
-                    <th>Acciones</th>
+                    <?php if (puedo('materia_prima', 'editar')) { ?><th>Acciones</th><?php } ?>
                 </tr>
             </thead>
             <tbody>
@@ -145,12 +145,14 @@ mysqli_close($conex);
                     <td><?php echo htmlspecialchars($row_registros['nombre_marca']);?></td>
                     <td><strong>$<?php echo number_format($row_registros['precio'], 2, ',', '.');?></strong></td>
                     <td><?php echo htmlspecialchars($row_registros['apellido'] . ' ' . $row_registros['nombre']);?></td>
+                    <?php if (puedo('materia_prima', 'editar')) { ?>
                     <td align="center">
                         <form action="materia_prima_modi.php" method="post">
                             <input type="hidden" name="id_materia_prima" value="<?php echo $row_registros['id_materia_prima'];?>">
                             <input type="image" name="editar" src="img/lapiz2.png" width="22" title="Editar">
                         </form>
                     </td>
+                    <?php } ?>
                     <!-- <td align="center">
                         <form action="materia_prima_baja.php" method="post">
                             <input type="hidden" name="id_materia_prima" value="<?php echo $row_registros['id_materia_prima']; ?>">

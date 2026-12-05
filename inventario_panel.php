@@ -116,7 +116,7 @@ require_once __DIR__ . '/auth.php';
                     <th>Marca</th>
                     <th>Stock Total</th>
                     <th>Última Modificación</th>
-                    <th>Acciones</th>
+                    <?php if (puedo('salida_inventario', 'editar')) { ?><th>Acciones</th><?php } ?>
                 </tr>
             </thead>
             <tbody>
@@ -127,7 +127,7 @@ require_once __DIR__ . '/auth.php';
                     <td><?php echo htmlspecialchars($fila['nombre_marca']); ?></td>
                     <td><strong style="color:var(--bakery-primary); font-size:1.05rem;"><?php echo $fila['stock']; ?></strong></td>
                     <td><?php echo htmlspecialchars($fila['fecha_modi']); ?></td>
-                    <td><a class="button button-outline" style="padding: 5px 12px; margin: 0; font-size: 0.85rem; white-space: nowrap;" href="inventario_salida.php?materia=<?php echo $fila['materia_prima_id']; ?>&marca=<?php echo $fila['marca_id']; ?>">Registrar salida</a></td>
+                    <?php if (puedo('salida_inventario', 'editar')) { ?><td><a class="button button-outline" style="padding: 5px 12px; margin: 0; font-size: 0.85rem; white-space: nowrap;" href="inventario_salida.php?materia=<?php echo $fila['materia_prima_id']; ?>&marca=<?php echo $fila['marca_id']; ?>">Registrar salida</a></td><?php } ?>
                 </tr>
                 <?php } ?>
             <?php } ?>
@@ -154,7 +154,7 @@ require_once __DIR__ . '/auth.php';
                     <th>Stock Total</th>
                     <th>Última Modificación</th>
                     <th>Estado</th>
-                    <th>Acciones</th>
+                    <?php if (puedo('inventario', 'editar')) { ?><th>Acciones</th><?php } ?>
                 </tr>
             </thead>
             <tbody>
@@ -176,6 +176,7 @@ require_once __DIR__ . '/auth.php';
                     <td><strong style="color:var(--bakery-primary); font-size:1.05rem;"><?php echo htmlspecialchars($row_registros['stock_total']); ?></strong></td>
                     <td><?php echo htmlspecialchars($row_registros['fecha_modi']); ?></td>
                     <td>
+                        <?php if (puedo('inventario', 'editar')) { ?>
                         <select onchange="actualizarBaja('inventario', <?php echo $row_registros['id_inventario']; ?>, this.value)"
                         style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
                             <option value="1" <?php echo ($row_registros['baja'] == 1) ? 'selected' : ''; ?>>
@@ -185,7 +186,9 @@ require_once __DIR__ . '/auth.php';
                                 No Activo
                             </option>
                         </select>
+                        <?php } else { echo ($row_registros['baja'] == 1) ? 'Activo' : 'No Activo'; } ?>
                     </td>
+                    <?php if (puedo('inventario', 'editar')) { ?>
                     <td>
                         <form action="inventario_modi.php" method="post" style="margin:0;">
                             <input type="hidden" name="id_inventario" value="<?php echo $row_registros['id_inventario']; ?>">
@@ -197,6 +200,7 @@ require_once __DIR__ . '/auth.php';
                             </button>
                         </form>
                     </td>
+                    <?php } ?>
                 </tr>
                 <?php } ?>
             <?php } ?>

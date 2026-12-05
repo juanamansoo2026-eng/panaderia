@@ -112,7 +112,7 @@ require_once __DIR__ . '/auth.php';
 
             <div class="div-mayor">
                 <div class="b1">
-                    <a class="button" href="proveedores_alta.php">Nuevo Proveedor</a>
+                    <?php if (puedo('proveedores', 'editar')) { ?><a class="button" href="proveedores_alta.php">Nuevo Proveedor</a><?php } ?>
                     <a class="button" href="pedido_compra_panel.php"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4m-9 4v10"/></svg> Compras</a>
                 </div>
 
@@ -153,6 +153,7 @@ require_once __DIR__ . '/auth.php';
                     <td><?php echo htmlspecialchars($row_registros['telefono']); ?></td>
                     <td><?php echo htmlspecialchars($row_registros['provincia']); ?></td>
                     <td>
+                        <?php if (puedo('proveedores', 'editar')) { ?>
                         <select onchange="actualizarBaja('proveedor', <?php echo $row_registros['id_proveedor']; ?>, this.value)"
                         style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
                             <option value="1" <?php echo ($row_registros['baja'] == 1) ? 'selected' : ''; ?>>
@@ -162,10 +163,12 @@ require_once __DIR__ . '/auth.php';
                                 No Activo
                             </option>
                         </select>
+                        <?php } else { echo ($row_registros['baja'] == 1) ? 'Activo' : 'No Activo'; } ?>
                     </td>
                     <td>
                         <div style="display:flex; gap:6px; justify-content:center;">
                         <a class="button button-outline" style="padding: 5px 12px; margin: 0; font-size: 0.85rem; white-space: nowrap;" href="materia_prima_panel.php?proveedor=<?php echo $row_registros['id_proveedor']; ?>">Ver materias primas</a>
+                        <?php if (puedo('proveedores', 'editar')) { ?>
                         <form action="proveedores_modi.php" method="post" style="margin:0;">
                             <input type="hidden" name="id_proveedor" value="<?php echo $row_registros['id_proveedor']; ?>">
                             <button type="submit" class="table-action" title="Editar proveedor" aria-label="Editar proveedor">
@@ -175,6 +178,7 @@ require_once __DIR__ . '/auth.php';
                                 </svg>
                             </button>
                         </form>
+                        <?php } ?>
                         </div>
                     </td>
                 </tr>

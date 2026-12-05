@@ -33,6 +33,7 @@ $PERMISOS_POR_ROL = [
         'anular_gastos' => 'total',
         'anular_finanzas' => 'total',
         'baja_clientes' => 'total',
+        'salida_inventario' => 'total',
     ],
     ROL_VENDEDOR => [
         'clientes'      => 'total',
@@ -42,9 +43,10 @@ $PERMISOS_POR_ROL = [
     ],
     ROL_DEPOSITO => [
         'productos'     => 'ver',
-        'inventario'    => 'total',
-        'materia_prima' => 'total',
-        'proveedores'   => 'total',
+        'inventario'    => 'ver',
+        'salida_inventario' => 'total',
+        'materia_prima' => 'ver',
+        'proveedores'   => 'ver',
         'compras'       => 'ver',
     ],
 ];
@@ -80,8 +82,8 @@ $PAGINAS_ESPECIALES = [
     'anular_registros_financieros' => ['anular_finanzas', 'editar'],
     'proveedores_materias_panel'  => ['proveedores', 'ver'],
     'proveedores_historial'       => ['proveedores', 'ver'],
-    'inventario_salida'           => ['inventario', 'editar'],
-    'salida_inventario'           => ['inventario', 'editar'],
+    'inventario_salida'           => ['salida_inventario', 'editar'],
+    'salida_inventario'           => ['salida_inventario', 'editar'],
     'clientes_baja'               => ['baja_clientes', 'editar'],
     'baja_clientes'               => ['baja_clientes', 'editar'],
 ];

@@ -24,7 +24,7 @@ require_once __DIR__ . '/auth.php';
             <h2>Marcas de Materia Prima - Panadería M</h2>
             <div class="div-mayor">
                 <div class="b1">
-                    <a class="button" href="marca_alta.php">Nueva Marca</a>
+                    <?php if (puedo('materia_prima', 'editar')) { ?><a class="button" href="marca_alta.php">Nueva Marca</a><?php } ?>
                 </div>
 
                 <div class="b1">
@@ -39,7 +39,7 @@ require_once __DIR__ . '/auth.php';
                 <tr>
                     <th>ID Marca</th>
                     <th>Nombre de Marca</th>
-                    <th colspan="2">Acciones</th>
+                    <?php if (puedo('materia_prima', 'editar')) { ?><th colspan="2">Acciones</th><?php } ?>
                 </tr>
             </thead>
             <tbody>
@@ -47,12 +47,14 @@ require_once __DIR__ . '/auth.php';
                 <tr>   
                     <td align="center"><?php echo htmlspecialchars($row_registros['id_marca']);?></td> 
                     <td><strong><?php echo htmlspecialchars($row_registros['nombre_marca']);?></strong></td>
+                    <?php if (puedo('materia_prima', 'editar')) { ?>
                     <td align="center">
                         <form action="marca_modi.php" method="post">
                             <input type="hidden" name="id_marca" value="<?php echo $row_registros['id_marca'];?>">
                             <input type="image" name="editar" src="img/lapiz2.png" width="22" title="Editar">
                         </form>
                     </td>
+                    <?php } ?>
                     <!-- <td align="center">
                         <form action="marca_baja.php" method="post">
                             <input type="hidden" name="id_marca" value="<?php echo $row_registros['id_marca'];?>">
