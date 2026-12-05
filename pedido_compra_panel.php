@@ -128,7 +128,6 @@ $puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta
                     <th>Cantidad</th>
                     <th>P. Unitario</th>
                     <th>Total</th>
-                    <th>Caja</th>
                     <th>Fecha</th>
                     <th>Estado</th>
                     <th>Acciones</th>
@@ -156,7 +155,6 @@ $puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta
                     <td><?php echo $row_registros['cantidad'];?></td>
                     <td>$<?php echo number_format($row_registros['precio'], 2, ',', '.');?></td>
                     <td><strong style="color:var(--bakery-primary);">$<?php echo number_format($row_registros['total'], 2, ',', '.');?></strong></td>
-                    <td><?php echo $row_registros['turno_id'];?></td>
                     <td><?php echo date('d-m-Y H:i', strtotime($row_registros['fecha']));?></td>
                     <td><span class="bakery-badge"><?php echo $row_registros['estado_compra'];?></span></td>
                     <td>
@@ -172,7 +170,7 @@ $puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta
                 }
             }
             if ($encontrados == 0) { ?>
-                <tr><td colspan="11" class="sin-resultados">No se encontraron compras.</td></tr>
+                <tr><td colspan="10" class="sin-resultados">No se encontraron compras.</td></tr>
             <?php } ?>
             </tbody>
         </table>

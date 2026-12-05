@@ -47,7 +47,7 @@ $html = '
         <tr><td class="negrita">Fecha: ' . date('d/m/Y H:i', strtotime($row_registro['fecha'])) . '</td></tr>
         <tr><td class="negrita">Proveedor: ' . $row_registro['apellido'] . ' ' . $row_registro['nombre'] . ' - ' . $row_registro['razon_social'] . ' - CUIL: ' . $row_registro['cuil'] . '</td></tr>
         <tr><td class="negrita">Registró: ' . $row_registro['e_apellido'] . ' ' . $row_registro['e_nombre'] . '</td></tr>
-        <tr><td class="negrita">Caja Nº: ' . $row_registro['turno_id'] . ' - Estado: ' . $row_registro['estado_compra'] . '</td></tr>
+        <tr><td class="negrita">Estado: ' . $row_registro['estado_compra'] . '</td></tr>
     </table>
     <table border=0 width="100%" style="text-align:center;">
         <tr><td colspan=5 style="background:silver;">DETALLE DE LA COMPRA</td></tr>
