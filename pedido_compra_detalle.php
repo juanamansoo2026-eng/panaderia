@@ -6,11 +6,13 @@ $id_pedido_compra = $_REQUEST['id_pedido_compra'];
 require_once("conexion.php");
 
 $compra = mysqli_fetch_assoc(mysqli_query($conex, "SELECT pedido_compra.*, proveedor.nombre, proveedor.apellido, proveedor.razon_social,
-    materia_prima.nombre_mp, empleados.nombre AS e_nombre, empleados.apellido AS e_apellido
+    materia_prima.nombre_mp, empleados.nombre AS e_nombre, empleados.apellido AS e_apellido,
+    anulo.nombre AS a_nombre, anulo.apellido AS a_apellido
     FROM pedido_compra
     INNER JOIN proveedor ON proveedor.id_proveedor = pedido_compra.proveedor_id
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
     LEFT JOIN empleados ON empleados.id_empleado = pedido_compra.empleado_id
+    LEFT JOIN empleados AS anulo ON anulo.username = pedido_compra.usuario_anulacion
     WHERE id_pedido_compra = '$id_pedido_compra'"));
 mysqli_close($conex);
 ?>
@@ -41,7 +43,7 @@ mysqli_close($conex);
         <?php if ($compra['estado_compra'] == 'Anulado') { ?>
             <p style="text-align: center">
                 Anulada el <?php echo date('d/m/Y H:i', strtotime($compra['fecha_anulacion'])); ?>
-                por <?php echo $compra['usuario_anulacion']; ?><br>
+                por <?php echo $compra['a_nombre'] ? $compra['a_nombre'] . ' ' . $compra['a_apellido'] : $compra['usuario_anulacion']; ?><br>
                 Motivo: <?php echo $compra['motivo_anulacion']; ?>
             </p>
         <?php } ?>

@@ -10,6 +10,9 @@ if (isset($_REQUEST['anular'])) {
     mysqli_query($conex,"SET NAMES 'UTF8'");
 
     $usuario = mysqli_real_escape_string($conex, $_SESSION['username']);
+    // NOMBRE DEL QUE ANULA (en el detalle se ve el nombre, no el usuario)
+    $empleado_anula = mysqli_fetch_assoc(mysqli_query($conex, "SELECT nombre, apellido FROM empleados WHERE username = '$usuario'"));
+    $quien = $empleado_anula ? mysqli_real_escape_string($conex, $empleado_anula['nombre'] . ' ' . $empleado_anula['apellido']) : $usuario;
     $motivo = mysqli_real_escape_string($conex, $motivo);
 
     // INGRESO A ANULAR (solo el que se cargó a mano con "Ingresar dinero")
@@ -38,7 +41,7 @@ if (isset($_REQUEST['anular'])) {
         // NO SE BORRA: se registra la salida que lo anula
         $monto = $registro['monto'];
         mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-        VALUE ('EGRESO','$monto','Anulación ingreso #$id - $usuario - $motivo', NOW())")
+        VALUE ('EGRESO','$monto','Anulación ingreso #$id - $quien - $motivo', NOW())")
         or die ("Problema en la consulta: " . mysqli_error($conex));
     }
     mysqli_close($conex);

@@ -6,10 +6,12 @@ $id_venta = $_REQUEST['id_venta'];
 require_once("conexion.php");
 
 $venta = mysqli_fetch_assoc(mysqli_query($conex, "SELECT ventas.*, clientes.nombre AS c_nombre, clientes.apellido AS c_apellido,
-    empleados.nombre AS e_nombre, empleados.apellido AS e_apellido
+    empleados.nombre AS e_nombre, empleados.apellido AS e_apellido,
+    anulo.nombre AS a_nombre, anulo.apellido AS a_apellido
     FROM ventas
     INNER JOIN clientes ON clientes.id_cliente = ventas.cliente_id
     INNER JOIN empleados ON empleados.id_empleado = ventas.empleado_id
+    LEFT JOIN empleados AS anulo ON anulo.username = ventas.usuario_anulacion
     WHERE id_venta = '$id_venta'"));
 
 $detalle = mysqli_query($conex, "SELECT productos.nombre, cantidad, precio_unitario
@@ -48,7 +50,7 @@ mysqli_close($conex);
         <?php if ($estado_venta == 'Anulado') { ?>
             <p style="text-align: center">
                 Anulada el <?php echo date('d/m/Y H:i', strtotime($venta['fecha_anulacion'])); ?>
-                por <?php echo $venta['usuario_anulacion']; ?><br>
+                por <?php echo $venta['a_nombre'] ? $venta['a_nombre'] . ' ' . $venta['a_apellido'] : $venta['usuario_anulacion']; ?><br>
                 Motivo: <?php echo $venta['motivo_anulacion']; ?>
             </p>
         <?php } ?>

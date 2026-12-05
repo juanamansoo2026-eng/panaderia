@@ -12,10 +12,12 @@ $id_venta = $_REQUEST['id_venta'];
 // Consulta para obtener datos de la factura
 $registro = mysqli_query($conex, "SELECT id_venta,cliente_id,empleado_id,turno_caja_id,estado_venta,fecha_anulacion,motivo_anulacion,usuario_anulacion,subtotal,descuento,total,forma_pago,fecha,clien.nombre,
 clien.apellido,clien.direccion,clien.telefono, CONCAT (clien.apellido,' ',clien.nombre, '  -  Dirección: ',clien.direccion) AS razon_social,
-emple.nombre,emple.apellido, CONCAT(emple.apellido,' ',emple.nombre) AS datos_empleado
+emple.nombre,emple.apellido, CONCAT(emple.apellido,' ',emple.nombre) AS datos_empleado,
+IFNULL(CONCAT(anulo.apellido,' ',anulo.nombre), usuario_anulacion) AS anulo_empleado
 FROM ventas 
 LEFT JOIN clientes as clien ON clien.id_cliente = ventas.cliente_id
 LEFT JOIN empleados as emple ON emple.id_empleado = ventas.empleado_id
+LEFT JOIN empleados as anulo ON anulo.username = ventas.usuario_anulacion
 WHERE id_venta = '$id_venta'") 	or die('Problemas con la consulta');
 $row_registro = mysqli_fetch_array($registro);
 		
@@ -90,7 +92,7 @@ $row_registro = mysqli_fetch_array($registro);
 							</table>
 							<div style="padding-left:0px;">
 								<p align="right" ><div class="negrita" style="text-align:right;">FACTURA Nº '.$row_registro['id_venta'].'</div></p>
-								'.($row_registro['estado_venta'] == 'Anulado' ? '<div class="negrita" style="text-align:center; font-size:22px;">ANULADA</div><div style="text-align:center;">'.date('d/m/Y H:i', strtotime($row_registro['fecha_anulacion'])).' - '.$row_registro['usuario_anulacion'].' - Motivo: '.$row_registro['motivo_anulacion'].'</div>' : '').'
+								'.($row_registro['estado_venta'] == 'Anulado' ? '<div class="negrita" style="text-align:center; font-size:22px;">ANULADA</div><div style="text-align:center;">'.date('d/m/Y H:i', strtotime($row_registro['fecha_anulacion'])).' - '.$row_registro['anulo_empleado'].' - Motivo: '.$row_registro['motivo_anulacion'].'</div>' : '').'
 								<p class="head2">______________________________________________________________________________________________________</p>
 								
 								<table border=0 width="100%">

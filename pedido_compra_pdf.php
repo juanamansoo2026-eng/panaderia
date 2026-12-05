@@ -9,10 +9,12 @@ $id_pedido_compra = $_REQUEST['id_pedido_compra'];
 
 // DATOS DE LA COMPRA
 $registro = mysqli_query($conex, "SELECT pedido_compra.*, proveedor.nombre, proveedor.apellido, proveedor.razon_social, proveedor.cuil,
-    empleados.nombre AS e_nombre, empleados.apellido AS e_apellido
+    empleados.nombre AS e_nombre, empleados.apellido AS e_apellido,
+    IFNULL(CONCAT(anulo.apellido, ' ', anulo.nombre), pedido_compra.usuario_anulacion) AS anulo_empleado
     FROM pedido_compra
     INNER JOIN proveedor ON proveedor.id_proveedor = pedido_compra.proveedor_id
     LEFT JOIN empleados ON empleados.id_empleado = pedido_compra.empleado_id
+    LEFT JOIN empleados AS anulo ON anulo.username = pedido_compra.usuario_anulacion
     WHERE id_pedido_compra = '$id_pedido_compra'") or die('Problemas con la consulta');
 $row_registro = mysqli_fetch_assoc($registro);
 
@@ -54,7 +56,7 @@ mysqli_close($conex);
 $anulada = '';
 if (count($numeros) == 1 && $row_registro['estado_compra'] == 'Anulado') {
     $anulada = '<div class="negrita" style="text-align:center; font-size:22px;">ANULADA</div>
-        <div style="text-align:center;">' . date('d/m/Y H:i', strtotime($row_registro['fecha_anulacion'])) . ' - ' . $row_registro['usuario_anulacion'] . ' - Motivo: ' . $row_registro['motivo_anulacion'] . '</div>';
+        <div style="text-align:center;">' . date('d/m/Y H:i', strtotime($row_registro['fecha_anulacion'])) . ' - ' . $row_registro['anulo_empleado'] . ' - Motivo: ' . $row_registro['motivo_anulacion'] . '</div>';
 }
 
 $html = '

@@ -15,6 +15,16 @@ require_once __DIR__ . '/auth.php';
     $buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
     $provincia = isset($_GET['provincia']) ? trim($_GET['provincia']) : '';
     $estado = isset($_GET['estado']) ? $_GET['estado'] : 'todos';
+    $materia = isset($_GET['materia']) ? trim($_GET['materia']) : '';
+
+    // MATERIAS PRIMAS DE CADA PROVEEDOR (para buscar proveedores por lo que venden)
+    $materias = [];
+    $consulta_materias = mysqli_query($conex, "SELECT proveedor_id, nombre_mp FROM materia_prima")
+    or die("Problema en la consulta " . mysqli_error($conex));
+    while ($row_materia = mysqli_fetch_assoc($consulta_materias)) {
+        $id = $row_materia['proveedor_id'];
+        $materias[$id] = (isset($materias[$id]) ? $materias[$id] : '') . ' ' . $row_materia['nombre_mp'];
+    }
 
     // OBTENER PROVINCIAS
     $sql_provincias = "SELECT DISTINCT provincia
@@ -58,6 +68,18 @@ require_once __DIR__ . '/auth.php';
                                 id="buscar"
                                 placeholder="Nombre, apellido o cuil..."
                                 value="<?php echo htmlspecialchars($buscar); ?>"
+                            >
+                        </div>
+
+                        <!-- Buscar MATERIA PRIMA -->
+                        <div>
+                            <label for="materia">Materia prima:</label>
+                            <input
+                                type="text"
+                                name="materia"
+                                id="materia"
+                                placeholder="Ej: harina"
+                                value="<?php echo htmlspecialchars($materia); ?>"
                             >
                         </div>
 
@@ -143,6 +165,7 @@ require_once __DIR__ . '/auth.php';
                     stripos($row_registros['cuil'], $buscar) === 0 ||
                     stripos($row_registros['nombre'] . ' ' . $row_registros['apellido'], $buscar) === 0) &&
                     ($provincia == '' || $row_registros['provincia'] == $provincia) &&
+                    ($materia == '' || (isset($materias[$row_registros['id_proveedor']]) && stripos($materias[$row_registros['id_proveedor']], $materia) !== false)) &&
                     ($estado == 'todos' || $row_registros['baja'] == $estado)
                 ) {
                 ?>

@@ -170,7 +170,6 @@ mysqli_close($conex);
                     <th>Cierre</th>
                     <th>Inicial</th>
                     <th>Vendido</th>
-                    <th>Compras y gastos</th>
                     <th>Esperado</th>
                     <th>Contado</th>
                     <th>Estado</th>
@@ -201,7 +200,6 @@ mysqli_close($conex);
                     <td><?php echo (substr($row_registros['fecha_cierre'], 0, 4) == '0000') ? '-' : date('d/m/Y H:i', strtotime($row_registros['fecha_cierre'])); ?></td>
                     <td class="num">$<?php echo number_format($row_registros['monto_inicial'], 2, ',', '.'); ?></td>
                     <td class="num ingreso">$<?php echo number_format($row_registros['ventas_total'], 2, ',', '.'); ?></td>
-                    <td class="num egreso">$<?php echo number_format($egresos, 2, ',', '.'); ?></td>
                     <td class="num">$<?php echo number_format($esperado, 2, ',', '.'); ?></td>
                     <td class="num"><?php echo $abierta ? '-' : '$' . number_format($row_registros['monto_final'], 2, ',', '.'); ?></td>
                     <td><span class="bakery-badge"><?php echo $abierta ? 'Abierta' : 'Cerrada'; ?></span></td>
@@ -223,7 +221,7 @@ mysqli_close($conex);
                 }
             }
             if ($encontrados == 0) { ?>
-                <tr><td colspan="11" class="sin-resultados">No se encontraron cajas.</td></tr>
+                <tr><td colspan="10" class="sin-resultados">No se encontraron cajas.</td></tr>
             <?php } ?>
             </tbody>
         </table>

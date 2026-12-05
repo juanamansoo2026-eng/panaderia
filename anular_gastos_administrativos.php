@@ -10,6 +10,9 @@ if (isset($_REQUEST['anular'])) {
     mysqli_query($conex,"SET NAMES 'UTF8'");
 
     $usuario = mysqli_real_escape_string($conex, $_SESSION['username']);
+    // NOMBRE DEL QUE ANULA (en el detalle se ve el nombre, no el usuario)
+    $empleado_anula = mysqli_fetch_assoc(mysqli_query($conex, "SELECT nombre, apellido FROM empleados WHERE username = '$usuario'"));
+    $quien = $empleado_anula ? mysqli_real_escape_string($conex, $empleado_anula['nombre'] . ' ' . $empleado_anula['apellido']) : $usuario;
     $motivo = mysqli_real_escape_string($conex, $motivo);
 
     // GASTO Y SU CAJA
@@ -36,7 +39,7 @@ if (isset($_REQUEST['anular'])) {
         if ($ok && ($gasto['del_capital'] > 0 || $gasto['estado_caja'] == 'CERRADO')) {
             $monto = $gasto['monto'];
             $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-            VALUE ('INGRESO','$monto','Anulación gasto #$id_gasto - $usuario - $motivo', NOW())");
+            VALUE ('INGRESO','$monto','Anulación gasto #$id_gasto - $quien - $motivo', NOW())");
         }
 
         if ($ok) {
