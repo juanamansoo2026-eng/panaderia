@@ -5,7 +5,7 @@ require_once __DIR__ . '/auth.php';
     require_once("conexion.php");
 
     // CONSULTA INICIAL
-    $registros = mysqli_query($conex, "SELECT id_gasto, turno_id, turno_caja.turno,
+    $registros = mysqli_query($conex, "SELECT id_gasto, turno_id,
     gastos_administrativos.descripcion, categoria_gasto_id, nombre_categoria,
     monto, empleado, gastos_administrativos.fecha, gastos_administrativos.baja
     FROM gastos_administrativos

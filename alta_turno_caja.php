@@ -28,8 +28,8 @@ if (isset($_REQUEST['enviar'])) {
         mysqli_query($conex, "START TRANSACTION");
 
         // GUARDAR LA APERTURA DE LA CAJA (número, fecha, usuario y estado automáticos)
-        $ok = mysqli_query($conex, "INSERT INTO turno_caja (empleado_id, tipo_caja, turno, fecha_apertura, monto_inicial, fecha_cierre, total_recaudado, monto_final, estado, observaciones)
-        VALUE ('$empleado_id','VENTAS','CAJA', NOW(),'$monto_inicial','0000-00-00 00:00:00', 0, 0,'ABIERTO','$observaciones')");
+        $ok = mysqli_query($conex, "INSERT INTO turno_caja (empleado_id, fecha_apertura, monto_inicial, fecha_cierre, total_recaudado, monto_final, estado, observaciones)
+        VALUE ('$empleado_id', NOW(),'$monto_inicial','0000-00-00 00:00:00', 0, 0,'ABIERTO','$observaciones')");
 
         $id_turno = mysqli_insert_id($conex);
 
