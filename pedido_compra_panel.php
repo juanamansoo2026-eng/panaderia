@@ -11,12 +11,17 @@ $fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
 $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
 $estado = isset($_GET['estado']) ? $_GET['estado'] : 'todos';
 
-$registros= mysqli_query($conex,"SELECT id_pedido_compra, pedido_compra.proveedor_id, proveedor.nombre, proveedor.apellido, materia_prima_id, materia_prima.nombre_mp,
-    marca_pc, cantidad, pedido_compra.precio, total, turno_id, fecha, estado_compra
+// UNA FILA POR PEDIDO: las materias primas que se cargaron juntas (mismo proveedor, fecha y empleado)
+$registros= mysqli_query($conex,"SELECT MIN(id_pedido_compra) AS numero, pedido_compra.proveedor_id, proveedor.nombre, proveedor.apellido, fecha,
+    GROUP_CONCAT(materia_prima.nombre_mp ORDER BY id_pedido_compra SEPARATOR ', ') AS materias,
+    GROUP_CONCAT(materia_prima_id) AS materias_id,
+    COUNT(*) AS items, SUM(estado_compra = 'Anulado') AS anuladas,
+    SUM(IF(estado_compra = 'Anulado', 0, total)) AS total
     FROM pedido_compra
     INNER JOIN proveedor ON proveedor.id_proveedor = pedido_compra.proveedor_id
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
-    ORDER BY id_pedido_compra DESC")
+    GROUP BY pedido_compra.proveedor_id, proveedor.nombre, proveedor.apellido, fecha, empleado_id
+    ORDER BY numero DESC")
 or die ("problema en la consulta".mysqli_error($conex));
 
 // LISTAS PARA LOS FILTROS
@@ -123,10 +128,7 @@ $puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta
                 <tr>
                     <th>N° Pedido</th>
                     <th>Proveedor</th>
-                    <th>Materia Prima</th>
-                    <th>Marca</th>
-                    <th>Cantidad</th>
-                    <th>P. Unitario</th>
+                    <th>Materias Primas</th>
                     <th>Total</th>
                     <th>Fecha</th>
                     <th>Estado</th>
@@ -138,29 +140,28 @@ $puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta
             $encontrados = 0;
             while($row_registros= mysqli_fetch_assoc($registros)) {
                 $fecha = substr($row_registros['fecha'], 0, 10);
+                // ESTADO DEL PEDIDO: anulado solo si se anularon todas sus materias primas
+                $estado_pedido = ($row_registros['anuladas'] == $row_registros['items']) ? 'Anulado' : 'Confirmado';
 
                 // COMPROBAR BUSCADOR Y FILTRO
                 if (($proveedor == '' || $row_registros['proveedor_id'] == $proveedor)
-                    && ($materia == '' || $row_registros['materia_prima_id'] == $materia)
+                    && ($materia == '' || in_array($materia, explode(',', $row_registros['materias_id'])))
                     && ($fecha_desde == '' || $fecha >= $fecha_desde)
                     && ($fecha_hasta == '' || $fecha <= $fecha_hasta)
-                    && ($estado == 'todos' || $row_registros['estado_compra'] == $estado)) {
+                    && ($estado == 'todos' || $estado_pedido == $estado)) {
                     $encontrados++;
             ?>
                 <tr>
-                    <td><?php echo $row_registros['id_pedido_compra'];?></td>
+                    <td><?php echo $row_registros['numero'];?></td>
                     <td><strong><?php echo htmlspecialchars($row_registros['nombre'] . ' ' . $row_registros['apellido']);?></strong></td>
-                    <td><?php echo htmlspecialchars($row_registros['nombre_mp']);?></td>
-                    <td><?php echo htmlspecialchars($row_registros['marca_pc']);?></td>
-                    <td><?php echo $row_registros['cantidad'];?></td>
-                    <td>$<?php echo number_format($row_registros['precio'], 2, ',', '.');?></td>
+                    <td><?php echo htmlspecialchars($row_registros['materias']);?></td>
                     <td><strong style="color:var(--bakery-primary);">$<?php echo number_format($row_registros['total'], 2, ',', '.');?></strong></td>
                     <td><?php echo date('d-m-Y H:i', strtotime($row_registros['fecha']));?></td>
-                    <td><span class="bakery-badge"><?php echo $row_registros['estado_compra'];?></span></td>
+                    <td><span class="bakery-badge"><?php echo $estado_pedido; if ($estado_pedido == 'Confirmado' && $row_registros['anuladas'] > 0) { echo ' (' . $row_registros['anuladas'] . ' anulada' . ($row_registros['anuladas'] > 1 ? 's' : '') . ')'; } ?></span></td>
                     <td>
                         <div style="display:flex; gap:10px; justify-content:center; align-items:center;">
-                            <a href="pedido_compra_detalle.php?id_pedido_compra=<?php echo $row_registros['id_pedido_compra']; ?>">Ver</a>
-                            <a href="pedido_compra_pdf.php?id_pedido_compra=<?php echo $row_registros['id_pedido_compra']; ?>" target="_blank">
+                            <a href="pedido_compra_detalle.php?id_pedido_compra=<?php echo $row_registros['numero']; ?>">Ver</a>
+                            <a href="pedido_compra_pdf.php?id_pedido_compra=<?php echo $row_registros['numero']; ?>" target="_blank">
                                 <img src="img/pdf.png" width="22" title="Comprobante PDF">
                             </a>
                         </div>
@@ -170,7 +171,7 @@ $puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta
                 }
             }
             if ($encontrados == 0) { ?>
-                <tr><td colspan="10" class="sin-resultados">No se encontraron compras.</td></tr>
+                <tr><td colspan="7" class="sin-resultados">No se encontraron compras.</td></tr>
             <?php } ?>
             </tbody>
         </table>
