@@ -31,7 +31,6 @@ require_once __DIR__ . '/auth.php';
                 IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) - IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total
                 FROM registros_financieros"));
         ?>
-        <p style="text-align: center">Disponible en Capital: <b>$<?php echo number_format($capital['total'], 2, ',', '.'); ?></b></p>
         <form action="alta_gastos_administrativos.php" method="post" autocomplete="off" id="formGasto">
 
             <!-- BUSCADOR DE CATEGORÍAS: el select queda oculto y se completa desde el buscador (igual que clientes en ventas) -->

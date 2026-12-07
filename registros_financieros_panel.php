@@ -15,9 +15,9 @@ $capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
     FROM registros_financieros"))
 or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
-// MOVIMIENTOS DEL CAPITAL (las COMPRA se pagan con el presupuesto de compras y se ven en Compras)
+// MOVIMIENTOS DEL CAPITAL (los renglones COMPRA son de cuando había presupuesto de compras; no se muestran)
 // manual = dinero cargado a mano con "Ingresar dinero" (se puede anular); gasto_desc = qué fue el gasto
-$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha,
+$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha, r.pedido_compra_id,
     g.descripcion AS gasto_desc, c.nombre_categoria,
     (r.tipo = 'INGRESO' AND r.desripcion NOT LIKE 'Cierre de caja%' AND r.desripcion NOT LIKE 'Anulación%'
         AND r.desripcion <> 'Devolución de presupuesto de compras') AS manual,
@@ -176,9 +176,11 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                     <?php } ?>
                     <td class="num">$<?php echo number_format($saldo_fila, 2, ',', '.'); ?></td>
                     <td style="text-align: center;">
+                        <a href="registros_financieros_detalle.php?id=<?php echo $row_registros['id_registro_financiero']; ?>">Ver</a>
                         <?php if ($row_registros['manual'] == 1 && $row_registros['anulado'] == 0 && $row_registros['usado'] == 0 && $puede_anular) { ?>
                             <a href="registros_financieros_anular.php?id=<?php echo $row_registros['id_registro_financiero']; ?>">Anular</a>
                         <?php } ?>
+
                     </td>
                 </tr>
             <?php

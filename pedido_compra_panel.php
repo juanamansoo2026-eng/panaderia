@@ -29,17 +29,25 @@ $proveedores = mysqli_query($conex, "SELECT id_proveedor, nombre, apellido FROM 
 or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $materias = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp FROM materia_prima ORDER BY nombre_mp")
 or die ("Ocurrió un error. Volvé e intentá de nuevo.");
-// PRESUPUESTO DE COMPRAS DISPONIBLE
-$presupuesto = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
-        (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'EGRESO' AND desripcion = 'Presupuesto de compras') -
-        (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'INGRESO' AND desripcion = 'Devolución de presupuesto de compras') -
-        (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE estado_compra <> 'Anulado'
-            AND EXISTS (SELECT 1 FROM registros_financieros WHERE tipo = 'COMPRA' AND pedido_compra_id = pedido_compra.id_pedido_compra)) AS disponible"));
+// PLATA PARA COMPRAR: sale del capital total, sin pasarse del capital ni del tope de compras del mes
+$capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
+    IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) - IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total
+    FROM registros_financieros"));
+$comprado_mes = mysqli_fetch_assoc(mysqli_query($conex, "SELECT IFNULL(SUM(total), 0) AS total FROM pedido_compra
+    WHERE estado_compra <> 'Anulado' AND DATE_FORMAT(fecha, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')"));
+$tope = 0; // 0 = sin tope
+if (mysqli_num_rows(mysqli_query($conex, "SHOW TABLES LIKE 'configuracion'")) > 0) {
+    $fila_tope = mysqli_fetch_assoc(mysqli_query($conex, "SELECT valor FROM configuracion WHERE clave = 'compras_tope_mes'"));
+    if ($fila_tope) { $tope = (float) $fila_tope['valor']; }
+}
+$queda_tope = $tope - $comprado_mes['total'];
+$disponible = $capital['total'];
+if ($tope > 0 && $queda_tope < $disponible) { $disponible = $queda_tope; }
+if ($disponible < 0) { $disponible = 0; }
 mysqli_close($conex);
 
 // PERMISOS DEL USUARIO
 $puede_comprar = puedeAbrirPagina($_SESSION['id_rol'], 'pedido_compra_alta.php');
-$puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta.php');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -55,7 +63,7 @@ $puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta
     <div class="table-container">
         <div style="text-align: center; margin-bottom: 20px;">
             <h2>Pedidos de Compra - Panadería M</h2>
-            <p>Presupuesto de compras disponible: <strong>$<?php echo number_format($presupuesto['disponible'], 2, ',', '.'); ?></strong></p>
+            <p>Disponible para comprar: <strong>$<?php echo number_format($disponible, 2, ',', '.'); ?></strong><?php if ($tope > 0) { echo ' | Comprado este mes: $' . number_format($comprado_mes['total'], 2, ',', '.') . ' de $' . number_format($tope, 2, ',', '.'); } ?></p>
 
             <!-- FILTROS -->
             <form method="GET" action="pedido_compra_panel.php">
@@ -110,10 +118,6 @@ $puede_asignar = puedeAbrirPagina($_SESSION['id_rol'], 'presupuesto_compras_alta
                 <div class="b1">
                     <?php if ($puede_comprar) { ?>
                         <a class="button" href="pedido_compra_alta.php">Nuevo Pedido</a>
-                    <?php } ?>
-                    <?php if ($puede_asignar) { ?>
-                        <a class="button button-outline" href="presupuesto_compras_alta.php">Cargar presupuesto</a>
-                        <a class="button button-outline" href="presupuesto_compras_devolver.php">Devolver presupuesto</a>
                     <?php } ?>
                 </div>
 

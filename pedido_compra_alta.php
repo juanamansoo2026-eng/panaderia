@@ -15,19 +15,29 @@ require_once __DIR__ . '/auth.php';
         <h2 style="text-align: center;">Registrar Nueva Compra - Panadería M</h2>
         <?php
             include_once ('conexion.php');
-            // LA COMPRA SE PAGA CON EL PRESUPUESTO DE COMPRAS (la caja solo queda como referencia)
+            // LA COMPRA SE PAGA CON EL CAPITAL TOTAL
             $caja = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_turno FROM turno_caja ORDER BY id_turno DESC LIMIT 1"));
-            $presupuesto = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
-        (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'EGRESO' AND desripcion = 'Presupuesto de compras') -
-        (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'INGRESO' AND desripcion = 'Devolución de presupuesto de compras') -
-        (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE estado_compra <> 'Anulado'
-            AND EXISTS (SELECT 1 FROM registros_financieros WHERE tipo = 'COMPRA' AND pedido_compra_id = pedido_compra.id_pedido_compra)) AS disponible"));
+            // PLATA PARA COMPRAR: sale del capital total, sin pasarse del capital ni del tope de compras del mes
+            $capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
+                IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) - IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total
+                FROM registros_financieros"));
+            $comprado_mes = mysqli_fetch_assoc(mysqli_query($conex, "SELECT IFNULL(SUM(total), 0) AS total FROM pedido_compra
+                WHERE estado_compra <> 'Anulado' AND DATE_FORMAT(fecha, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')"));
+            $tope = 0; // 0 = sin tope
+            if (mysqli_num_rows(mysqli_query($conex, "SHOW TABLES LIKE 'configuracion'")) > 0) {
+                $fila_tope = mysqli_fetch_assoc(mysqli_query($conex, "SELECT valor FROM configuracion WHERE clave = 'compras_tope_mes'"));
+                if ($fila_tope) { $tope = (float) $fila_tope['valor']; }
+            }
+            $queda_tope = $tope - $comprado_mes['total'];
+            $disponible = $capital['total'];
+            if ($tope > 0 && $queda_tope < $disponible) { $disponible = $queda_tope; }
+            if ($disponible < 0) { $disponible = 0; }
         ?>
         <?php if (!$caja) { ?>
             <p style="text-align: center;">Todavía no hay ninguna caja registrada. Abrí una caja primero.</p>
             <div class="resultado-acciones"><a class="button" href="turno_caja_panel.php">Ir a Caja</a></div>
         <?php } else { ?>
-        <p style="text-align: center;">Presupuesto de compras disponible: <strong>$<?php echo number_format($presupuesto['disponible'], 2, ',', '.'); ?></strong></p>
+        <p style="text-align: center;">Disponible para comprar: <strong>$<?php echo number_format($disponible, 2, ',', '.'); ?></strong><?php if ($tope > 0) { echo ' (tope del mes: $' . number_format($tope, 2, ',', '.') . ')'; } ?></p>
 
         <form action="alta_pedido_compra.php" method="post" autocomplete="off">
 

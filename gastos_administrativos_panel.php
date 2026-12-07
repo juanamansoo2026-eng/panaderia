@@ -27,6 +27,11 @@ require_once __DIR__ . '/auth.php';
         ORDER BY nombre_categoria ASC"
     ) or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
+    // CAPITAL TOTAL (de ahí salen los gastos)
+    $capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
+        IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) - IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total
+        FROM registros_financieros"));
+
     mysqli_close($conex);
 
     // PERMISOS DEL USUARIO
@@ -48,6 +53,7 @@ require_once __DIR__ . '/auth.php';
     <div class="table-container">
         <div style="text-align: center; margin-bottom: 20px;">
             <h2>Gastos Administrativos - Panadería M</h2>
+            <p>Disponible en Capital: <b>$<?php echo number_format($capital['total'], 2, ',', '.'); ?></b></p>
 
             <!-- DIV DE FILTROS -->
             <div>

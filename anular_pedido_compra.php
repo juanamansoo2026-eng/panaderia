@@ -65,6 +65,7 @@ if (isset($_REQUEST['anular'])) {
         // TRANSACCIÓN: se anula todo el pedido o nada
         mysqli_query($conex, "START TRANSACTION");
         $ok = true;
+        $total_devolver = 0;
 
         foreach ($items as $item) {
             if (!$ok) {
@@ -86,19 +87,13 @@ if (isset($_REQUEST['anular'])) {
                     WHERE id_inventario = '$id_inventario'");
             }
 
-            // DEVOLVER LA PLATA:
-            // - pagada con el presupuesto de compras: al quedar Anulado, el presupuesto se libera solo
-            // - pagada con el capital o con una caja vieja: vuelve al capital
-            if ($ok) {
-                $marca_compra = mysqli_fetch_assoc(mysqli_query($conex, "SELECT tipo FROM registros_financieros
-                    WHERE pedido_compra_id = '$id_renglon' AND tipo IN ('COMPRA','EGRESO')"));
-                $vuelve_al_capital = !$marca_compra || $marca_compra['tipo'] == 'EGRESO';
-                if ($vuelve_al_capital) {
-                    $total = $item['total'];
-                    $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, pedido_compra_id)
-                    VALUE ('INGRESO','$total','Anulación compra #$id_renglon', NOW(), '$id_renglon')");
-                }
-            }
+            $total_devolver += $item['total'];
+        }
+
+        // DEVOLVER LA PLATA AL CAPITAL (un solo renglón por pedido)
+        if ($ok) {
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, pedido_compra_id)
+            VALUE ('INGRESO','$total_devolver','Anulación compra #$numero - $motivo', NOW(), '$numero')");
         }
 
         if ($ok) {

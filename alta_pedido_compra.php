@@ -14,12 +14,21 @@ if (isset($_REQUEST['enviar'])) {
     $usuario = mysqli_real_escape_string($conex, $_SESSION['username']);
     $empleado = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_empleado FROM empleados WHERE username = '$usuario'"));
 
-    // PRESUPUESTO DE COMPRAS DISPONIBLE (lo asignado menos lo ya comprado con el presupuesto)
-    $presupuesto = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
-        (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'EGRESO' AND desripcion = 'Presupuesto de compras') -
-        (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'INGRESO' AND desripcion = 'Devolución de presupuesto de compras') -
-        (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE estado_compra <> 'Anulado'
-            AND EXISTS (SELECT 1 FROM registros_financieros WHERE tipo = 'COMPRA' AND pedido_compra_id = pedido_compra.id_pedido_compra)) AS disponible"));
+    // PLATA PARA COMPRAR: sale del capital total, sin pasarse del capital ni del tope de compras del mes
+    $capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
+        IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) - IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total
+        FROM registros_financieros"));
+    $comprado_mes = mysqli_fetch_assoc(mysqli_query($conex, "SELECT IFNULL(SUM(total), 0) AS total FROM pedido_compra
+        WHERE estado_compra <> 'Anulado' AND DATE_FORMAT(fecha, '%Y-%m') = DATE_FORMAT(NOW(), '%Y-%m')"));
+    $tope = 0; // 0 = sin tope
+    if (mysqli_num_rows(mysqli_query($conex, "SHOW TABLES LIKE 'configuracion'")) > 0) {
+        $fila_tope = mysqli_fetch_assoc(mysqli_query($conex, "SELECT valor FROM configuracion WHERE clave = 'compras_tope_mes'"));
+        if ($fila_tope) { $tope = (float) $fila_tope['valor']; }
+    }
+    $queda_tope = $tope - $comprado_mes['total'];
+    $disponible = $capital['total'];
+    if ($tope > 0 && $queda_tope < $disponible) { $disponible = $queda_tope; }
+    if ($disponible < 0) { $disponible = 0; }
 
     // PROVEEDOR
     $proveedor = mysqli_fetch_assoc(mysqli_query($conex, "SELECT nombre, apellido FROM proveedor WHERE id_proveedor = '$proveedor_id'"));
@@ -63,9 +72,11 @@ if (isset($_REQUEST['enviar'])) {
     if ($error == '') {
         $empleado_id = $empleado['id_empleado'];
 
-        // TIENE QUE ALCANZAR EL PRESUPUESTO DE COMPRAS
-        if ($total_general > $presupuesto['disponible']) {
-            $error = 'No alcanza el presupuesto de compras ($' . number_format($presupuesto['disponible'], 2, ',', '.') . ').';
+        // NO PUEDE PASARSE DEL CAPITAL NI DEL TOPE DEL MES
+        if ($total_general > $capital['total']) {
+            $error = 'No alcanza el capital ($' . number_format($capital['total'], 2, ',', '.') . ').';
+        } elseif ($tope > 0 && $total_general > $queda_tope) {
+            $error = 'Te pasás del tope de compras del mes. Te quedan $' . number_format(max($queda_tope, 0), 2, ',', '.') . '.';
         }
     }
 
@@ -92,11 +103,6 @@ if (isset($_REQUEST['enviar'])) {
             $id_pedido = mysqli_insert_id($conex);
             $items[$i]['id_pedido'] = $id_pedido;
 
-            // SE DESCUENTA DEL PRESUPUESTO DE COMPRAS (marca la compra; no vuelve a restar del capital)
-            if ($ok) {
-                $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, pedido_compra_id)
-                VALUE ('COMPRA','$total','Compra #$id_pedido', NOW(), '$id_pedido')");
-            }
 
             // SUMAR AL STOCK DEL INVENTARIO
             if ($ok) {
@@ -112,6 +118,14 @@ if (isset($_REQUEST['enviar'])) {
                     VALUE ('$materia_prima_id','$marca_id','$cantidad', 0,'$cantidad', NOW(), 1)");
                 }
             }
+        }
+
+        // SALE DEL CAPITAL: un solo renglón por pedido, con el N° del primer renglón
+        if ($ok) {
+            $numero = $items[0]['id_pedido'];
+            $quien_vende = mysqli_real_escape_string($conex, $proveedor['nombre'] . ' ' . $proveedor['apellido']);
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, pedido_compra_id)
+            VALUE ('EGRESO','$total_general','Compra #$numero - $quien_vende', NOW(), '$numero')");
         }
 
         if ($ok) {
@@ -137,7 +151,7 @@ if (isset($_REQUEST['enviar'])) {
             <?php if ($error == '') { ?>
                 <h2>Compra registrada</h2>
                 <p style="text-align: center">
-                    Proveedor: <?php echo $proveedor['apellido'] . ' ' . $proveedor['nombre']; ?> - Pagado con el presupuesto de compras
+                    Proveedor: <?php echo $proveedor['apellido'] . ' ' . $proveedor['nombre']; ?> - Pagado con el capital
                 </p>
                 <table>
                     <thead>
