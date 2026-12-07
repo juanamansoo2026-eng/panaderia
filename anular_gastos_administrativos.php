@@ -17,7 +17,7 @@ if (isset($_REQUEST['anular'])) {
 
     // GASTO Y SU CAJA
     $gasto = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_gasto, monto, gastos_administrativos.baja, turno_caja.estado AS estado_caja,
-        (SELECT COUNT(*) FROM registros_financieros WHERE desripcion = CONCAT('Gasto #', gastos_administrativos.id_gasto)) AS del_capital
+        (SELECT COUNT(*) FROM registros_financieros WHERE tipo = 'EGRESO' AND gasto_id = gastos_administrativos.id_gasto) AS del_capital
         FROM gastos_administrativos
         LEFT JOIN turno_caja ON turno_caja.id_turno = gastos_administrativos.turno_id
         WHERE id_gasto = '$id_gasto'"));
@@ -38,8 +38,8 @@ if (isset($_REQUEST['anular'])) {
         // Si la caja está abierta, el gasto deja de contar en la caja.
         if ($ok && ($gasto['del_capital'] > 0 || $gasto['estado_caja'] == 'CERRADO')) {
             $monto = $gasto['monto'];
-            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-            VALUE ('INGRESO','$monto','Anulación gasto #$id_gasto - $quien - $motivo', NOW())");
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, gasto_id)
+            VALUE ('INGRESO','$monto','Anulación gasto #$id_gasto - $quien - $motivo', NOW(), '$id_gasto')");
         }
 
         if ($ok) {

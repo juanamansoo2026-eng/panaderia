@@ -21,7 +21,7 @@ require_once __DIR__ . '/auth.php';
         (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'EGRESO' AND desripcion = 'Presupuesto de compras') -
         (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'INGRESO' AND desripcion = 'Devolución de presupuesto de compras') -
         (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE estado_compra <> 'Anulado'
-            AND EXISTS (SELECT 1 FROM registros_financieros WHERE tipo = 'COMPRA' AND desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))) AS disponible"));
+            AND EXISTS (SELECT 1 FROM registros_financieros WHERE tipo = 'COMPRA' AND pedido_compra_id = pedido_compra.id_pedido_compra)) AS disponible"));
         ?>
         <?php if (!$caja) { ?>
             <p style="text-align: center;">Todavía no hay ninguna caja registrada. Abrí una caja primero.</p>

@@ -23,7 +23,7 @@ $registros = mysqli_query($conex, "SELECT id_turno, empleado_id, empleados.nombr
     fecha_apertura, fecha_cierre, monto_inicial, total_recaudado, monto_final, estado,
     (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE ventas.turno_caja_id = turno_caja.id_turno AND estado_venta <> 'Anulado') AS ventas_total,
     (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE ventas.turno_caja_id = turno_caja.id_turno AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas_efectivo,
-    (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE gastos_administrativos.turno_id = turno_caja.id_turno AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Gasto #', gastos_administrativos.id_gasto)) AND gastos_administrativos.baja = 1) AS gastos
+    (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE gastos_administrativos.turno_id = turno_caja.id_turno AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.tipo = 'EGRESO' AND registros_financieros.gasto_id = gastos_administrativos.id_gasto) AND gastos_administrativos.baja = 1) AS gastos
     FROM turno_caja
     INNER JOIN empleados ON empleados.id_empleado = turno_caja.empleado_id
     ORDER BY id_turno DESC")

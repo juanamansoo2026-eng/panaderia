@@ -36,8 +36,8 @@ if (isset($_REQUEST['anular'])) {
         // Si la caja ya se cerró, la plata entró al capital: se descuenta.
         if ($ok && $venta['estado_caja'] == 'CERRADO') {
             $total = $venta['total'];
-            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-            VALUE ('EGRESO','$total','Anulación venta #$id_venta', NOW())");
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, venta_id)
+            VALUE ('EGRESO','$total','Anulación venta #$id_venta', NOW(), '$id_venta')");
         }
 
         if ($ok) {

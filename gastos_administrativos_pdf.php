@@ -23,7 +23,7 @@ if (!$row_registro) {
 $anulado = '';
 if ($row_registro['baja'] == 0) {
     $anulacion = mysqli_fetch_assoc(mysqli_query($conex, "SELECT desripcion, fecha FROM registros_financieros
-        WHERE desripcion LIKE 'Anulación gasto #$id_gasto - %' ORDER BY id_registro_financiero DESC LIMIT 1"));
+        WHERE gasto_id = '$id_gasto' AND tipo = 'INGRESO' ORDER BY id_registro_financiero DESC LIMIT 1"));
     $anulado = '<div class="negrita" style="text-align:center; font-size:22px;">ANULADO</div>';
     if ($anulacion) {
         $anulado .= '<div style="text-align:center;">' . date('d/m/Y H:i', strtotime($anulacion['fecha'])) . ' - '

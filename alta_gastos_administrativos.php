@@ -54,8 +54,8 @@ if (isset($_REQUEST['enviar'])) {
 
         // SALE DEL CAPITAL TOTAL
         if ($ok) {
-            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-            VALUE ('EGRESO','$monto','Gasto #$id_gasto', NOW())");
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, gasto_id)
+            VALUE ('EGRESO','$monto','Gasto #$id_gasto', NOW(), '$id_gasto')");
         }
 
         if ($ok) {

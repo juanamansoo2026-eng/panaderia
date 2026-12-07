@@ -18,7 +18,7 @@ if ($caja) {
         (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas_efectivo,
         (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'tarjeta') AS ventas_tarjeta,
         (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'transferencia') AS ventas_transferencia,
-        (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE turno_id = '$id_turno' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Gasto #', gastos_administrativos.id_gasto)) AND gastos_administrativos.baja = 1) AS gastos"));
+        (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE turno_id = '$id_turno' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.tipo = 'EGRESO' AND registros_financieros.gasto_id = gastos_administrativos.id_gasto) AND gastos_administrativos.baja = 1) AS gastos"));
     $esperado = $caja['monto_inicial'] + $totales['ventas_efectivo'] - $totales['gastos'];
     $abierta = ($caja['estado'] == 'ABIERTO');
 
@@ -26,7 +26,7 @@ if ($caja) {
     $gastos = mysqli_query($conex, "SELECT descripcion, nombre_categoria, monto
         FROM gastos_administrativos
         INNER JOIN categoria_gasto ON categoria_gasto.id_categoria_gasto = gastos_administrativos.categoria_gasto_id
-        WHERE turno_id = '$id_turno' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Gasto #', gastos_administrativos.id_gasto)) AND gastos_administrativos.baja = 1");
+        WHERE turno_id = '$id_turno' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.tipo = 'EGRESO' AND registros_financieros.gasto_id = gastos_administrativos.id_gasto) AND gastos_administrativos.baja = 1");
 }
 mysqli_close($conex);
 ?>

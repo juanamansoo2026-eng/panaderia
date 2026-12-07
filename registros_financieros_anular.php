@@ -5,7 +5,7 @@ require_once __DIR__ . '/auth.php';
 $id = (int) $_REQUEST['id'];
 require_once("conexion.php");
 $registro = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_registro_financiero, tipo, monto, desripcion, fecha,
-    (SELECT COUNT(*) FROM registros_financieros a WHERE a.desripcion LIKE CONCAT('Anulación ingreso #', registros_financieros.id_registro_financiero, ' -%')) AS anulado,
+    (SELECT COUNT(*) FROM registros_financieros a WHERE a.registro_anulado_id = registros_financieros.id_registro_financiero) AS anulado,
     (SELECT COUNT(*) FROM registros_financieros u WHERE u.tipo = 'EGRESO' AND u.id_registro_financiero > registros_financieros.id_registro_financiero) AS usado
     FROM registros_financieros WHERE id_registro_financiero = '$id'"));
 mysqli_close($conex);

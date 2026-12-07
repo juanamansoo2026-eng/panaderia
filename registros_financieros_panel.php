@@ -22,14 +22,14 @@ $registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.mo
     (r.tipo = 'INGRESO' AND r.desripcion NOT LIKE 'Cierre de caja%' AND r.desripcion NOT LIKE 'Anulación%'
         AND r.desripcion <> 'Devolución de presupuesto de compras') AS manual,
     (SELECT COUNT(*) FROM registros_financieros u WHERE u.tipo = 'EGRESO' AND u.id_registro_financiero > r.id_registro_financiero) AS usado,
-    (SELECT COUNT(*) FROM registros_financieros a WHERE a.desripcion LIKE CONCAT('Anulación ingreso #', r.id_registro_financiero, ' -%')) AS anulado,
+    (SELECT COUNT(*) FROM registros_financieros a WHERE a.registro_anulado_id = r.id_registro_financiero) AS anulado,
     (CASE WHEN r.desripcion LIKE 'Cierre de caja #% - tarjeta y transferencia' THEN
         (SELECT IFNULL(SUM(v.total), 0) FROM ventas v JOIN turno_caja t ON t.id_turno = v.turno_caja_id
-        WHERE v.turno_caja_id = SUBSTRING_INDEX(SUBSTRING_INDEX(r.desripcion, '#', -1), ' ', 1) AND v.forma_pago = 'tarjeta'
+        WHERE v.turno_caja_id = r.turno_caja_id AND v.forma_pago = 'tarjeta'
         AND (v.estado_venta <> 'Anulado' OR v.fecha_anulacion > t.fecha_cierre))
     ELSE 0 END) AS tarjeta_vieja
     FROM registros_financieros r
-    LEFT JOIN gastos_administrativos g ON r.desripcion = CONCAT('Gasto #', g.id_gasto)
+    LEFT JOIN gastos_administrativos g ON r.tipo = 'EGRESO' AND r.gasto_id = g.id_gasto
     LEFT JOIN categoria_gasto c ON c.id_categoria_gasto = g.categoria_gasto_id
     WHERE r.tipo <> 'COMPRA' ORDER BY r.fecha DESC, r.id_registro_financiero DESC")
 or die ("Ocurrió un error. Volvé e intentá de nuevo.");

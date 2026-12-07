@@ -35,8 +35,8 @@ if (isset($_REQUEST['enviar'])) {
 
         // EL MONTO INICIAL SALE DEL CAPITAL (vuelve al cerrar la caja)
         if ($ok && $monto_inicial > 0) {
-            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-            VALUE ('EGRESO','$monto_inicial','Apertura de caja #$id_turno', NOW())");
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, turno_caja_id)
+            VALUE ('EGRESO','$monto_inicial','Apertura de caja #$id_turno', NOW(), '$id_turno')");
         }
 
         if (!$ok) {

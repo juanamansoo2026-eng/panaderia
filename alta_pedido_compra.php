@@ -19,7 +19,7 @@ if (isset($_REQUEST['enviar'])) {
         (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'EGRESO' AND desripcion = 'Presupuesto de compras') -
         (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'INGRESO' AND desripcion = 'Devolución de presupuesto de compras') -
         (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE estado_compra <> 'Anulado'
-            AND EXISTS (SELECT 1 FROM registros_financieros WHERE tipo = 'COMPRA' AND desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))) AS disponible"));
+            AND EXISTS (SELECT 1 FROM registros_financieros WHERE tipo = 'COMPRA' AND pedido_compra_id = pedido_compra.id_pedido_compra)) AS disponible"));
 
     // PROVEEDOR
     $proveedor = mysqli_fetch_assoc(mysqli_query($conex, "SELECT nombre, apellido FROM proveedor WHERE id_proveedor = '$proveedor_id'"));
@@ -94,8 +94,8 @@ if (isset($_REQUEST['enviar'])) {
 
             // SE DESCUENTA DEL PRESUPUESTO DE COMPRAS (marca la compra; no vuelve a restar del capital)
             if ($ok) {
-                $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-                VALUE ('COMPRA','$total','Compra #$id_pedido', NOW())");
+                $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, pedido_compra_id)
+                VALUE ('COMPRA','$total','Compra #$id_pedido', NOW(), '$id_pedido')");
             }
 
             // SUMAR AL STOCK DEL INVENTARIO

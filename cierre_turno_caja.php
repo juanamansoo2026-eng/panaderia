@@ -28,7 +28,7 @@ if (isset($_REQUEST['enviar'])) {
             (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado') AS ventas_total,
             (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas_efectivo,
             (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'tarjeta') AS ventas_tarjeta,
-            (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE turno_id = '$id_turno' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Gasto #', gastos_administrativos.id_gasto)) AND gastos_administrativos.baja = 1) AS gastos"));
+            (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE turno_id = '$id_turno' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.tipo = 'EGRESO' AND registros_financieros.gasto_id = gastos_administrativos.id_gasto) AND gastos_administrativos.baja = 1) AS gastos"));
         $total_recaudado = $totales['ventas_total'];
         $esperado = $caja['monto_inicial'] + $totales['ventas_efectivo'] - $totales['gastos'];
         $sin_efectivo = $totales['ventas_total'] - $totales['ventas_efectivo'];
@@ -46,18 +46,18 @@ if (isset($_REQUEST['enviar'])) {
 
         // VUELVE AL CAPITAL EL EFECTIVO CONTADO
         if ($ok && $monto_final > 0) {
-            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-            VALUE ('INGRESO','$monto_final','Cierre de caja #$id_turno - efectivo', NOW())");
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, turno_caja_id)
+            VALUE ('INGRESO','$monto_final','Cierre de caja #$id_turno - efectivo', NOW(), '$id_turno')");
         }
 
         // Y LAS VENTAS CON TARJETA Y POR TRANSFERENCIA (un renglón cada una)
         if ($ok && $tarjeta > 0) {
-            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-            VALUE ('INGRESO','$tarjeta','Cierre de caja #$id_turno - tarjeta', NOW())");
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, turno_caja_id)
+            VALUE ('INGRESO','$tarjeta','Cierre de caja #$id_turno - tarjeta', NOW(), '$id_turno')");
         }
         if ($ok && $transferencia > 0) {
-            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-            VALUE ('INGRESO','$transferencia','Cierre de caja #$id_turno - transferencia', NOW())");
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, turno_caja_id)
+            VALUE ('INGRESO','$transferencia','Cierre de caja #$id_turno - transferencia', NOW(), '$id_turno')");
         }
 
         if (!$ok) {

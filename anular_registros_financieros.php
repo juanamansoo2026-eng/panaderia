@@ -17,7 +17,7 @@ if (isset($_REQUEST['anular'])) {
 
     // INGRESO A ANULAR (solo el que se cargó a mano con "Ingresar dinero")
     $registro = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_registro_financiero, tipo, monto, desripcion,
-        (SELECT COUNT(*) FROM registros_financieros a WHERE a.desripcion LIKE CONCAT('Anulación ingreso #', registros_financieros.id_registro_financiero, ' -%')) AS anulado,
+        (SELECT COUNT(*) FROM registros_financieros a WHERE a.registro_anulado_id = registros_financieros.id_registro_financiero) AS anulado,
         (SELECT COUNT(*) FROM registros_financieros u WHERE u.tipo = 'EGRESO' AND u.id_registro_financiero > registros_financieros.id_registro_financiero) AS usado
         FROM registros_financieros WHERE id_registro_financiero = '$id'"));
 
@@ -40,8 +40,8 @@ if (isset($_REQUEST['anular'])) {
     } else {
         // NO SE BORRA: se registra la salida que lo anula
         $monto = $registro['monto'];
-        mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-        VALUE ('EGRESO','$monto','Anulación ingreso #$id - $quien - $motivo', NOW())")
+        mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, registro_anulado_id)
+        VALUE ('EGRESO','$monto','Anulación ingreso #$id - $quien - $motivo', NOW(), '$id')")
         or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     }
     mysqli_close($conex);

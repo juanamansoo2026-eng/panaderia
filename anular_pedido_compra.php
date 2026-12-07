@@ -57,12 +57,12 @@ if (isset($_REQUEST['anular'])) {
         // - pagada con el presupuesto de compras: al quedar Anulado, el presupuesto se libera solo
         // - pagada con el capital o con una caja vieja: vuelve al capital
         $marca_compra = mysqli_fetch_assoc(mysqli_query($conex, "SELECT tipo FROM registros_financieros
-            WHERE desripcion = 'Compra #$id_pedido_compra'"));
+            WHERE pedido_compra_id = '$id_pedido_compra' AND tipo IN ('COMPRA','EGRESO')"));
         $vuelve_al_capital = !$marca_compra || $marca_compra['tipo'] == 'EGRESO';
         if ($ok && $vuelve_al_capital) {
             $total = $compra['total'];
-            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
-            VALUE ('INGRESO','$total','Anulación compra #$id_pedido_compra', NOW())");
+            $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, pedido_compra_id)
+            VALUE ('INGRESO','$total','Anulación compra #$id_pedido_compra', NOW(), '$id_pedido_compra')");
         }
 
         if ($ok) {
