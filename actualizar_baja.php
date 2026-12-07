@@ -82,6 +82,39 @@ if (!puedo($modulos[$tipo], 'editar')) {
 $tabla = $tablas[$tipo]['tabla'];
 $campo = $tablas[$tipo]['campo'];
 
+// INVENTARIO: el estado es de la materia prima y marca (todos sus registros)
+if ($tipo == 'inventario') {
+    $row_inv = mysqli_fetch_assoc(mysqli_query($conex, "SELECT materia_prima_id, marca_id FROM inventario WHERE id_inventario = '$id'"));
+    if (!$row_inv) {
+        http_response_code(400);
+        exit('Datos inválidos');
+    }
+    $materia_prima_id = $row_inv['materia_prima_id'];
+    $marca_id = $row_inv['marca_id'];
+
+    if ($baja == '0') {
+        // SOLO SE PUEDE PONER NO ACTIVO SI NO TIENE STOCK
+        $row_stock = mysqli_fetch_assoc(mysqli_query($conex, "SELECT SUM(stock_total) AS stock FROM inventario
+            WHERE materia_prima_id = '$materia_prima_id' AND marca_id = '$marca_id' AND baja = 1"));
+        if ($row_stock['stock'] > 0) {
+            mysqli_close($conex);
+            exit('con_stock');
+        }
+        $ok = mysqli_query($conex, "UPDATE inventario SET baja = 0
+            WHERE materia_prima_id = '$materia_prima_id' AND marca_id = '$marca_id' AND baja = 1");
+    } else {
+        // SE ACTIVA EL ÚLTIMO REGISTRO
+        $ok = mysqli_query($conex, "UPDATE inventario SET baja = 1 WHERE id_inventario = '$id'");
+    }
+
+    mysqli_close($conex);
+    if ($ok) {
+        exit('success');
+    }
+    http_response_code(500);
+    exit('error');
+}
+
 // ACTUALIZAR EMPLEADOS
 if ($tablas[$tipo]['fecha_baja']) {
 

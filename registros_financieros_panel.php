@@ -22,7 +22,12 @@ $registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.mo
     (r.tipo = 'INGRESO' AND r.desripcion NOT LIKE 'Cierre de caja%' AND r.desripcion NOT LIKE 'Anulación%'
         AND r.desripcion <> 'Devolución de presupuesto de compras') AS manual,
     (SELECT COUNT(*) FROM registros_financieros u WHERE u.tipo = 'EGRESO' AND u.id_registro_financiero > r.id_registro_financiero) AS usado,
-    (SELECT COUNT(*) FROM registros_financieros a WHERE a.desripcion LIKE CONCAT('Anulación ingreso #', r.id_registro_financiero, ' -%')) AS anulado
+    (SELECT COUNT(*) FROM registros_financieros a WHERE a.desripcion LIKE CONCAT('Anulación ingreso #', r.id_registro_financiero, ' -%')) AS anulado,
+    (CASE WHEN r.desripcion LIKE 'Cierre de caja #% - tarjeta y transferencia' THEN
+        (SELECT IFNULL(SUM(v.total), 0) FROM ventas v JOIN turno_caja t ON t.id_turno = v.turno_caja_id
+        WHERE v.turno_caja_id = SUBSTRING_INDEX(SUBSTRING_INDEX(r.desripcion, '#', -1), ' ', 1) AND v.forma_pago = 'tarjeta'
+        AND (v.estado_venta <> 'Anulado' OR v.fecha_anulacion > t.fecha_cierre))
+    ELSE 0 END) AS tarjeta_vieja
     FROM registros_financieros r
     LEFT JOIN gastos_administrativos g ON r.desripcion = CONCAT('Gasto #', g.id_gasto)
     LEFT JOIN categoria_gasto c ON c.id_categoria_gasto = g.categoria_gasto_id
@@ -141,22 +146,35 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                     } else {
                         $salio += $row_registros['monto'];
                     }
+                    // CIERRES VIEJOS: guardaban tarjeta y transferencia en un solo renglón, se muestran separados
+                    $partes = array();
+                    if (substr($row_registros['desripcion'], -26) == ' - tarjeta y transferencia') {
+                        $base = substr($row_registros['desripcion'], 0, -26);
+                        $tarjeta = min($row_registros['tarjeta_vieja'], $row_registros['monto']);
+                        $transferencia = $row_registros['monto'] - $tarjeta;
+                        if ($transferencia > 0) { $partes[] = array($base . ' - transferencia', $transferencia); }
+                        if ($tarjeta > 0) { $partes[] = array($base . ' - tarjeta', $tarjeta); }
+                    } else {
+                        $partes[] = array($row_registros['desripcion'], $row_registros['monto']);
+                    }
+                    $saldo_fila = $saldo_despues;
+                    foreach ($partes as $parte) {
             ?>
                 <tr>
                     <td><?php echo date('d/m/Y H:i', strtotime($row_registros['fecha'])); ?></td>
                     <td>
-                        <?php echo htmlspecialchars($row_registros['desripcion']); ?>
+                        <?php echo htmlspecialchars($parte[0]); ?>
                         <?php if ($row_registros['gasto_desc'] != '') { echo ' - ' . htmlspecialchars($row_registros['gasto_desc']) . ' (' . htmlspecialchars($row_registros['nombre_categoria']) . ')'; } ?>
                         <?php if ($row_registros['anulado'] > 0) { ?> <span class="bakery-badge">Anulado</span><?php } ?>
                     </td>
                     <?php if ($row_registros['tipo'] == 'INGRESO') { ?>
-                        <td class="num ingreso">$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?></td>
+                        <td class="num ingreso">$<?php echo number_format($parte[1], 2, ',', '.'); ?></td>
                         <td></td>
                     <?php } else { ?>
                         <td></td>
-                        <td class="num egreso">$<?php echo number_format($row_registros['monto'], 2, ',', '.'); ?></td>
+                        <td class="num egreso">$<?php echo number_format($parte[1], 2, ',', '.'); ?></td>
                     <?php } ?>
-                    <td class="num">$<?php echo number_format($saldo_despues, 2, ',', '.'); ?></td>
+                    <td class="num">$<?php echo number_format($saldo_fila, 2, ',', '.'); ?></td>
                     <td style="text-align: center;">
                         <?php if ($row_registros['manual'] == 1 && $row_registros['anulado'] == 0 && $row_registros['usado'] == 0 && $puede_anular) { ?>
                             <a href="registros_financieros_anular.php?id=<?php echo $row_registros['id_registro_financiero']; ?>">Anular</a>
@@ -164,6 +182,12 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                     </td>
                 </tr>
             <?php
+                        if ($row_registros['tipo'] == 'INGRESO') {
+                            $saldo_fila -= $parte[1];
+                        } else {
+                            $saldo_fila += $parte[1];
+                        }
+                    }
                 }
             }
             ?>

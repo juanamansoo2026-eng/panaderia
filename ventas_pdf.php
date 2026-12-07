@@ -106,7 +106,7 @@ $row_registro = mysqli_fetch_array($registro);
 										<td class="negrita">Vendedor: '.$row_registro['datos_empleado'].'</td>
 									</tr>
 									<tr>
-										<td class="negrita">Caja Nº: '.$row_registro['turno_caja_id'].' - Estado: '.($row_registro['estado_venta'] == 'Anulado' ? 'Anulado' : 'Confirmado').'</td>
+										<td class="negrita">Caja Nº: '.($row_registro['turno_caja_id'] ? $row_registro['turno_caja_id'] : '-').' - Estado: '.($row_registro['estado_venta'] == 'Anulado' ? 'Anulado' : 'Confirmado').'</td>
 									</tr>
 								</table>
 								<table border=0 width="100%" style="text-align:center;">

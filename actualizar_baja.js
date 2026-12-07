@@ -14,6 +14,9 @@ function actualizarBaja(tipo, id, baja) {
 
             if (respuesta.trim() === 'success') {
                 location.reload();
+            } else if (respuesta.trim() === 'con_stock') {
+                alert('Tiene stock. Registrá la salida antes de ponerlo en No activo.');
+                location.reload();
             } else {
                 alert('No se pudo actualizar el estado.');
                 location.reload();

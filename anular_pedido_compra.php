@@ -11,12 +11,11 @@ if (isset($_REQUEST['anular'])) {
     $usuario = mysqli_real_escape_string($conex, $_SESSION['username']);
     $motivo = mysqli_real_escape_string($conex, trim($_REQUEST['motivo']));
 
-    // COMPRA, SU CAJA Y LA MARCA DE LA MATERIA PRIMA
+    // COMPRA Y LA MARCA DE LA MATERIA PRIMA
     $compra = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_pedido_compra, materia_prima_id, cantidad, total, estado_compra,
-        materia_prima.marca_id, turno_caja.estado AS estado_caja
+        materia_prima.marca_id
         FROM pedido_compra
         INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
-        LEFT JOIN turno_caja ON turno_caja.id_turno = pedido_compra.turno_id
         WHERE id_pedido_compra = '$id_pedido_compra'"));
 
     $error = '';
@@ -56,11 +55,10 @@ if (isset($_REQUEST['anular'])) {
 
         // DEVOLVER LA PLATA:
         // - pagada con el presupuesto de compras: al quedar Anulado, el presupuesto se libera solo
-        // - pagada con el capital, o con una caja que ya se cerró: vuelve al capital
-        // - pagada con una caja que sigue abierta: deja de restar en esa caja
+        // - pagada con el capital o con una caja vieja: vuelve al capital
         $marca_compra = mysqli_fetch_assoc(mysqli_query($conex, "SELECT tipo FROM registros_financieros
             WHERE desripcion = 'Compra #$id_pedido_compra'"));
-        $vuelve_al_capital = ($marca_compra && $marca_compra['tipo'] == 'EGRESO') || (!$marca_compra && $compra['estado_caja'] == 'CERRADO');
+        $vuelve_al_capital = !$marca_compra || $marca_compra['tipo'] == 'EGRESO';
         if ($ok && $vuelve_al_capital) {
             $total = $compra['total'];
             $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)

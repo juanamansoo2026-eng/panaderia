@@ -18,17 +18,9 @@ if ($caja) {
         (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas_efectivo,
         (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'tarjeta') AS ventas_tarjeta,
         (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado' AND forma_pago = 'transferencia') AS ventas_transferencia,
-        (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE turno_id = '$id_turno' AND estado_compra <> 'Anulado' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))) AS compras,
         (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE turno_id = '$id_turno' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Gasto #', gastos_administrativos.id_gasto)) AND gastos_administrativos.baja = 1) AS gastos"));
-    $esperado = $caja['monto_inicial'] + $totales['ventas_efectivo'] - $totales['compras'] - $totales['gastos'];
+    $esperado = $caja['monto_inicial'] + $totales['ventas_efectivo'] - $totales['gastos'];
     $abierta = ($caja['estado'] == 'ABIERTO');
-
-    // COMPRAS A PROVEEDORES
-    $compras = mysqli_query($conex, "SELECT materia_prima.nombre_mp, proveedor.nombre, proveedor.apellido, cantidad, pedido_compra.total
-        FROM pedido_compra
-        INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
-        INNER JOIN proveedor ON proveedor.id_proveedor = pedido_compra.proveedor_id
-        WHERE pedido_compra.turno_id = '$id_turno' AND estado_compra <> 'Anulado' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))");
 
     // GASTOS
     $gastos = mysqli_query($conex, "SELECT descripcion, nombre_categoria, monto
@@ -84,9 +76,6 @@ mysqli_close($conex);
             <tbody>
                 <tr><td>Monto inicial</td><td class="num">$<?php echo number_format($caja['monto_inicial'], 2, ',', '.'); ?></td></tr>
                 <tr><td>+ Ventas en efectivo</td><td class="num">$<?php echo number_format($totales['ventas_efectivo'], 2, ',', '.'); ?></td></tr>
-                <?php if ($totales['compras'] > 0) { // solo cajas viejas: hoy las compras salen del presupuesto, no de la caja ?>
-                <tr><td>- Compras</td><td class="num">$<?php echo number_format($totales['compras'], 2, ',', '.'); ?></td></tr>
-                <?php } ?>
                 <?php if ($totales['gastos'] > 0) { // solo cajas viejas: hoy los gastos salen del capital, no de la caja ?>
                 <tr><td>- Gastos</td><td class="num">$<?php echo number_format($totales['gastos'], 2, ',', '.'); ?></td></tr>
                 <?php } ?>
@@ -126,19 +115,6 @@ mysqli_close($conex);
         <div class="acciones-cierre" style="margin-top: 20px;">
             <a class="button button-outline" href="turno_caja_productos.php?id_turno=<?php echo $caja['id_turno']; ?>">Ver productos vendidos</a>
         </div>
-
-        <!-- COMPRAS (solo cajas viejas: hoy las compras salen del presupuesto, no de la caja) -->
-        <?php if ($totales['compras'] > 0) { ?>
-        <h3 style="margin-top: 20px;">Compras a proveedores</h3>
-        <table class="detalle">
-            <thead><tr><th>Materia prima</th><th>Proveedor</th><th>Cantidad</th><th>Total</th></tr></thead>
-            <tbody>
-                <?php while ($row = mysqli_fetch_assoc($compras)) { ?>
-                    <tr><td><?php echo $row['nombre_mp']; ?></td><td><?php echo $row['nombre'] . ' ' . $row['apellido']; ?></td><td class="num"><?php echo $row['cantidad']; ?></td><td class="num">$<?php echo number_format($row['total'], 2, ',', '.'); ?></td></tr>
-                <?php } ?>
-            </tbody>
-        </table>
-        <?php } ?>
 
         <!-- GASTOS (solo cajas viejas: hoy los gastos salen del capital, no de la caja) -->
         <?php if ($totales['gastos'] > 0) { ?>

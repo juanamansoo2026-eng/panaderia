@@ -24,7 +24,12 @@ $registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.mo
     (r.tipo = 'INGRESO' AND r.desripcion NOT LIKE 'Cierre de caja%' AND r.desripcion NOT LIKE 'Anulación%'
         AND r.desripcion <> 'Devolución de presupuesto de compras') AS manual,
     (SELECT COUNT(*) FROM registros_financieros u WHERE u.tipo = 'EGRESO' AND u.id_registro_financiero > r.id_registro_financiero) AS usado,
-    (SELECT COUNT(*) FROM registros_financieros a WHERE a.desripcion LIKE CONCAT('Anulación ingreso #', r.id_registro_financiero, ' -%')) AS anulado
+    (SELECT COUNT(*) FROM registros_financieros a WHERE a.desripcion LIKE CONCAT('Anulación ingreso #', r.id_registro_financiero, ' -%')) AS anulado,
+    (CASE WHEN r.desripcion LIKE 'Cierre de caja #% - tarjeta y transferencia' THEN
+        (SELECT IFNULL(SUM(v.total), 0) FROM ventas v JOIN turno_caja t ON t.id_turno = v.turno_caja_id
+        WHERE v.turno_caja_id = SUBSTRING_INDEX(SUBSTRING_INDEX(r.desripcion, '#', -1), ' ', 1) AND v.forma_pago = 'tarjeta'
+        AND (v.estado_venta <> 'Anulado' OR v.fecha_anulacion > t.fecha_cierre))
+    ELSE 0 END) AS tarjeta_vieja
     FROM registros_financieros r
     LEFT JOIN gastos_administrativos g ON r.desripcion = CONCAT('Gasto #', g.id_gasto)
     LEFT JOIN categoria_gasto c ON c.id_categoria_gasto = g.categoria_gasto_id
@@ -51,23 +56,46 @@ while ($row_registros = mysqli_fetch_assoc($registros)) {
 
         if ($row_registros['tipo'] == 'INGRESO') {
             $entro += $row_registros['monto'];
-            $col_entro = '$ '.number_format($row_registros['monto'], 2, ',', '.');
-            $col_salio = '';
         } else {
             $salio += $row_registros['monto'];
-            $col_entro = '';
-            $col_salio = '$ '.number_format($row_registros['monto'], 2, ',', '.');
         }
 
-        $rellenocuadro = $rellenocuadro.'<tr>
-            <td>'.date('d/m/Y H:i', strtotime($row_registros['fecha'])).'</td>
-            <td style="text-align:left;">'.htmlspecialchars($row_registros['desripcion'])
-                .($row_registros['gasto_desc'] != '' ? ' - '.htmlspecialchars($row_registros['gasto_desc']).' ('.htmlspecialchars($row_registros['nombre_categoria']).')' : '')
-                .($row_registros['anulado'] > 0 ? ' (anulado)' : '').'</td>
-            <td style="text-align:right;">'.$col_entro.'</td>
-            <td style="text-align:right;">'.$col_salio.'</td>
-            <td style="text-align:right;">$ '.number_format($saldo_despues, 2, ',', '.').'</td>
-            </tr>';
+        // CIERRES VIEJOS: guardaban tarjeta y transferencia en un solo renglón, se muestran separados
+        $partes = array();
+        if (substr($row_registros['desripcion'], -26) == ' - tarjeta y transferencia') {
+            $base = substr($row_registros['desripcion'], 0, -26);
+            $tarjeta = min($row_registros['tarjeta_vieja'], $row_registros['monto']);
+            $transferencia = $row_registros['monto'] - $tarjeta;
+            if ($transferencia > 0) { $partes[] = array($base . ' - transferencia', $transferencia); }
+            if ($tarjeta > 0) { $partes[] = array($base . ' - tarjeta', $tarjeta); }
+        } else {
+            $partes[] = array($row_registros['desripcion'], $row_registros['monto']);
+        }
+        $saldo_fila = $saldo_despues;
+        foreach ($partes as $parte) {
+            if ($row_registros['tipo'] == 'INGRESO') {
+                $col_entro = '$ '.number_format($parte[1], 2, ',', '.');
+                $col_salio = '';
+            } else {
+                $col_entro = '';
+                $col_salio = '$ '.number_format($parte[1], 2, ',', '.');
+            }
+
+            $rellenocuadro = $rellenocuadro.'<tr>
+                <td>'.date('d/m/Y H:i', strtotime($row_registros['fecha'])).'</td>
+                <td style="text-align:left;">'.htmlspecialchars($parte[0])
+                    .($row_registros['gasto_desc'] != '' ? ' - '.htmlspecialchars($row_registros['gasto_desc']).' ('.htmlspecialchars($row_registros['nombre_categoria']).')' : '')
+                    .($row_registros['anulado'] > 0 ? ' (anulado)' : '').'</td>
+                <td style="text-align:right;">'.$col_entro.'</td>
+                <td style="text-align:right;">'.$col_salio.'</td>
+                <td style="text-align:right;">$ '.number_format($saldo_fila, 2, ',', '.').'</td>
+                </tr>';
+            if ($row_registros['tipo'] == 'INGRESO') {
+                $saldo_fila -= $parte[1];
+            } else {
+                $saldo_fila += $parte[1];
+            }
+        }
     }
 }
 mysqli_close($conex);

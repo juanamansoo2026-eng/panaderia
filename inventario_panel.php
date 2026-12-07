@@ -13,7 +13,6 @@ require_once __DIR__ . '/auth.php';
     FROM inventario
     INNER JOIN marca_mp ON marca_mp.id_marca = inventario.marca_id
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = inventario.materia_prima_id
-    WHERE inventario.baja = 1
     ORDER BY id_inventario ASC")
     or die("Problema en la consulta " . mysqli_error($conex));
 
@@ -37,12 +36,16 @@ require_once __DIR__ . '/auth.php';
                 'nombre_marca' => $row['nombre_marca'],
                 'stock' => 0,
                 'fecha_modi' => $row['fecha_modi'],
-                'cantidad' => 0
+                'cantidad' => 0,
+                'id_inventario' => $row['id_inventario'],
+                'baja' => 0
             ];
         }
         if ($row['baja'] == 1) {
             $resumen[$clave]['stock'] += $row['stock_total'];
+            $resumen[$clave]['baja'] = 1; // si tiene algún registro activo, está Activo
         }
+        $resumen[$clave]['id_inventario'] = $row['id_inventario']; // queda el último registro
         if ($row['fecha_modi'] > $resumen[$clave]['fecha_modi']) {
             $resumen[$clave]['fecha_modi'] = $row['fecha_modi'];
         }
@@ -88,6 +91,16 @@ require_once __DIR__ . '/auth.php';
                             >
                         </div>
 
+                        <!-- ESTADO -->
+                        <div>
+                            <label for="estado">Estado:</label>
+                            <select name="estado" id="estado">
+                                <option value="todos" <?php if($estado == 'todos') echo 'selected'; ?>>Todos</option>
+                                <option value="1" <?php if($estado == '1') echo 'selected'; ?>>Activos</option>
+                                <option value="0" <?php if($estado == '0') echo 'selected'; ?>>Inactivos</option>
+                            </select>
+                        </div>
+
                         <!-- BOTONES -->
                         <div style="padding-top: 30px;">
                             <button type="submit" class="button">
@@ -116,18 +129,32 @@ require_once __DIR__ . '/auth.php';
                     <th>Marca</th>
                     <th>Stock Total</th>
                     <th>Última Modificación</th>
+                    <th>Estado</th>
                     <?php if (puedo('salida_inventario', 'editar')) { ?><th>Acciones</th><?php } ?>
                 </tr>
             </thead>
             <tbody>
             <?php foreach ($resumen as $fila) { ?>
-                <?php if ($buscar == '' || stripos($fila['nombre_mp'], $buscar) === 0) { ?>
+                <?php if (($buscar == '' || stripos($fila['nombre_mp'], $buscar) === 0) && ($estado == 'todos' || $fila['baja'] == $estado)) { ?>
                 <tr align="center">
                     <td><strong><?php echo htmlspecialchars($fila['nombre_mp']); ?></strong></td>
                     <td><?php echo htmlspecialchars($fila['nombre_marca']); ?></td>
                     <td><strong style="color:var(--bakery-primary); font-size:1.05rem;"><?php echo $fila['stock']; ?></strong></td>
                     <td><?php echo htmlspecialchars($fila['fecha_modi']); ?></td>
-                    <?php if (puedo('salida_inventario', 'editar')) { ?><td><a class="button button-outline" style="padding: 5px 12px; margin: 0; font-size: 0.85rem; white-space: nowrap;" href="inventario_salida.php?materia=<?php echo $fila['materia_prima_id']; ?>&marca=<?php echo $fila['marca_id']; ?>">Registrar salida</a></td><?php } ?>
+                    <td>
+                        <?php if (puedo('inventario', 'editar')) { ?>
+                        <select onchange="actualizarBaja('inventario', <?php echo $fila['id_inventario']; ?>, this.value)"
+                        style="margin-bottom:0; padding: 4px 8px; font-size:0.85rem;">
+                            <option value="1" <?php echo ($fila['baja'] == 1) ? 'selected' : ''; ?>>
+                                Activo
+                            </option>
+                            <option value="0" <?php echo ($fila['baja'] == 0) ? 'selected' : ''; ?>>
+                                No Activo
+                            </option>
+                        </select>
+                        <?php } else { echo ($fila['baja'] == 1) ? 'Activo' : 'No Activo'; } ?>
+                    </td>
+                    <?php if (puedo('salida_inventario', 'editar')) { ?><td><?php if ($fila['baja'] == 1) { ?><a class="button button-outline" style="padding: 5px 12px; margin: 0; font-size: 0.85rem; white-space: nowrap;" href="inventario_salida.php?materia=<?php echo $fila['materia_prima_id']; ?>&marca=<?php echo $fila['marca_id']; ?>">Registrar salida</a><?php } ?></td><?php } ?>
                 </tr>
                 <?php } ?>
             <?php } ?>

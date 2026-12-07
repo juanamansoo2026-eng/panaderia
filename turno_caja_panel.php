@@ -23,7 +23,6 @@ $registros = mysqli_query($conex, "SELECT id_turno, empleado_id, empleados.nombr
     fecha_apertura, fecha_cierre, monto_inicial, total_recaudado, monto_final, estado,
     (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE ventas.turno_caja_id = turno_caja.id_turno AND estado_venta <> 'Anulado') AS ventas_total,
     (SELECT IFNULL(SUM(total), 0) FROM ventas WHERE ventas.turno_caja_id = turno_caja.id_turno AND estado_venta <> 'Anulado' AND forma_pago = 'efectivo') AS ventas_efectivo,
-    (SELECT IFNULL(SUM(total), 0) FROM pedido_compra WHERE pedido_compra.turno_id = turno_caja.id_turno AND estado_compra <> 'Anulado' AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Compra #', pedido_compra.id_pedido_compra))) AS compras,
     (SELECT IFNULL(SUM(monto), 0) FROM gastos_administrativos WHERE gastos_administrativos.turno_id = turno_caja.id_turno AND NOT EXISTS (SELECT 1 FROM registros_financieros WHERE registros_financieros.desripcion = CONCAT('Gasto #', gastos_administrativos.id_gasto)) AND gastos_administrativos.baja = 1) AS gastos
     FROM turno_caja
     INNER JOIN empleados ON empleados.id_empleado = turno_caja.empleado_id
@@ -93,7 +92,7 @@ mysqli_close($conex);
                         </td>
                         <td>
                             <?php if ($caja_abierta) {
-                                $efectivo = $caja_abierta['monto_inicial'] + $caja_abierta['ventas_efectivo'] - $caja_abierta['compras'] - $caja_abierta['gastos']; ?>
+                                $efectivo = $caja_abierta['monto_inicial'] + $caja_abierta['ventas_efectivo'] - $caja_abierta['gastos']; ?>
                                 <b>$<?php echo number_format($efectivo, 2, ',', '.'); ?></b>
                             <?php } else { echo '-'; } ?>
                         </td>
@@ -193,7 +192,7 @@ mysqli_close($conex);
 
                     $encontrados++;
                     $abierta = ($row_registros['estado'] == 'ABIERTO');
-                    $egresos = $row_registros['compras'] + $row_registros['gastos'];
+                    $egresos = $row_registros['gastos'];
                     $esperado = $row_registros['monto_inicial'] + $row_registros['ventas_efectivo'] - $egresos;
             ?>
                 <tr>

@@ -14,9 +14,6 @@ if (isset($_REQUEST['enviar'])) {
     $usuario = mysqli_real_escape_string($conex, $_SESSION['username']);
     $empleado = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_empleado FROM empleados WHERE username = '$usuario'"));
 
-    // CAJA DE REFERENCIA: la abierta o, si no hay, la última (la compra se paga con el presupuesto, no con la caja)
-    $caja = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_turno FROM turno_caja ORDER BY (estado = 'ABIERTO') DESC, id_turno DESC LIMIT 1"));
-
     // PRESUPUESTO DE COMPRAS DISPONIBLE (lo asignado menos lo ya comprado con el presupuesto)
     $presupuesto = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
         (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'EGRESO' AND desripcion = 'Presupuesto de compras') -
@@ -31,9 +28,7 @@ if (isset($_REQUEST['enviar'])) {
     $items = []; // materias primas a comprar
     $total_general = 0;
 
-    if (!$caja) {
-        $error = 'No hay ninguna caja registrada.';
-    } elseif (!$empleado) {
+    if (!$empleado) {
         $error = 'No se encontró el empleado.';
     } elseif (!$proveedor) {
         $error = 'Elegí un proveedor.';
@@ -66,7 +61,6 @@ if (isset($_REQUEST['enviar'])) {
     }
 
     if ($error == '') {
-        $turno_id = $caja['id_turno'];
         $empleado_id = $empleado['id_empleado'];
 
         // TIENE QUE ALCANZAR EL PRESUPUESTO DE COMPRAS
@@ -92,9 +86,9 @@ if (isset($_REQUEST['enviar'])) {
             $precio = $items[$i]['precio'];
             $total = $items[$i]['total'];
 
-            // COMPRA (número, fecha, usuario, caja y estado automáticos)
-            $ok = mysqli_query($conex, "INSERT INTO pedido_compra (proveedor_id, materia_prima_id, marca_pc, cantidad, precio, total, turno_id, fecha, empleado_id, estado_compra)
-            VALUE ('$proveedor_id','$materia_prima_id','$marca_pc','$cantidad','$precio','$total','$turno_id', '$fecha','$empleado_id','Confirmado')");
+            // COMPRA (número, fecha, usuario y estado automáticos)
+            $ok = mysqli_query($conex, "INSERT INTO pedido_compra (proveedor_id, materia_prima_id, marca_pc, cantidad, precio, total, fecha, empleado_id, estado_compra)
+            VALUE ('$proveedor_id','$materia_prima_id','$marca_pc','$cantidad','$precio','$total', '$fecha','$empleado_id','Confirmado')");
             $id_pedido = mysqli_insert_id($conex);
             $items[$i]['id_pedido'] = $id_pedido;
 
