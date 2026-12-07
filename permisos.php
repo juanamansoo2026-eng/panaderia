@@ -53,7 +53,7 @@ $PERMISOS_POR_ROL = [
 
 // Páginas que puede abrir cualquier usuario que haya iniciado sesión
 // (actualizar_baja revisa el permiso adentro, según la tabla que se cambia)
-$PAGINAS_LIBRES = ['page1', 'cambiar_clave', 'sin_permiso', 'actualizar_baja'];
+$PAGINAS_LIBRES = ['page1', 'cambiar_clave', 'sin_permiso', 'actualizar_baja', 'reportes', 'notificacion_panel', 'notificacion_leer', 'graficos'];
 
 // Páginas cuyo nombre no alcanza para saber el módulo
 $PAGINAS_ESPECIALES = [
@@ -86,6 +86,13 @@ $PAGINAS_ESPECIALES = [
     'inventario_salida'           => ['salida_inventario', 'editar'],
     'salida_inventario'           => ['salida_inventario', 'editar'],
     'clientes_baja'               => ['baja_clientes', 'editar'],
+    // REPORTES (Parcial 2): el de resultado es sensible, solo quien ve el capital (Administrador)
+    'reporte_resultado'           => ['finanzas', 'ver'],
+    'reporte_resultado_pdf'       => ['finanzas', 'ver'],
+    'reporte_clientes'            => ['ventas', 'ver'],
+    'reporte_clientes_pdf'        => ['ventas', 'ver'],
+    'reporte_stock'               => ['inventario', 'ver'],
+    'reporte_stock_pdf'           => ['inventario', 'ver'],
     'baja_clientes'               => ['baja_clientes', 'editar'],
 ];
 

@@ -89,8 +89,6 @@ mysqli_close($conex);
                     <td>
                         <?php if ($row['estado_compra'] == 'Anulado') { ?>
                             <span title="<?php echo date('d/m/Y H:i', strtotime($row['fecha_anulacion'])) . ' - ' . ($row['a_nombre'] ? $row['a_nombre'] . ' ' . $row['a_apellido'] : $row['usuario_anulacion']) . ' - ' . htmlspecialchars($row['motivo_anulacion']); ?>">Anulada</span>
-                        <?php } elseif ($puede_anular) { ?>
-                            <a href="pedido_compra_anular.php?id_pedido_compra=<?php echo $row['id_pedido_compra']; ?>">Anular</a>
                         <?php } else { ?>
                             Confirmada
                         <?php } ?>
@@ -106,6 +104,9 @@ mysqli_close($conex);
 
         <div class="resultado-acciones" style="margin-top: 20px;">
             <a class="button" href="pedido_compra_pdf.php?id_pedido_compra=<?php echo $numero; ?>" target="_blank">Comprobante PDF</a>
+            <?php if ($estado_pedido == 'Confirmado' && $puede_anular) { ?>
+                <a class="button button-outline" href="pedido_compra_anular.php?id_pedido_compra=<?php echo $numero; ?>">Anular</a>
+            <?php } ?>
         </div>
     <?php } ?>
 

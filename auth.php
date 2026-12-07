@@ -41,6 +41,16 @@ if (!empty($_SESSION['cambiar_clave']) && basename($_SERVER['SCRIPT_NAME']) !== 
     exit();
 }
 
+// AVISOS SIN LEER DEL PERFIL (para el número rojo del menú)
+$auth_rol = (int) $_SESSION['id_rol'];
+$avisos_sin_leer = 0;
+// si todavía no se corrió sql/notificaciones.sql, no hay avisos
+$hay_tabla_avisos = mysqli_num_rows(mysqli_query($conex, "SHOW TABLES LIKE 'notificacion'")) > 0;
+if ($hay_tabla_avisos) {
+    $auth_avisos = mysqli_query($conex, "SELECT COUNT(*) AS cant FROM notificacion WHERE destino_perfil = '$auth_rol' AND leida = 0");
+    $avisos_sin_leer = mysqli_fetch_assoc($auth_avisos)['cant'];
+}
+
 // PERMISOS DEL ROL: si no puede abrir esta página, lo manda a "sin permiso"
 if (!puedeAbrirPagina($_SESSION['id_rol'], $_SERVER['SCRIPT_NAME'])) {
     header('Location: sin_permiso.php');

@@ -46,6 +46,9 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
             <?php if (puedo('caja')) { ?>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>turno_caja_panel.php">Caja</a></li>
             <?php } ?>
+            <?php if (puedo('compras')) { ?>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>pedido_compra_panel.php">Compras</a></li>
+            <?php } ?>
             <?php if (puedo('clientes')) { ?>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>clientes_panel.php">Clientes</a></li>
             <?php } ?>
@@ -67,6 +70,9 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
             <?php if (puedo('empleados')) { ?>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>empleados_panel.php">Empleados</a></li>
             <?php } ?>
+            <?php if (puedo('finanzas') || puedo('ventas') || puedo('inventario') || puedo('compras') || puedo('gastos')) { ?>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>reportes.php">Reportes</a></li>
+            <?php } ?>
         </ul>
     </section>
     <div class="nav-user">
@@ -76,6 +82,10 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
                 <span class="nav-user-name">Usuario: <?php echo $username; ?></span>
             </div>
         <?php endif; ?>
+        <!-- AVISOS: número rojo con los avisos sin leer -->
+        <a class="link" href="<?php echo $prefix; ?>notificacion_panel.php" title="Avisos">Avisos
+            <?php if (!empty($avisos_sin_leer)) { ?><span class="aviso-badge"><?php echo $avisos_sin_leer; ?></span><?php } ?>
+        </a>
         <a class="link" href="<?php echo $prefix; ?>cerrar.php">Cerrar Sesi&oacute;n</a>
     </div>
 </nav>

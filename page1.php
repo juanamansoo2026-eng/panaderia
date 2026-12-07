@@ -1,5 +1,14 @@
 <?php
 require_once __DIR__ . '/auth.php';
+
+// AVISOS: al entrar al inicio se revisan stock bajo y cajas abiertas hace mucho
+require_once __DIR__ . '/notificaciones.php';
+if ($hay_tabla_avisos) {
+    revisarStockBajo($conex);
+    revisarCajaAbierta($conex);
+    $auth_avisos = mysqli_query($conex, "SELECT COUNT(*) AS cant FROM notificacion WHERE destino_perfil = '$auth_rol' AND leida = 0");
+    $avisos_sin_leer = mysqli_fetch_assoc($auth_avisos)['cant'];
+}
 ?>
 <?php
 if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); }
@@ -151,6 +160,15 @@ if (!isset($_SESSION['username'])) {
                 <h3>Empleados</h3>
                 <p>Personal, roles y turnos de trabajo</p>
                 <a class="button" href="empleados_panel.php">Ver Empleados</a>
+            </div>
+            <?php } ?>
+
+            <?php if (puedo('finanzas') || puedo('ventas') || puedo('inventario')) { ?>
+            <div class="dashboard-card">
+                <div class="icon-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></svg></div>
+                <h3>Reportes</h3>
+                <p>Resultado por mes, ranking de clientes y stock valorizado</p>
+                <a class="button" href="reportes.php">Ver Reportes</a>
             </div>
             <?php } ?>
         </div>

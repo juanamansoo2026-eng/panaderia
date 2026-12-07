@@ -48,6 +48,10 @@ if (isset($_REQUEST['enviar'])){
         }
     }
 
+    // AVISO: ¿quedó poco stock?
+    require_once __DIR__ . '/notificaciones.php';
+    revisarStockBajo($conex);
+
     mysqli_close($conex);
     header('location: inventario_panel.php');
 }

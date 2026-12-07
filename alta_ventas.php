@@ -79,6 +79,9 @@ if (isset($_REQUEST['enviar'])) {
 
         if ($ok) {
             mysqli_query($conex, "COMMIT");
+            // AVISO: ¿es una venta de monto inusual?
+            require_once __DIR__ . '/notificaciones.php';
+            revisarVentaInusual($conex, $ventas_id);
         } else {
             $error = 'No se pudo guardar la venta.';
             mysqli_query($conex, "ROLLBACK");
