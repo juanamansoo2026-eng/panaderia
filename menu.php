@@ -62,7 +62,7 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>proveedores_panel.php">Proveedores</a></li>
             <?php } ?>
             <?php if (puedo('gastos')) { ?>
-            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>gastos_administrativos_panel.php">Gastos Administrativos</a></li>
+            <li class="li-links"><a class="link" href="<?php echo $prefix; ?>gastos_administrativos_panel.php">Gastos</a></li>
             <?php } ?>
             <?php if (puedo('finanzas')) { ?>
             <li class="li-links"><a class="link" href="<?php echo $prefix; ?>registros_financieros_panel.php">Capital</a></li>

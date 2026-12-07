@@ -77,27 +77,20 @@ mysqli_close($conex);
         </p>
 
         <table>
-            <thead><tr><th>Materia prima</th><th>Marca</th><th>Cantidad</th><th>P. Unitario</th><th>Total</th><th>Estado</th></tr></thead>
+            <thead><tr><th>Materia prima</th><th>Marca</th><th>Cantidad</th><th>P. Unitario</th><th>Total</th></tr></thead>
             <tbody>
             <?php foreach ($filas as $row) { ?>
                 <tr>
-                    <td><?php echo $row['nombre_mp']; ?></td>
+                    <td><?php echo $row['nombre_mp']; ?><?php if ($estado_pedido == 'Confirmado' && $row['estado_compra'] == 'Anulado') { echo ' <small>(anulada)</small>'; } // solo pedidos viejos con una materia prima anulada ?></td>
                     <td><?php echo $row['marca_pc']; ?></td>
                     <td><?php echo $row['cantidad']; ?></td>
                     <td>$<?php echo number_format($row['precio'], 2, ',', '.'); ?></td>
                     <td><b>$<?php echo number_format($row['total'], 2, ',', '.'); ?></b></td>
-                    <td>
-                        <?php if ($row['estado_compra'] == 'Anulado') { ?>
-                            <span title="<?php echo date('d/m/Y H:i', strtotime($row['fecha_anulacion'])) . ' - ' . ($row['a_nombre'] ? $row['a_nombre'] . ' ' . $row['a_apellido'] : $row['usuario_anulacion']) . ' - ' . htmlspecialchars($row['motivo_anulacion']); ?>">Anulada</span>
-                        <?php } else { ?>
-                            Confirmada
-                        <?php } ?>
-                    </td>
                 </tr>
             <?php } ?>
                 <tr>
                     <td colspan="4" style="text-align:right;"><b>Total del pedido:</b></td>
-                    <td colspan="2"><b>$<?php echo number_format($total_pedido, 2, ',', '.'); ?></b></td>
+                    <td><b>$<?php echo number_format($total_pedido, 2, ',', '.'); ?></b></td>
                 </tr>
             </tbody>
         </table>

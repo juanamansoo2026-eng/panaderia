@@ -932,3 +932,33 @@ table tfoot td {
 
 .grafico { text-align: center; margin: 30px 0; }
 .grafico canvas { max-width: 100%; height: auto; border: 1px solid var(--bakery-border); border-radius: 6px; background: #FFFFFF; }
+
+/* ===== RESPONSIVO Y REPORTES (07/12/2026) ===== */
+.dashboard-card .icon-badge {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+.dashboard-card h3 { margin: 12px 0 8px 0; font-size: 1.15rem; }
+.dashboard-card p { font-size: 0.88rem; color: var(--bakery-text-muted); margin-bottom: 15px; }
+
+/* el menú pasa al botón ☰ en 1300px o menos */
+@media (max-width: 1300px) {
+    body { padding-top: 76px !important; }
+}
+
+/* tablas de listados y reportes: se deslizan hacia el costado si no entran */
+@media (max-width: 1100px) {
+    .table-container table { display: block; overflow-x: auto; white-space: nowrap; }
+    .table-container td[style*="text-align: left"] { white-space: normal; min-width: 220px; }
+}
+
+@media (max-width: 768px) {
+    .paginacion { gap: 10px; font-size: 0.9rem; }
+    .grafico h3 { font-size: 1rem; }
+    .dashboard-grid { grid-template-columns: 1fr; gap: 14px; }
+    .div-mayor .b1 { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+}

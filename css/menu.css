@@ -159,7 +159,7 @@
 
 /* Responsive Menu */
 @media (max-width: 1238px) {
-    a span {
+    .brand-link span {
         display: none;
 
     }
@@ -205,7 +205,7 @@
    ============================================================ */
 .menu-toggle, .menu-boton { display: none; }
 
-@media (max-width: 900px) {
+@media (max-width: 1300px) {
     .nav-class {
         height: auto !important;
         min-height: 64px;
@@ -242,4 +242,22 @@
         border-top: 1px solid rgba(255, 255, 255, 0.15);
     }
     .nav-user-identity { align-items: flex-start; }
+}
+
+
+/* ============================================================
+   MENÚ CON MÁS OPCIONES (07/12/2026): Compras, Reportes y Avisos.
+   Entre 1301px y 1550px se achica; en 1300px o menos pasa al botón ☰.
+   ============================================================ */
+.link { white-space: nowrap; }
+.aviso-badge { margin-left: 3px; }
+
+@media (min-width: 1301px) and (max-width: 1550px) {
+    .nav-class { padding: 0 16px !important; }
+    .menu { margin: 0 10px; }
+    .menu-desktop .ul-links { gap: 11px; }
+    .brand-link span { display: none; }
+    .logo { height: 54px; width: 54px; }
+    .nav-user { gap: 12px; }
+    .nav-user .nav-user-role { display: none; }
 }
