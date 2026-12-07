@@ -33,11 +33,13 @@ $filas = '';
 $total_compra = 0;
 $numeros = [];
 $hay_anuladas = false;
+$cant_anuladas = 0;
 while ($row = mysqli_fetch_assoc($items)) {
     $numeros[] = $row['id_pedido_compra'];
     $estado_fila = '';
     if ($row['estado_compra'] == 'Anulado') {
         $hay_anuladas = true;
+        $cant_anuladas++;
         $estado_fila = ' (ANULADA)';
     } else {
         $total_compra += $row['total'];
@@ -54,7 +56,7 @@ while ($row = mysqli_fetch_assoc($items)) {
 mysqli_close($conex);
 
 $anulada = '';
-if (count($numeros) == 1 && $row_registro['estado_compra'] == 'Anulado') {
+if ($cant_anuladas == count($numeros) && count($numeros) == 1) {
     $anulada = '<div class="negrita" style="text-align:center; font-size:22px;">ANULADA</div>
         <div style="text-align:center;">' . date('d/m/Y H:i', strtotime($row_registro['fecha_anulacion'])) . ' - ' . $row_registro['anulo_empleado'] . ' - Motivo: ' . $row_registro['motivo_anulacion'] . '</div>';
 }
@@ -75,14 +77,14 @@ $html = '
             <td style="font-size:29px;" align="right">PANADERIA M</td>
         </tr>
     </table>
-    <div class="negrita" style="text-align:right;">PEDIDO DE COMPRA Nº ' . implode(' - ', $numeros) . '</div>
+    <div class="negrita" style="text-align:right;">PEDIDO DE COMPRA Nº ' . $numeros[0] . '</div>
     ' . $anulada . '
     <div class="linea"></div>
     <table border=0 width="100%">
         <tr><td class="negrita">Fecha: ' . date('d/m/Y H:i', strtotime($row_registro['fecha'])) . '</td></tr>
         <tr><td class="negrita">Proveedor: ' . $row_registro['apellido'] . ' ' . $row_registro['nombre'] . ($row_registro['razon_social'] != '' ? ' - ' . $row_registro['razon_social'] : '') . ' - CUIL: ' . $row_registro['cuil'] . '</td></tr>
         <tr><td class="negrita">Registró: ' . $row_registro['e_apellido'] . ' ' . $row_registro['e_nombre'] . '</td></tr>
-        <tr><td class="negrita">Estado: ' . ($hay_anuladas && count($numeros) > 1 ? 'Con materias primas anuladas' : $row_registro['estado_compra']) . '</td></tr>
+        <tr><td class="negrita">Estado: ' . ($cant_anuladas == count($numeros) ? 'Anulado' : ($hay_anuladas ? 'Confirmado (' . $cant_anuladas . ' anulada' . ($cant_anuladas > 1 ? 's' : '') . ')' : 'Confirmado')) . '</td></tr>
     </table>
     <table border=0 width="100%" style="text-align:center;">
         <tr><td colspan=5 style="background:silver;">DETALLE DE LA COMPRA</td></tr>
@@ -102,5 +104,5 @@ $html = '
 
 $mpdf = new \Mpdf\Mpdf(['format' => 'A4', 'margin_left' => '30', 'margin_right' => '20', 'margin_top' => '15', 'margin_bottom' => '20']);
 $mpdf->writeHTML($html);
-$mpdf->Output('Pedido_compra' . $row_registro['id_pedido_compra'] . '.pdf', 'I');
+$mpdf->Output('Pedido_compra' . $numeros[0] . '.pdf', 'I');
 ?>
