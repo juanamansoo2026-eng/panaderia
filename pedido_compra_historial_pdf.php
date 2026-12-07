@@ -23,7 +23,7 @@ $registros = mysqli_query($conex, "SELECT MIN(id_pedido_compra) AS numero, pedid
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
     GROUP BY pedido_compra.proveedor_id, proveedor.nombre, proveedor.apellido, fecha, empleado_id
     ORDER BY numero DESC")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 mysqli_close($conex);
 
 $rellenocuadro = '';

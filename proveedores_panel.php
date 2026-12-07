@@ -9,7 +9,7 @@ require_once __DIR__ . '/auth.php';
     $registros = mysqli_query($conex, "SELECT *
     FROM proveedor
     ORDER BY baja DESC, id_proveedor ASC")
-    or die("Problema en la consulta " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     // FILTROS
     $buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';
@@ -20,7 +20,7 @@ require_once __DIR__ . '/auth.php';
     // MATERIAS PRIMAS DE CADA PROVEEDOR (para buscar proveedores por lo que venden)
     $materias = [];
     $consulta_materias = mysqli_query($conex, "SELECT proveedor_id, nombre_mp FROM materia_prima")
-    or die("Problema en la consulta " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     while ($row_materia = mysqli_fetch_assoc($consulta_materias)) {
         $id = $row_materia['proveedor_id'];
         $materias[$id] = (isset($materias[$id]) ? $materias[$id] : '') . ' ' . $row_materia['nombre_mp'];
@@ -33,7 +33,7 @@ require_once __DIR__ . '/auth.php';
     ORDER BY provincia ASC";
 
     $provincias = mysqli_query($conex, $sql_provincias)
-    or die("Problema al consultar provincias: " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     mysqli_close($conex);
 ?>

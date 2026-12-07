@@ -9,7 +9,7 @@ if (isset($_REQUEST['eliminar'])) {
     require_once("conexion.php");
 
     $resultado_baja= mysqli_query($conex,"UPDATE productos SET baja = 0 WHERE id_producto = '$id'")
-    or die ("problema en la consulta".mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     mysqli_close($conex);
 }
 header('location: productos_panel.php');

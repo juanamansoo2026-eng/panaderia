@@ -69,6 +69,7 @@ $PAGINAS_ESPECIALES = [
     'ventas_historial_pdf'        => ['ventas', 'ver'],
     'pedido_compra_historial_pdf' => ['compras', 'ver'],
     'gastos_administrativos_historial_pdf' => ['gastos', 'ver'],
+    'gastos_administrativos_pdf'  => ['gastos', 'ver'],
     'ventas_detalle'              => ['ventas', 'ver'],
     'ventas_anular'               => ['anular_ventas', 'editar'],
     'anular_ventas'               => ['anular_ventas', 'editar'],

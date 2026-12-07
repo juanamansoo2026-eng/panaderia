@@ -29,7 +29,7 @@ if (isset($_REQUEST['enviar'])) {
     // INGRESO AL CAPITAL TOTAL (no pasa por la caja)
     mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
     VALUE ('INGRESO','$monto','$descripcion', NOW())")
-    or die ("Problema en la consulta: " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     mysqli_close($conex);
     header('location: registros_financieros_panel.php');

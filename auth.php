@@ -22,7 +22,7 @@ $auth_consulta = mysqli_query($conex, "SELECT empleados.id_rol, roles.nombre_rol
     FROM empleados
     INNER JOIN roles ON roles.id_rol = empleados.id_rol
     WHERE empleados.username = '$auth_usuario' AND empleados.baja = 1")
-    or die("problema en la consulta" . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $auth_fila = mysqli_fetch_assoc($auth_consulta);
 
 if (!$auth_fila) {

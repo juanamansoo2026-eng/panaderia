@@ -14,7 +14,7 @@ require_once __DIR__ . '/auth.php';
     INNER JOIN marca_mp ON marca_mp.id_marca = inventario.marca_id
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = inventario.materia_prima_id
     ORDER BY id_inventario ASC")
-    or die("Problema en la consulta " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     // BUSCADOR Y FILTRO    
     $buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : ''; // isset() comprueba si existe, $_GET obtiene el texto que pusimos, ? indica si existe se ejecuta antes de los :, trim() elimina los espacios, : indica falso y '' deja vacío, : si no pongo nada, '' muestra vacio.

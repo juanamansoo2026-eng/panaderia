@@ -10,7 +10,7 @@ if (isset($_POST['id_empleado'])) {
     FROM empleados
     INNER JOIN roles ON roles.id_rol = empleados.id_rol
     WHERE id_empleado = '$id_empleado'")
-    or die("problema en la consulta" . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     $row_registro = mysqli_fetch_assoc($registro);
 }
 if (!$row_registro) {

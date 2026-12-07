@@ -7,7 +7,7 @@ require_once __DIR__ . '/auth.php';
 
     // CONSULTA INICIAL
     $registros = mysqli_query($conex,"SELECT id_cliente, nombre, apellido, direccion, telefono, descripcion, baja FROM clientes ORDER BY baja DESC, id_cliente ASC")
-    or die ("problema en la consulta".mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     // FILTROS
     $buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : '';

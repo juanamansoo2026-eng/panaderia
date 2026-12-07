@@ -12,7 +12,7 @@ require_once __DIR__ . '/auth.php';
     INNER JOIN turno_caja ON turno_caja.id_turno = gastos_administrativos.turno_id
     INNER JOIN categoria_gasto ON categoria_gasto.id_categoria_gasto = gastos_administrativos.categoria_gasto_id
     ORDER BY gastos_administrativos.baja DESC, gastos_administrativos.fecha DESC")
-    or die("Problema en la consulta " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     // FILTROS
     $categoria = isset($_GET['categoria']) ? trim($_GET['categoria']) : '';
@@ -25,7 +25,7 @@ require_once __DIR__ . '/auth.php';
         "SELECT id_categoria_gasto, nombre_categoria
         FROM categoria_gasto
         ORDER BY nombre_categoria ASC"
-    ) or die("Problema en la consulta: " . mysqli_error($conex));
+    ) or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     mysqli_close($conex);
 
@@ -176,9 +176,14 @@ require_once __DIR__ . '/auth.php';
                     <td><?php echo date('d/m/Y H:i', strtotime($row_registros['fecha'])); ?></td>
                     <td><span class="bakery-badge"><?php echo ($row_registros['baja'] == 1) ? 'Confirmado' : 'Anulado'; ?></span></td>
                     <td>
-                        <?php if ($row_registros['baja'] == 1 && $puede_anular) { ?>
-                            <a href="gastos_administrativos_anular.php?id_gasto=<?php echo $row_registros['id_gasto']; ?>">Anular</a>
-                        <?php } else { echo '-'; } ?>
+                        <div style="display:flex; gap:10px; justify-content:center; align-items:center;">
+                            <?php if ($row_registros['baja'] == 1 && $puede_anular) { ?>
+                                <a href="gastos_administrativos_anular.php?id_gasto=<?php echo $row_registros['id_gasto']; ?>">Anular</a>
+                            <?php } ?>
+                            <a href="gastos_administrativos_pdf.php?id_gasto=<?php echo $row_registros['id_gasto']; ?>" target="_blank">
+                                <img src="img/pdf.png" width="22" title="Comprobante PDF">
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 <?php } ?>

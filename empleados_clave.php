@@ -14,7 +14,7 @@ if (!isset($_POST['id_empleado'])) {
 $id_empleado = $_POST['id_empleado'];
 
 $registro = mysqli_query($conex, "SELECT id_empleado, dni, apellido, nombre, username, baja FROM empleados WHERE id_empleado = '$id_empleado'")
-or die("problema en la consulta" . mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $row_registro = mysqli_fetch_assoc($registro);
 if (!$row_registro) {
     die("No se encontró el empleado solicitado.");
@@ -32,7 +32,7 @@ if (isset($_POST['Restablecer']) && $row_registro['baja'] == 1) {
     $fecha_modi = date('Y-m-d');
 
     mysqli_query($conex, "UPDATE empleados SET password = '$hashedPassword', fecha_modi = '$fecha_modi' WHERE id_empleado = '$id_empleado'")
-    or die("problema en la consulta" . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 }
 ?>
 

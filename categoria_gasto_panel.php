@@ -4,7 +4,7 @@ require_once __DIR__ . '/auth.php';
 <?php
     require_once("conexion.php");
     $registros= mysqli_query($conex,"SELECT id_categoria_gasto, nombre_categoria FROM categoria_gasto ")
-    or die ("problema en la consulta".mysqli_error($conex)); 
+    or die ("Ocurrió un error. Volvé e intentá de nuevo."); 
     mysqli_close($conex);
 ?>
 <!DOCTYPE html>

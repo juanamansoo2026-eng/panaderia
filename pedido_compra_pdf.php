@@ -15,7 +15,7 @@ $registro = mysqli_query($conex, "SELECT pedido_compra.*, proveedor.nombre, prov
     INNER JOIN proveedor ON proveedor.id_proveedor = pedido_compra.proveedor_id
     LEFT JOIN empleados ON empleados.id_empleado = pedido_compra.empleado_id
     LEFT JOIN empleados AS anulo ON anulo.username = pedido_compra.usuario_anulacion
-    WHERE id_pedido_compra = '$id_pedido_compra'") or die('Problemas con la consulta');
+    WHERE id_pedido_compra = '$id_pedido_compra'") or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $row_registro = mysqli_fetch_assoc($registro);
 
 // TODA LA COMPRA: las materias primas que se cargaron juntas (mismo proveedor, fecha y empleado)
@@ -27,7 +27,7 @@ $items = mysqli_query($conex, "SELECT pedido_compra.*, materia_prima.nombre_mp
     FROM pedido_compra
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
     WHERE pedido_compra.proveedor_id = '$proveedor_id' AND pedido_compra.fecha = '$fecha' AND $filtro_empleado
-    ORDER BY pedido_compra.id_pedido_compra") or die('Problemas con la consulta: ' . mysqli_error($conex));
+    ORDER BY pedido_compra.id_pedido_compra") or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 $filas = '';
 $total_compra = 0;

@@ -20,7 +20,7 @@ require_once __DIR__ . '/auth.php';
         INNER JOIN clientes ON clientes.id_cliente = ventas.cliente_id
         INNER JOIN empleados ON empleados.id_empleado = ventas.empleado_id
         ORDER BY ventas.id_venta DESC")
-        or die("Problema en la consulta " . mysqli_error($conex));
+        or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     mysqli_close($conex);
 

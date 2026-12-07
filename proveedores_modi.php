@@ -6,7 +6,7 @@ if (isset($_REQUEST['id_proveedor'])) {
     $id_proveedor = $_REQUEST['id_proveedor'];
     require_once("conexion.php");
     $registro= mysqli_query($conex, "SELECT * FROM proveedor WHERE id_proveedor = $id_proveedor")
-    or die ("problema en la consulta".mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     if ($registro) {
         $row_registro= mysqli_fetch_assoc($registro);
     } else {

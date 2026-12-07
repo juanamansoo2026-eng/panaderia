@@ -15,7 +15,7 @@ INNER JOIN materia_prima ON materia_prima.id_materia_prima = inventario.materia_
 INNER JOIN marca_mp ON marca_mp.id_marca = inventario.marca_id
 WHERE inventario.materia_prima_id = '$materia' AND inventario.marca_id = '$marca' AND inventario.baja = 1
 GROUP BY materia_prima.nombre_mp, marca_mp.nombre_marca")
-or die("Problema en la consulta " . mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $row_registro = mysqli_fetch_assoc($registro);
 mysqli_close($conex);
 

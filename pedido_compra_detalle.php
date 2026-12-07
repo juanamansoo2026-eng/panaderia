@@ -27,7 +27,7 @@ if ($compra) {
         INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
         LEFT JOIN empleados AS anulo ON anulo.username = pedido_compra.usuario_anulacion
         WHERE pedido_compra.proveedor_id = '$proveedor_id' AND pedido_compra.fecha = '$fecha' AND $filtro_empleado
-        ORDER BY pedido_compra.id_pedido_compra") or die('Problemas con la consulta: ' . mysqli_error($conex));
+        ORDER BY pedido_compra.id_pedido_compra") or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     // NÚMERO, TOTAL Y ESTADO DEL PEDIDO
     $numero = '';

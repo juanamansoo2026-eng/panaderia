@@ -34,7 +34,7 @@ if (isset($_REQUEST['enviar'])){
     $registros = mysqli_query($conex, "SELECT id_inventario, stock_total FROM inventario
     WHERE materia_prima_id = '$materia' AND marca_id = '$marca' AND baja = 1 AND stock_total > 0
     ORDER BY id_inventario ASC")
-    or die("Problema en la consulta " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     while ($row = mysqli_fetch_assoc($registros)) {
         if ($falta > 0) {
             $sacar = $falta;
@@ -43,7 +43,7 @@ if (isset($_REQUEST['enviar'])){
             }
             mysqli_query($conex, "UPDATE inventario SET cantidad_salida_mp = cantidad_salida_mp + '$sacar', stock_total = stock_total - '$sacar', fecha_modi = '$fecha_modi'
             WHERE id_inventario = " . $row['id_inventario'])
-            or die("Problema en la consulta " . mysqli_error($conex));
+            or die ("Ocurrió un error. Volvé e intentá de nuevo.");
             $falta = $falta - $sacar;
         }
     }

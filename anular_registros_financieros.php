@@ -42,7 +42,7 @@ if (isset($_REQUEST['anular'])) {
         $monto = $registro['monto'];
         mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
         VALUE ('EGRESO','$monto','Anulación ingreso #$id - $quien - $motivo', NOW())")
-        or die ("Problema en la consulta: " . mysqli_error($conex));
+        or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     }
     mysqli_close($conex);
     ?>

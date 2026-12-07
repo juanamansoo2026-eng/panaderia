@@ -24,7 +24,7 @@ if (isset($_REQUEST['enviar'])) {
     // VUELVE AL CAPITAL TOTAL
     mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
     VALUE ('INGRESO','$monto','Devolución de presupuesto de compras', NOW())")
-    or die ("Problema en la consulta: " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     mysqli_close($conex);
     header('location: pedido_compra_panel.php');

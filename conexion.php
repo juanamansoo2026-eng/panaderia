@@ -8,7 +8,7 @@
     $conex= mysqli_connect($servidor,$usuario,$pass,$basedatos); // Variable "conexión" con la base de datos usando los parámetros definidos (servidor, usuario, contraseña, y nombre de la base de datos). La función mysqli_connect() devuelve un mensaje de conexión si tiene éxito, o false en caso de error.
 
     if ($conex->connect_error) {
-        die("Conexión fallida: " . $conex->connect_error);
+        die("No se pudo conectar con la base de datos.");
     }
     mysqli_query($conex,"SET NAMES 'UTF8'");
 

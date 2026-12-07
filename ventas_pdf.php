@@ -18,14 +18,14 @@ FROM ventas
 LEFT JOIN clientes as clien ON clien.id_cliente = ventas.cliente_id
 LEFT JOIN empleados as emple ON emple.id_empleado = ventas.empleado_id
 LEFT JOIN empleados as anulo ON anulo.username = ventas.usuario_anulacion
-WHERE id_venta = '$id_venta'") 	or die('Problemas con la consulta');
+WHERE id_venta = '$id_venta'") 	or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $row_registro = mysqli_fetch_array($registro);
 		
 // consulta para detalle de ventas 
 	$detalleVta = mysqli_query($conex,"SELECT id_detalle,venta_id,producto_id,cantidad,precio_unitario,nombre
 	FROM detalle_venta
 	LEFT JOIN productos ON productos.id_producto = detalle_venta.producto_id
-	WHERE venta_id = '$id_venta'") or die('Problemas con familiar'.mysqli_error($conex));
+	WHERE venta_id = '$id_venta'") or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 	$rellenocuadro = '';
 			

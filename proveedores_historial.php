@@ -13,7 +13,7 @@ FROM proveedor WHERE id_proveedor = '$id_proveedor'"));
 $materias = mysqli_query($conex,"SELECT id_materia_prima, nombre_mp, marca_mp.nombre_marca, precio FROM materia_prima
 INNER JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
 WHERE proveedor_id = '$id_proveedor' ORDER BY nombre_mp")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // HISTORIAL DE PRECIOS: precio pagado en cada compra confirmada, de la más vieja a la más nueva
 $precios = mysqli_query($conex,"SELECT id_pedido_compra, materia_prima_id, materia_prima.nombre_mp, marca_pc, pedido_compra.precio, fecha
@@ -21,7 +21,7 @@ FROM pedido_compra
 INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
 WHERE pedido_compra.proveedor_id = '$id_proveedor' AND estado_compra = 'Confirmado'
 ORDER BY materia_prima.nombre_mp, materia_prima_id, fecha, id_pedido_compra")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // HISTORIAL DE COMPRAS: todas, de la más nueva a la más vieja
 $compras = mysqli_query($conex,"SELECT id_pedido_compra, materia_prima_id, materia_prima.nombre_mp, marca_pc, cantidad, pedido_compra.precio, total, fecha, estado_compra
@@ -29,7 +29,7 @@ FROM pedido_compra
 INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
 WHERE pedido_compra.proveedor_id = '$id_proveedor'
 ORDER BY fecha DESC, id_pedido_compra DESC")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 mysqli_close($conex);
 
 // FILTROS

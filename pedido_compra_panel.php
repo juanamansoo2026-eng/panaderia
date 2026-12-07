@@ -22,13 +22,13 @@ $registros= mysqli_query($conex,"SELECT MIN(id_pedido_compra) AS numero, pedido_
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = pedido_compra.materia_prima_id
     GROUP BY pedido_compra.proveedor_id, proveedor.nombre, proveedor.apellido, fecha, empleado_id
     ORDER BY numero DESC")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // LISTAS PARA LOS FILTROS
 $proveedores = mysqli_query($conex, "SELECT id_proveedor, nombre, apellido FROM proveedor ORDER BY nombre")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $materias = mysqli_query($conex, "SELECT id_materia_prima, nombre_mp FROM materia_prima ORDER BY nombre_mp")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 // PRESUPUESTO DE COMPRAS DISPONIBLE
 $presupuesto = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
         (SELECT IFNULL(SUM(monto), 0) FROM registros_financieros WHERE tipo = 'EGRESO' AND desripcion = 'Presupuesto de compras') -

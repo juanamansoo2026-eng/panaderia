@@ -43,11 +43,11 @@ if (isset($_REQUEST['enviar'])) {
         $resultado_alta = mysqli_query($conex, "UPDATE inventario SET cantidad_ingreso_mp = cantidad_ingreso_mp + '$cant_ingreso',
         cantidad_salida_mp = cantidad_salida_mp + '$cant_salida', stock_total = '$stock_total', fecha_modi = '$fecha_modi'
         WHERE id_inventario = '$id_inventario'")
-        or die ("Problema en la consulta: ".mysqli_error($conex));
+        or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     } else {
         $resultado_alta = mysqli_query($conex, "INSERT INTO inventario (materia_prima_id, marca_id, cantidad_ingreso_mp, cantidad_salida_mp, stock_total, fecha_modi, baja) 
         VALUES ('$nombre_mp', '$nombre_marca', '$cant_ingreso', '$cant_salida', '$stock_total', '$fecha_modi',1)") 
-        or die ("Problema en la consulta: ".mysqli_error($conex));
+        or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     }
 
     if ($resultado_alta) {

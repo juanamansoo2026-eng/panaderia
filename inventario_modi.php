@@ -11,7 +11,7 @@ if (isset($_REQUEST['id_inventario'])) {
     INNER JOIN materia_prima ON materia_prima.id_materia_prima = inventario.materia_prima_id
     INNER JOIN marca_mp ON marca_mp.id_marca = inventario.marca_id
     WHERE id_inventario = $id_inventario")
-    or die ("problema en la consulta".mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     if ($registro) {
         $row_registro= mysqli_fetch_assoc($registro);
     } else {

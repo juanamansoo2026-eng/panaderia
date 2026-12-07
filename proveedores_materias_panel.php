@@ -11,7 +11,7 @@ FROM proveedor
 LEFT JOIN materia_prima ON materia_prima.proveedor_id = proveedor.id_proveedor
 LEFT JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
 ORDER BY proveedor.baja DESC, proveedor.apellido, nombre_mp")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // COMPARAR PRECIOS: la misma materia prima y marca en todos los proveedores
 $comparar = mysqli_query($conex,"SELECT nombre_mp, marca_mp.nombre_marca, materia_prima.precio, proveedor.nombre, proveedor.apellido
@@ -19,12 +19,12 @@ FROM materia_prima
 INNER JOIN proveedor ON proveedor.id_proveedor = materia_prima.proveedor_id
 INNER JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
 ORDER BY nombre_mp, marca_mp.nombre_marca, materia_prima.precio")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // ÚLTIMA COMPRA DE CADA MATERIA PRIMA (las compras vienen de la más vieja a la más nueva, la última pisa a las anteriores)
 $compras = mysqli_query($conex,"SELECT materia_prima_id, precio, fecha FROM pedido_compra
 WHERE estado_compra = 'Confirmado' ORDER BY fecha, id_pedido_compra")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $ultima_compra = [];
 while ($row = mysqli_fetch_assoc($compras)) {
     $ultima_compra[$row['materia_prima_id']] = $row;

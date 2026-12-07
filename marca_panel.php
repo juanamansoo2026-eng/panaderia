@@ -5,7 +5,7 @@ require_once __DIR__ . '/auth.php';
     $fecha_actual = date('Y-m-d');
     require_once("conexion.php");
     $registros= mysqli_query($conex,"SELECT id_marca, nombre_marca FROM marca_mp ")
-    or die ("problema en la consulta".mysqli_error($conex)); 
+    or die ("Ocurrió un error. Volvé e intentá de nuevo."); 
     mysqli_close($conex);
 ?>
 <!DOCTYPE html>

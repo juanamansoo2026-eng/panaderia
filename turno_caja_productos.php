@@ -19,7 +19,7 @@ if ($caja) {
         INNER JOIN productos ON productos.id_producto = detalle_venta.producto_id
         WHERE ventas.turno_caja_id = '$id_turno' AND estado_venta <> 'Anulado'
         GROUP BY productos.nombre ORDER BY cantidad DESC")
-    or die("problema en la consulta" . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 }
 ?>
 <!DOCTYPE html>

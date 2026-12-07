@@ -16,11 +16,11 @@ require_once __DIR__ . '/auth.php';
     FROM empleados
     INNER JOIN roles ON roles.id_rol = empleados.id_rol
     ORDER BY empleados.baja DESC, empleados.id_empleado ASC")
-    or die("Problema en la consulta: " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     // CONSULTAR ROLES
     $roles = mysqli_query($conex, "SELECT id_rol, nombre_rol FROM roles ORDER BY nombre_rol ASC")
-    or die("Problema al consultar roles: " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     mysqli_close($conex);
 ?>

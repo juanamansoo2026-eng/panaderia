@@ -15,7 +15,7 @@ if (isset($_REQUEST['Guardar'])) {
     if (isset($_REQUEST['id_rol']) && $_REQUEST['id_rol'] != '') {
         $id_rol = (int) $_REQUEST['id_rol'];
         $registro_emple = mysqli_query($conex, "SELECT username FROM empleados WHERE id_empleado = '$id_empleado'")
-        or die("problema en la consulta" . mysqli_error($conex));
+        or die ("Ocurrió un error. Volvé e intentá de nuevo.");
         $fila_emple = mysqli_fetch_assoc($registro_emple);
         if ($fila_emple && $fila_emple['username'] !== $_SESSION['username']) {
             $cambio_rol = ", id_rol = '$id_rol'";
@@ -24,7 +24,7 @@ if (isset($_REQUEST['Guardar'])) {
 
     $resultado_modi = mysqli_query($conex, "UPDATE empleados SET email = '$email'$cambio_rol, fecha_modi = '$fecha_modi'
     WHERE id_empleado = '$id_empleado'")
-    or die("problema en la consulta" . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     if ($resultado_modi) {
         header('Location: empleados_panel.php');

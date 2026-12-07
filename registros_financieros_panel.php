@@ -13,7 +13,7 @@ $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
 $capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
     IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) - IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total
     FROM registros_financieros"))
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // MOVIMIENTOS DEL CAPITAL (las COMPRA se pagan con el presupuesto de compras y se ven en Compras)
 // manual = dinero cargado a mano con "Ingresar dinero" (se puede anular); gasto_desc = qué fue el gasto
@@ -32,7 +32,7 @@ $registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.mo
     LEFT JOIN gastos_administrativos g ON r.desripcion = CONCAT('Gasto #', g.id_gasto)
     LEFT JOIN categoria_gasto c ON c.id_categoria_gasto = g.categoria_gasto_id
     WHERE r.tipo <> 'COMPRA' ORDER BY r.fecha DESC, r.id_registro_financiero DESC")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 mysqli_close($conex);
 
 // PERMISOS DEL USUARIO

@@ -15,7 +15,7 @@ $capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
     IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) AS ingresos,
     IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS egresos
     FROM registros_financieros"))
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $capital_total = $capital['ingresos'] - $capital['egresos'];
 
 // CAJAS CON SUS VENTAS, COMPRAS Y GASTOS
@@ -27,7 +27,7 @@ $registros = mysqli_query($conex, "SELECT id_turno, empleado_id, empleados.nombr
     FROM turno_caja
     INNER JOIN empleados ON empleados.id_empleado = turno_caja.empleado_id
     ORDER BY id_turno DESC")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // CAJA ABIERTA (la más nueva)
 $caja_abierta = null;
@@ -46,7 +46,7 @@ mysqli_data_seek($registros, 0);
 // solo los que manejan la caja: los que abrieron al menos una
 $empleados = mysqli_query($conex, "SELECT DISTINCT id_empleado, nombre, apellido FROM empleados
     INNER JOIN turno_caja ON turno_caja.empleado_id = empleados.id_empleado ORDER BY nombre")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 mysqli_close($conex);
 ?>

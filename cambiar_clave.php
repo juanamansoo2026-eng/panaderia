@@ -15,7 +15,7 @@ if (isset($_POST['guardar'])) {
 
     $usuario = mysqli_real_escape_string($conex, $_SESSION['username']);
     $registro = mysqli_query($conex, "SELECT password FROM empleados WHERE username = '$usuario' AND baja = 1")
-    or die("problema en la consulta" . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     $row_registro = mysqli_fetch_assoc($registro);
 
     if (!$row_registro) {
@@ -39,7 +39,7 @@ if (isset($_POST['guardar'])) {
         $fecha_modi = date('Y-m-d');
 
         mysqli_query($conex, "UPDATE empleados SET password = '$hashNuevo', fecha_modi = '$fecha_modi' WHERE username = '$usuario'")
-        or die("problema en la consulta" . mysqli_error($conex));
+        or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
         unset($_SESSION['cambiar_clave']);
         header("Location: page1.php");

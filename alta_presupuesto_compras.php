@@ -47,7 +47,7 @@ if (isset($_REQUEST['enviar'])) {
     // SALE DEL CAPITAL Y QUEDA COMO PRESUPUESTO DE COMPRAS
     mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha)
     VALUE ('EGRESO','$monto','Presupuesto de compras', NOW())")
-    or die ("Problema en la consulta: " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     mysqli_close($conex);
     header('location: pedido_compra_panel.php');

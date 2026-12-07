@@ -25,12 +25,12 @@ require_once __DIR__ . '/auth.php';
     }
 
     if (!$registros) {
-        die("Problema en la consulta: " . mysqli_error($conex));
+        die ("Ocurrió un error. Volvé e intentá de nuevo.");
     }
 
     // OBTENER TIPOS
     $tipos = mysqli_query($conex,"SELECT DISTINCT tipo FROM productos")
-    or die("Problema al obtener tipos: " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
     mysqli_close($conex);
 ?>

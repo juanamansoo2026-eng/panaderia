@@ -41,7 +41,7 @@ if (isset($_REQUEST['enviar'])) {
 
         if (!$ok) {
             mysqli_query($conex, "ROLLBACK");
-            die ("problema en la consulta: " . mysqli_error($conex));
+            die ("Ocurrió un error. Volvé e intentá de nuevo.");
         }
         mysqli_query($conex, "COMMIT");
 

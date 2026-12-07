@@ -21,6 +21,9 @@ if (isset($_POST['enviar'])) {
 
     if ($dni == '' || $email == '') {
         $mensajeError = "Complete el DNI y el correo.";
+    } elseif (mysqli_num_rows(mysqli_query($conex, "SELECT id_empleado FROM empleados WHERE dni = '$dni'")) > 0) {
+        // NO SE PUEDE REPETIR EL DNI
+        $mensajeError = "Ya existe un empleado con ese DNI.";
     } else {
         // USUARIO AUTOMÁTICO: apellido + primera letra del primer nombre
         $usuario_base = strtolower(str_replace(' ', '', $apellido) . substr($nombre, 0, 1));
@@ -48,7 +51,7 @@ if (isset($_POST['enviar'])) {
 
         $resultado_alta = mysqli_query($conex, "INSERT INTO empleados (nombre, apellido, dni, id_rol, telefono, username, password, email, fecha_alta, fecha_modi, fecha_baja, baja)
         VALUE ('$nombre', '$apellido', '$dni', '$id_rol', '$telefono', '$username', '$hashedPassword', '$email', '$fecha_alta', '$fecha_modi', $fecha_baja, '$baja')")
-        or die("problema en la consulta: " . mysqli_error($conex));
+        or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
         if ($resultado_alta) {
             $registroExitoso = true;

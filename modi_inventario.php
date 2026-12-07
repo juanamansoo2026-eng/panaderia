@@ -36,7 +36,7 @@ if (isset($_REQUEST['enviar'])){
     
     $resultado_modi = mysqli_query($conex,"UPDATE inventario SET materia_prima_id = '$nombre_mp', marca_id = '$nombre_marca', cantidad_ingreso_mp = cantidad_ingreso_mp + '$cant_ingreso', cantidad_salida_mp = cantidad_salida_mp + '$cant_salida', stock_total = '$stock_total', fecha_modi = '$fecha_modi'
     WHERE id_inventario = $id_inventario") 
-    or die ("problema en la consulta".mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     if ($resultado_modi){
         header('location: inventario_panel.php');
     } else {

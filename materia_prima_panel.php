@@ -8,13 +8,13 @@ FROM materia_prima
 INNER JOIN proveedor ON proveedor.id_proveedor = materia_prima.proveedor_id
 INNER JOIN marca_mp ON marca_mp.id_marca = materia_prima.marca_id
 order by nombre_mp asc")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // LISTAS PARA LOS FILTROS
 $marcas = mysqli_query($conex,"SELECT id_marca, nombre_marca FROM marca_mp ORDER BY nombre_marca")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 $proveedores = mysqli_query($conex,"SELECT id_proveedor, nombre, apellido FROM proveedor ORDER BY apellido")
-or die ("problema en la consulta".mysqli_error($conex));
+or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // BUSCADOR Y FILTROS
 $buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : ''; // texto a buscar, si no viene queda vacío

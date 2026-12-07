@@ -80,7 +80,7 @@ if (isset($_REQUEST['enviar'])) {
         if ($ok) {
             mysqli_query($conex, "COMMIT");
         } else {
-            $error = 'No se pudo guardar la venta. ' . mysqli_error($conex);
+            $error = 'No se pudo guardar la venta.';
             mysqli_query($conex, "ROLLBACK");
         }
     }

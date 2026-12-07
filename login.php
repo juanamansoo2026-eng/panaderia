@@ -40,6 +40,8 @@ function loginUsuario($username, $password) {
 
         if (password_verify($password, $hashedPassword)) {
 
+            // SESIÓN NUEVA al entrar (evita que se reutilice una sesión anterior)
+            session_regenerate_id(true);
             $_SESSION['username'] = $username;
             $_SESSION['role'] = $roleName;
 

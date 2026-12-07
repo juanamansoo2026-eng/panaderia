@@ -18,7 +18,7 @@ $registros = mysqli_query($conex, "SELECT id_gasto, turno_id,
     INNER JOIN turno_caja ON turno_caja.id_turno = gastos_administrativos.turno_id
     INNER JOIN categoria_gasto ON categoria_gasto.id_categoria_gasto = gastos_administrativos.categoria_gasto_id
     ORDER BY gastos_administrativos.fecha DESC")
-    or die("Problema en la consulta " . mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 mysqli_close($conex);
 
 $rellenocuadro = '';

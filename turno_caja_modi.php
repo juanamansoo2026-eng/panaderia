@@ -9,7 +9,7 @@ if (isset($_REQUEST['id_turno'])) {
     FROM turno_caja
     INNER JOIN empleados ON empleados.id_empleado = turno_caja.empleado_id
     WHERE id_turno = '$id_turno_caja'")
-    or die ("problema en la consulta".mysqli_error($conex));
+    or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     $row_registro= mysqli_fetch_assoc($registro);
 }
 ?>
