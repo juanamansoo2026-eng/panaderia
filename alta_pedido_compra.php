@@ -125,7 +125,7 @@ if (isset($_REQUEST['enviar'])) {
             $numero = $items[0]['id_pedido'];
             $quien_vende = mysqli_real_escape_string($conex, $proveedor['nombre'] . ' ' . $proveedor['apellido']);
             $ok = mysqli_query($conex, "INSERT INTO registros_financieros (tipo, monto, desripcion, fecha, pedido_compra_id)
-            VALUE ('EGRESO','$total_general','Compra #$numero - $quien_vende', NOW(), '$numero')");
+            VALUE ('EGRESO','$total_general','Compra a proveedores', NOW(), '$numero')");
         }
 
         if ($ok) {

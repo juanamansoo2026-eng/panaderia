@@ -19,7 +19,7 @@ or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // MOVIMIENTOS DEL CAPITAL
 // manual = dinero cargado a mano con "Ingresar dinero" (se puede anular); gasto_desc = qué fue el gasto
-$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha,
+$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha, r.pedido_compra_id,
     g.descripcion AS gasto_desc, c.nombre_categoria,
     (r.tipo = 'INGRESO' AND r.desripcion NOT LIKE 'Cierre de caja%' AND r.desripcion NOT LIKE 'Anulación%'
         AND r.desripcion <> 'Devolución de presupuesto de compras') AS manual,
@@ -69,7 +69,7 @@ while ($row_registros = mysqli_fetch_assoc($registros)) {
             if ($transferencia > 0) { $partes[] = array($base . ' - transferencia', $transferencia); }
             if ($tarjeta > 0) { $partes[] = array($base . ' - tarjeta', $tarjeta); }
         } else {
-            $partes[] = array($row_registros['desripcion'], $row_registros['monto']);
+            $partes[] = array(($row_registros['tipo'] == 'EGRESO' && $row_registros['pedido_compra_id'] != '') ? 'Compra a proveedores' : $row_registros['desripcion'], $row_registros['monto']); // las compras se ven en detalle con Ver
         }
         $saldo_fila = $saldo_despues;
         foreach ($partes as $parte) {

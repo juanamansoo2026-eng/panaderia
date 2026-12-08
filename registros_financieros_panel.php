@@ -155,7 +155,7 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                         if ($transferencia > 0) { $partes[] = array($base . ' - transferencia', $transferencia); }
                         if ($tarjeta > 0) { $partes[] = array($base . ' - tarjeta', $tarjeta); }
                     } else {
-                        $partes[] = array($row_registros['desripcion'], $row_registros['monto']);
+                        $partes[] = array(($row_registros['tipo'] == 'EGRESO' && $row_registros['pedido_compra_id'] != '') ? 'Compra a proveedores' : $row_registros['desripcion'], $row_registros['monto']); // las compras se ven en detalle con Ver
                     }
                     $saldo_fila = $saldo_despues;
                     foreach ($partes as $parte) {
