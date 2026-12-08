@@ -40,8 +40,9 @@ require_once __DIR__ . '/auth.php';
     if ($registro['pedido_compra_id'] != '') {
         $id_compra = (int) $registro['pedido_compra_id'];
         $compra = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_pedido_compra, pedido_compra.proveedor_id, pedido_compra.fecha, pedido_compra.empleado_id,
-            proveedor.nombre, proveedor.apellido
+            proveedor.nombre, proveedor.apellido, empleados.nombre AS e_nombre, empleados.apellido AS e_apellido
             FROM pedido_compra INNER JOIN proveedor ON proveedor.id_proveedor = pedido_compra.proveedor_id
+            LEFT JOIN empleados ON empleados.id_empleado = pedido_compra.empleado_id
             WHERE id_pedido_compra = '$id_compra'"));
         if ($compra) {
             $proveedor_id = $compra['proveedor_id'];
@@ -138,6 +139,7 @@ require_once __DIR__ . '/auth.php';
         <table class="detalle">
             <tr><th>Proveedor</th><td><?php echo htmlspecialchars($compra['nombre'] . ' ' . $compra['apellido']); ?></td></tr>
             <tr><th>Fecha</th><td><?php echo date('d/m/Y H:i', strtotime($compra['fecha'])); ?></td></tr>
+            <tr><th>Registró</th><td><?php echo htmlspecialchars($compra['e_nombre'] . ' ' . $compra['e_apellido']); ?></td></tr>
             <tr><th>Materias primas</th><td><?php echo htmlspecialchars($materias); ?></td></tr>
             <tr><th>Total</th><td>$<?php echo number_format($compra['total'], 2, ',', '.'); ?></td></tr>
             <tr><th>Estado</th><td><?php echo $compra['anulado'] ? 'Anulada' : 'Confirmada'; ?></td></tr>

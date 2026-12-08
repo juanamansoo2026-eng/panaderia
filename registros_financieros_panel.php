@@ -17,7 +17,7 @@ or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // MOVIMIENTOS DEL CAPITAL (los renglones COMPRA son de cuando había presupuesto de compras; no se muestran)
 // manual = dinero cargado a mano con "Ingresar dinero" (se puede anular); gasto_desc = qué fue el gasto
-$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha, r.pedido_compra_id,
+$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha, r.pedido_compra_id, CONCAT(ec.nombre, ' ', ec.apellido) AS compra_empleado,
     g.descripcion AS gasto_desc, c.nombre_categoria,
     (r.tipo = 'INGRESO' AND r.desripcion NOT LIKE 'Cierre de caja%' AND r.desripcion NOT LIKE 'Anulación%'
         AND r.desripcion <> 'Devolución de presupuesto de compras') AS manual,
@@ -31,6 +31,8 @@ $registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.mo
     FROM registros_financieros r
     LEFT JOIN gastos_administrativos g ON r.tipo = 'EGRESO' AND r.gasto_id = g.id_gasto
     LEFT JOIN categoria_gasto c ON c.id_categoria_gasto = g.categoria_gasto_id
+    LEFT JOIN pedido_compra pc ON pc.id_pedido_compra = r.pedido_compra_id
+    LEFT JOIN empleados ec ON ec.id_empleado = pc.empleado_id
     WHERE r.tipo <> 'COMPRA' ORDER BY r.fecha DESC, r.id_registro_financiero DESC")
 or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 mysqli_close($conex);
@@ -155,7 +157,7 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                         if ($transferencia > 0) { $partes[] = array($base . ' - transferencia', $transferencia); }
                         if ($tarjeta > 0) { $partes[] = array($base . ' - tarjeta', $tarjeta); }
                     } else {
-                        $partes[] = array(($row_registros['tipo'] == 'EGRESO' && $row_registros['pedido_compra_id'] != '') ? 'Compra a proveedores' : $row_registros['desripcion'], $row_registros['monto']); // las compras se ven en detalle con Ver
+                        $partes[] = array(($row_registros['tipo'] == 'EGRESO' && $row_registros['pedido_compra_id'] != '') ? 'Compra a proveedores' . ($row_registros['compra_empleado'] != '' ? ' - ' . $row_registros['compra_empleado'] : '') : $row_registros['desripcion'], $row_registros['monto']); // las compras se ven en detalle con Ver
                     }
                     $saldo_fila = $saldo_despues;
                     foreach ($partes as $parte) {
