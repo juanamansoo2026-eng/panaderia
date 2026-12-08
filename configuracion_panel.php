@@ -27,14 +27,7 @@ if (!hayTablasAvisos($conex)) {
         $guardado = true;
     }
 
-    // PROBAR TELEGRAM
-    $prueba = '';
-    if (isset($_POST['probar'])) {
-        require_once("notificaciones.php");
-        $prueba = enviarTelegram($conex, 'Mensaje de prueba') ? 'Mensaje enviado.' : 'No se pudo enviar. Revisá el token y el chat.';
-    }
-
-    $registros = mysqli_query($conex, "SELECT id, clave, valor, descripcion FROM configuracion ORDER BY id")
+    $registros = mysqli_query($conex, "SELECT id, clave, valor, descripcion FROM configuracion WHERE clave NOT LIKE 'telegram%' ORDER BY id")
         or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     mysqli_close($conex);
 ?>
@@ -53,7 +46,6 @@ if (!hayTablasAvisos($conex)) {
         <div style="text-align: center; margin-bottom: 20px;">
             <h2>Configurar avisos</h2>
             <?php if ($guardado) { ?><p>Cambios guardados.</p><?php } ?>
-            <?php if ($prueba != '') { ?><p><?php echo $prueba; ?></p><?php } ?>
         </div>
 
         <form method="POST" action="configuracion_panel.php">
@@ -66,13 +58,11 @@ if (!hayTablasAvisos($conex)) {
                 </thead>
                 <tbody>
                 <?php while ($row = mysqli_fetch_assoc($registros)) {
-                    // los umbrales son números; token y chat son texto
-                    $es_numero = (strpos($row['clave'], 'telegram') === false);
                 ?>
                     <tr align="center">
                         <td>
-                            <input type="<?php echo $es_numero ? 'number' : 'text'; ?>" name="valor[<?php echo $row['id']; ?>]"
-                                value="<?php echo htmlspecialchars($row['valor']); ?>" <?php if ($es_numero) echo 'min="0" step="any" required'; ?>>
+                            <input type="number" name="valor[<?php echo $row['id']; ?>]"
+                                value="<?php echo htmlspecialchars($row['valor']); ?>" min="0" step="any" required>
                         </td>
                         <td style="text-align: left;"><?php echo htmlspecialchars($row['descripcion']); ?></td>
                     </tr>
@@ -83,7 +73,6 @@ if (!hayTablasAvisos($conex)) {
             <div class="div-mayor">
                 <div class="b1">
                     <button type="submit" name="guardar" class="button">Guardar</button>
-                    <button type="submit" name="probar" class="button" formnovalidate>Probar Telegram</button>
                 </div>
                 <div class="b1">
                     <a class="button button-outline" href="notificacion_panel.php">Volver</a>

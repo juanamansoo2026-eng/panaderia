@@ -32,6 +32,4 @@ INSERT INTO `configuracion` (`clave`, `valor`, `descripcion`) VALUES
 ('stock_minimo', '10', 'Stock mínimo de materia prima (avisa si queda menos)'),
 ('venta_desvios', '3', 'Venta inusual: cantidad de desvíos sobre el promedio'),
 ('venta_minimo_historial', '5', 'Venta inusual: ventas necesarias para calcular el promedio'),
-('caja_horas', '12', 'Horas que una caja puede estar abierta'),
-('telegram_token', '', 'Token del bot de Telegram (vacío = no manda)'),
-('telegram_chat_id', '', 'Chat de Telegram que recibe los avisos');
+('caja_horas', '12', 'Horas que una caja puede estar abierta');

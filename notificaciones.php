@@ -7,7 +7,6 @@
  *   3) Caja abierta hace más de N horas -> Administrador
  * Los umbrales se leen de la tabla configuracion (no están escritos en el código).
  * No se repite un aviso: si ya hay uno sin leer con la misma referencia, no se crea otro.
- * Además del aviso en el sistema, se manda un mensaje por Telegram (si está configurado).
  */
 
 // ¿YA SE CORRIÓ sql/notificaciones.sql? (si no, las reglas no hacen nada)
@@ -27,7 +26,7 @@ function leerConfiguracion($conex, $clave)
     return $fila ? $fila['valor'] : '';
 }
 
-// GUARDAR UN AVISO (si no hay otro igual sin leer) y mandarlo por Telegram
+// GUARDAR UN AVISO (si no hay otro igual sin leer)
 function crearNotificacion($conex, $tipo, $mensaje, $perfiles, $referencia)
 {
     $tipo = mysqli_real_escape_string($conex, $tipo);
@@ -48,22 +47,7 @@ function crearNotificacion($conex, $tipo, $mensaje, $perfiles, $referencia)
             VALUE (NOW(), '$tipo', '$mensaje_sql', '$perfil', 0, '$referencia')");
     }
 
-    enviarTelegram($conex, $tipo . ': ' . $mensaje);
     return true;
-}
-
-// CANAL EXTERNO: mensaje por Telegram con el bot configurado
-function enviarTelegram($conex, $texto)
-{
-    $token = leerConfiguracion($conex, 'telegram_token');
-    $chat = leerConfiguracion($conex, 'telegram_chat_id');
-    if ($token == '' || $chat == '') {
-        return false;
-    }
-    $url = 'https://api.telegram.org/bot' . $token . '/sendMessage?chat_id=' . urlencode($chat) . '&text=' . urlencode('Panadería M - ' . $texto);
-    // @ para que, si no hay internet, la página siga funcionando
-    $respuesta = @file_get_contents($url);
-    return $respuesta !== false;
 }
 
 // REGLA 1: STOCK BAJO (se revisa al sacar stock, al anular una compra y en la revisión diaria)
