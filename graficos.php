@@ -67,8 +67,8 @@ require_once __DIR__ . '/auth.php';
     // QUÉ PROCESOS SE LEEN
     $leer = ($proceso == 'todos') ? $mostrar : [$proceso];
 
-    $nombres_mes = ['01' => 'Enero', '02' => 'Febrero', '03' => 'Marzo', '04' => 'Abril', '05' => 'Mayo', '06' => 'Junio',
-        '07' => 'Julio', '08' => 'Agosto', '09' => 'Septiembre', '10' => 'Octubre', '11' => 'Noviembre', '12' => 'Diciembre'];
+    $nombres_mes = ['01' => 'Ene', '02' => 'Feb', '03' => 'Mar', '04' => 'Abr', '05' => 'May', '06' => 'Jun',
+        '07' => 'Jul', '08' => 'Ago', '09' => 'Sep', '10' => 'Oct', '11' => 'Nov', '12' => 'Dic'];
 
     // POR DÍA O POR MES: si las fechas elegidas abarcan 2 meses o menos, los gráficos van por día
     $por_dia = false;
@@ -201,7 +201,7 @@ require_once __DIR__ . '/auth.php';
         if ($por_dia) {
             $etiquetas_mes[] = substr($mes, 8, 2) . '/' . substr($mes, 5, 2); // 05/11
         } else {
-            $etiquetas_mes[] = $nombres_mes[substr($mes, 5, 2)] . ' ' . substr($mes, 0, 4); // Noviembre 2026
+            $etiquetas_mes[] = $nombres_mes[substr($mes, 5, 2)] . ' ' . substr($mes, 0, 4); // Nov 2026
         }
     }
     $series_barras = [];

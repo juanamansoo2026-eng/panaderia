@@ -31,9 +31,25 @@ function ejes(ctx, x0, y0, ancho, alto, maximo) {
     return alto / maximo;
 }
 
-// CADA CUÁNTAS ETIQUETAS SE ESCRIBE UNA (para que no se pisen si hay muchas)
-function salto(cantidad, ancho) {
-    return Math.max(1, Math.ceil(cantidad * 95 / ancho));
+// ETIQUETA DEL EJE DE ABAJO: si son muchas, se escriben inclinadas para que entren todas
+function etiquetaEje(ctx, texto, x, y, girar) {
+    ctx.fillStyle = '#333333';
+    if (girar) {
+        ctx.save();
+        ctx.translate(x, y + 8);
+        ctx.rotate(-Math.PI / 4);
+        ctx.textAlign = 'right';
+        ctx.fillText(texto, 0, 0);
+        ctx.restore();
+    } else {
+        ctx.textAlign = 'center';
+        ctx.fillText(texto, x, y + 18);
+    }
+}
+
+// ¿HAY QUE INCLINAR LAS ETIQUETAS? (no entran derechas)
+function hayQueGirar(etiquetas, ancho) {
+    return etiquetas.length * 65 > ancho;
 }
 
 // LEYENDA arriba a la derecha
@@ -57,6 +73,8 @@ function barrasAgrupadas(id, etiquetas, series) {
     limpiar(ctx, canvas);
 
     var x0 = 60, y0 = canvas.height - 40, ancho = canvas.width - 250, alto = canvas.height - 70;
+    var girar = hayQueGirar(etiquetas, ancho);
+    if (girar) { y0 = canvas.height - 100; alto = canvas.height - 130; }
     var maximo = 1;
     for (var s = 0; s < series.length; s++) {
         for (var i = 0; i < series[s].valores.length; i++) {
@@ -67,7 +85,6 @@ function barrasAgrupadas(id, etiquetas, series) {
 
     var anchoGrupo = ancho / etiquetas.length;
     var anchoBarra = (anchoGrupo * 0.8) / series.length;
-    var cada = salto(etiquetas.length, ancho);
     for (var m = 0; m < etiquetas.length; m++) {
         for (var s = 0; s < series.length; s++) {
             var valor = series[s].valores[m];
@@ -75,9 +92,7 @@ function barrasAgrupadas(id, etiquetas, series) {
             ctx.fillStyle = COLORES[s % COLORES.length];
             ctx.fillRect(x, y0 - valor * escala, anchoBarra - 2, valor * escala);
         }
-        ctx.fillStyle = '#333333';
-        ctx.textAlign = 'center';
-        if (m % cada == 0) { ctx.fillText(etiquetas[m], x0 + m * anchoGrupo + anchoGrupo / 2, y0 + 18); }
+        etiquetaEje(ctx, etiquetas[m], x0 + m * anchoGrupo + anchoGrupo / 2, y0, girar);
     }
 
     var nombres = [];
@@ -145,6 +160,8 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia) {
     limpiar(ctx, canvas);
 
     var x0 = 80, y0 = canvas.height - 40, ancho = canvas.width - 260, alto = canvas.height - 70;
+    var girar = hayQueGirar(etiquetas, ancho);
+    if (girar) { y0 = canvas.height - 100; alto = canvas.height - 130; }
     var maximo = (objetivo > 0) ? objetivo : 1;
     for (var i = 0; i < valores.length; i++) { if (valores[i] > maximo) { maximo = valores[i]; } }
     for (var i = 0; i < tendencia.length; i++) { if (tendencia[i] > maximo) { maximo = tendencia[i]; } }
@@ -207,15 +224,12 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia) {
     }
     ctx.stroke();
     ctx.lineWidth = 1;
-    var cada = salto(valores.length, ancho);
     for (var i = 0; i < valores.length; i++) {
         ctx.beginPath();
         ctx.arc(x0 + i * paso, y0 - valores[i] * escala, 4, 0, Math.PI * 2);
         ctx.fillStyle = '#A8613A';
         ctx.fill();
-        ctx.fillStyle = '#333333';
-        ctx.textAlign = 'center';
-        if (i % cada == 0) { ctx.fillText(etiquetas[i], x0 + i * paso, y0 + 18); }
+        etiquetaEje(ctx, etiquetas[i], x0 + i * paso, y0, girar);
     }
 
     leyenda(ctx, canvas, nombres, colores);
@@ -228,6 +242,8 @@ function lineasVarias(id, etiquetas, series) {
     limpiar(ctx, canvas);
 
     var x0 = 80, y0 = canvas.height - 40, ancho = canvas.width - 260, alto = canvas.height - 70;
+    var girar = hayQueGirar(etiquetas, ancho);
+    if (girar) { y0 = canvas.height - 100; alto = canvas.height - 130; }
     var maximo = 1;
     for (var s = 0; s < series.length; s++) {
         for (var i = 0; i < series[s].valores.length; i++) {
@@ -257,11 +273,8 @@ function lineasVarias(id, etiquetas, series) {
         nombres.push(series[s].nombre);
     }
     ctx.lineWidth = 1;
-    ctx.fillStyle = '#333333';
-    ctx.textAlign = 'center';
-    var cada = salto(etiquetas.length, ancho);
     for (var i = 0; i < etiquetas.length; i++) {
-        if (i % cada == 0) { ctx.fillText(etiquetas[i], x0 + i * paso, y0 + 18); }
+        etiquetaEje(ctx, etiquetas[i], x0 + i * paso, y0, girar);
     }
     leyenda(ctx, canvas, nombres, COLORES);
 }
