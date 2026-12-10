@@ -1,7 +1,7 @@
 // GRÁFICOS DIBUJADOS CON JAVASCRIPT COMÚN (canvas), sin librerías.
 // Cada función recibe el id del <canvas> y los datos que armó PHP.
 
-var COLORES = ['#A8613A', '#D9925F', '#F2C49B', '#6B3A1F', '#E8B07A', '#8C8C8C', '#C97C4B'];
+var COLORES = ['#8A5A3A', '#D9886A', '#7F84D9', '#D4A65A', '#6FA8D6', '#C9727F', '#93AE6A'];
 
 // $ 12.345
 function plata(valor) {
@@ -16,7 +16,7 @@ function limpiar(ctx, canvas) {
 
 // EJES CON LÍNEAS GUÍA. Devuelve la escala para pasar un valor a altura en píxeles.
 function ejes(ctx, x0, y0, ancho, alto, maximo) {
-    ctx.strokeStyle = '#DDDDDD';
+    ctx.strokeStyle = '#EBE3D6';
     ctx.fillStyle = '#555555';
     ctx.font = '11px Arial';
     ctx.textAlign = 'right';
@@ -170,7 +170,7 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia) {
 
     var paso = (valores.length > 1) ? ancho / (valores.length - 1) : 0;
     var nombres = ['Total real', 'Tendencia'];
-    var colores = ['#A8613A', '#8C8C8C'];
+    var colores = ['#8A5A3A', '#7F84D9'];
 
     if (objetivo > 0) {
         var yObjetivo = y0 - objetivo * escala;
@@ -189,7 +189,7 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia) {
         }
 
         ctx.setLineDash([6, 4]);
-        ctx.strokeStyle = '#6B3A1F';
+        ctx.strokeStyle = '#6B4A3A';
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(x0, yObjetivo);
@@ -197,13 +197,13 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia) {
         ctx.stroke();
 
         nombres.push('Objetivo ' + plata(objetivo), 'Arriba del objetivo', 'Abajo del objetivo');
-        colores.push('#6B3A1F', 'rgba(106,168,79,0.5)', 'rgba(204,65,37,0.4)');
+        colores.push('#6B4A3A', 'rgba(106,168,79,0.5)', 'rgba(204,65,37,0.4)');
     }
 
     // tendencia
     if (tendencia.length > 1) {
         ctx.setLineDash([2, 4]);
-        ctx.strokeStyle = '#8C8C8C';
+        ctx.strokeStyle = '#7F84D9';
         ctx.lineWidth = 2;
         ctx.beginPath();
         for (var i = 0; i < tendencia.length; i++) {
@@ -215,7 +215,7 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia) {
     ctx.setLineDash([]);
 
     // total real con puntos
-    ctx.strokeStyle = '#A8613A';
+    ctx.strokeStyle = '#8A5A3A';
     ctx.lineWidth = 3;
     ctx.beginPath();
     for (var i = 0; i < valores.length; i++) {
@@ -227,7 +227,7 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia) {
     for (var i = 0; i < valores.length; i++) {
         ctx.beginPath();
         ctx.arc(x0 + i * paso, y0 - valores[i] * escala, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#A8613A';
+        ctx.fillStyle = '#8A5A3A';
         ctx.fill();
         etiquetaEje(ctx, etiquetas[i], x0 + i * paso, y0, girar);
     }
@@ -279,7 +279,7 @@ function lineasVarias(id, etiquetas, series) {
     leyenda(ctx, canvas, nombres, COLORES);
 }
 
-// 4) MAPA DE CALOR: cada cuadro dice cuántas ventas hubo ese día de la semana a esa hora (más oscuro = más ventas)
+// 4) MAPA DE CALOR: cada cuadro dice cuántas ventas hubo ese día de la semana a esa hora (celeste = sin ventas; de trigo a marrón = más ventas)
 function mapaCalor(id, horas, matriz) {
     var canvas = document.getElementById(id);
     var ctx = canvas.getContext('2d');
@@ -302,9 +302,16 @@ function mapaCalor(id, horas, matriz) {
         ctx.fillText(dias[d], x0 - 8, y0 + d * altoCelda + altoCelda / 2 + 4);
         for (var h = 0; h < horas.length; h++) {
             var intensidad = matriz[d][h] / maximo; // de 0 a 1
-            ctx.fillStyle = 'rgba(168, 97, 58, ' + (0.08 + intensidad * 0.92) + ')';
+            // sin ventas = celeste clarito; con ventas va de trigo a marrón tostado
+            var escalaCalor = ['#F7E3C4', '#EFC98F', '#E4A66E', '#D9886A', '#B8673F', '#8A5A3A'];
+            var nivel = Math.ceil(intensidad * escalaCalor.length) - 1;
+            if (matriz[d][h] == 0) {
+                ctx.fillStyle = '#EEF6FC';
+            } else {
+                ctx.fillStyle = escalaCalor[nivel];
+            }
             ctx.fillRect(x0 + h * anchoCelda, y0 + d * altoCelda, anchoCelda - 2, altoCelda - 2);
-            ctx.fillStyle = (intensidad > 0.5) ? '#FFFFFF' : '#333333';
+            ctx.fillStyle = (matriz[d][h] > 0 && nivel >= 4) ? '#FFFFFF' : '#333333';
             ctx.textAlign = 'center';
             ctx.fillText(matriz[d][h], x0 + h * anchoCelda + anchoCelda / 2, y0 + d * altoCelda + altoCelda / 2 + 4);
         }

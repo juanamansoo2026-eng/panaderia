@@ -10,6 +10,7 @@ date_default_timezone_set('America/Argentina/Salta');
 $tipo = isset($_GET['tipo']) ? $_GET['tipo'] : 'todos';
 $fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
 $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
+$buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : ''; // texto del detalle (proveedor, gasto, N°...)
 
 // TIPOS DE MOVIMIENTO (select)
 $tipos_mov = [
@@ -94,6 +95,7 @@ while ($row_registros = mysqli_fetch_assoc($registros)) {
 
     // COMPROBAR BUSCADOR Y FILTRO
     if (($tipo == 'todos' || $mov == $tipo || $row_registros['tipo'] == $tipo)
+        && ($buscar == '' || stripos($texto, $buscar) !== false)
         && ($fecha_desde == '' || $fecha >= $fecha_desde)
         && ($fecha_hasta == '' || $fecha <= $fecha_hasta)) {
 
@@ -154,6 +156,9 @@ if ($tipo == 'INGRESO') {
     $periodo = $periodo.' - Solo lo que salió';
 } elseif (isset($tipos_mov[$tipo])) {
     $periodo = $periodo.' - '.$tipos_mov[$tipo];
+}
+if ($buscar != '') {
+    $periodo = $periodo.' - Buscar: '.htmlspecialchars($buscar);
 }
 
 $html = '

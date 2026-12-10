@@ -3,11 +3,11 @@
    ============================================================ */
 
 :root {
-    --primary: #B85C28;
-    --primary-dark: #96471C;
+    --primary: #8A5A3A;
+    --primary-dark: #6E4529;
     --secondary: #2C1810;
     --text-white: #ffffff;
-    --glass-bg: rgba(92, 47, 29, 0.94);
+    --glass-bg: rgba(74, 48, 32, 0.94);
     --glass-border: rgba(234, 222, 201, 0.2);
 }
 
@@ -91,20 +91,20 @@
 }
 
 .nav-user .nav-user-role {
-    color: #F7EBE1;
+    color: #FFF7F2;
     font-size: 0.72rem;
     line-height: 1.2;
     opacity: 0.8;
 }
 
 .nav-user .nav-user-name {
-    color: #F7EBE1;
+    color: #FFF7F2;
     font-size: 0.85rem;
     line-height: 1.2;
 }
 
 .link {
-    color: #F7EBE1 !important;
+    color: #FFF7F2 !important;
     font-size: 12px;
     padding: 8px 0;
     font-weight: 500;
@@ -124,7 +124,7 @@
     height: 2px;
     bottom: 0;
     left: 0;
-    background: linear-gradient(90deg, #D97706, #B85C28);
+    background: #B08968;
     transition: width 0.3s ease;
 }
 
@@ -185,7 +185,7 @@
 
 
 /* ESTILO CLÁSICO (01/12/2026): menú plano. Para volver, borrar este bloque. */
-.nav-class { box-shadow: none !important; background: #4E2C1B !important; background-image: none !important; }
+.nav-class { box-shadow: none !important; background: #4A3020 !important; background-image: none !important; }
 .link::after { display: none !important; }
 .logo:hover, .img-logos:hover, .btnwapp:hover { transform: none !important; }
 .link, .nav-user, .brand-link { font-family: Verdana, Arial, Helvetica, sans-serif !important; }
@@ -195,7 +195,7 @@
 .link, .nav-user, .brand-link { font-family: 'Poppins', Verdana, Arial, sans-serif !important; }
 
 /* Nav en tono caramelo (01/12/2026) */
-.nav-class { background: #96532F !important; }
+.nav-class { background: #8A5A3A !important; }
 
 
 /* ============================================================

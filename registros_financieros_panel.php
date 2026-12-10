@@ -8,6 +8,7 @@ require_once("conexion.php");
 $tipo = isset($_GET['tipo']) ? $_GET['tipo'] : 'todos';
 $fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
 $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
+$buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : ''; // texto del detalle (proveedor, gasto, N°...)
 
 // TIPOS DE MOVIMIENTO (select)
 $tipos_mov = [
@@ -48,6 +49,15 @@ $registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.mo
     LEFT JOIN proveedor ec ON ec.id_proveedor = pc.proveedor_id
     WHERE r.tipo <> 'COMPRA' ORDER BY r.fecha DESC, r.id_registro_financiero DESC")
 or die ("Ocurrió un error. Volvé e intentá de nuevo.");
+// SUGERENCIAS DEL BUSCADOR: proveedores, gastos y categorías que aparecen en el capital
+$sugerencias = [];
+while ($row = mysqli_fetch_assoc($registros)) {
+    if ($row['compra_proveedor'] != '') { $sugerencias[$row['compra_proveedor']] = 1; }
+    if ($row['gasto_desc'] != '') { $sugerencias[$row['gasto_desc']] = 1; }
+    if ($row['nombre_categoria'] != '') { $sugerencias[$row['nombre_categoria']] = 1; }
+}
+ksort($sugerencias);
+mysqli_data_seek($registros, 0); // vuelve al principio para recorrer los movimientos otra vez
 mysqli_close($conex);
 
 // PERMISOS DEL USUARIO
@@ -100,6 +110,15 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                             <option value="<?php echo $valor; ?>" <?php if ($tipo == $valor) echo 'selected'; ?>><?php echo $nombre; ?></option>
                         <?php } ?>
                     </select>
+                </div>
+                <div>
+                    <label for="buscar">Buscar:</label>
+                    <input type="text" name="buscar" id="buscar" list="lista_buscar" placeholder="Proveedor, gasto, N°..." autocomplete="off" value="<?php echo htmlspecialchars($buscar); ?>">
+                    <datalist id="lista_buscar">
+                        <?php foreach ($sugerencias as $sugerencia => $x) { ?>
+                            <option value="<?php echo htmlspecialchars($sugerencia); ?>"></option>
+                        <?php } ?>
+                    </datalist>
                 </div>
                 <div>
                     <label>Desde:</label>
@@ -184,6 +203,7 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
 
                 // COMPROBAR BUSCADOR Y FILTRO
                 if (($tipo == 'todos' || $mov == $tipo || $row_registros['tipo'] == $tipo)
+        && ($buscar == '' || stripos($texto, $buscar) !== false)
                     && ($fecha_desde == '' || $fecha >= $fecha_desde)
                     && ($fecha_hasta == '' || $fecha <= $fecha_hasta)) {
 

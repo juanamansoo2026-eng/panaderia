@@ -10,9 +10,9 @@ require_once __DIR__ . '/auth.php';
     <link rel="stylesheet" href="css/panaderia-moderna.css">
     <style>
         .celda-buscador { position: relative; margin-bottom: 15px; }
-        .sugerencias { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #D9B99B; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); max-height: 240px; overflow-y: auto; }
+        .sugerencias { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #D6CBB9; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); max-height: 240px; overflow-y: auto; }
         .sugerencias div { padding: 8px 12px; cursor: pointer; }
-        .sugerencias div:hover, .sugerencias div.activa { background: #FDE8D6; }
+        .sugerencias div:hover, .sugerencias div.activa { background: #F3DFC0; }
         .sugerencias .sin-resultados { color: #888; cursor: default; }
     </style>
 </head>
