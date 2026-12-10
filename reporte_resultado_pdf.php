@@ -27,8 +27,8 @@ $meses = [];
 while ($row = mysqli_fetch_assoc($ventas)) {
     $dia = date('Y-m-d', strtotime($row['fecha']));
     if (
-        ($fecha_desde == '' || $dia >= $fecha_desde) &&
-        ($fecha_hasta == '' || $dia <= $fecha_hasta) &&
+        ($fecha_desde == '' || substr($dia, 0, 7) >= $fecha_desde) &&
+        ($fecha_hasta == '' || substr($dia, 0, 7) <= $fecha_hasta) &&
         ($forma_pago == 'todas' || strtolower($row['forma_pago']) == $forma_pago)
     ) {
         $mes = date('Y-m', strtotime($row['fecha']));
@@ -39,7 +39,7 @@ while ($row = mysqli_fetch_assoc($ventas)) {
 }
 while ($row = mysqli_fetch_assoc($compras)) {
     $dia = date('Y-m-d', strtotime($row['fecha']));
-    if (($fecha_desde == '' || $dia >= $fecha_desde) && ($fecha_hasta == '' || $dia <= $fecha_hasta)) {
+    if (($fecha_desde == '' || substr($dia, 0, 7) >= $fecha_desde) && ($fecha_hasta == '' || substr($dia, 0, 7) <= $fecha_hasta)) {
         $mes = date('Y-m', strtotime($row['fecha']));
         if (!isset($meses[$mes])) { $meses[$mes] = ['cant_ventas' => 0, 'ventas' => 0, 'compras' => 0, 'gastos' => 0]; }
         $meses[$mes]['compras'] += $row['total'];
@@ -47,7 +47,7 @@ while ($row = mysqli_fetch_assoc($compras)) {
 }
 while ($row = mysqli_fetch_assoc($gastos)) {
     $dia = date('Y-m-d', strtotime($row['fecha']));
-    if (($fecha_desde == '' || $dia >= $fecha_desde) && ($fecha_hasta == '' || $dia <= $fecha_hasta)) {
+    if (($fecha_desde == '' || substr($dia, 0, 7) >= $fecha_desde) && ($fecha_hasta == '' || substr($dia, 0, 7) <= $fecha_hasta)) {
         $mes = date('Y-m', strtotime($row['fecha']));
         if (!isset($meses[$mes])) { $meses[$mes] = ['cant_ventas' => 0, 'ventas' => 0, 'compras' => 0, 'gastos' => 0]; }
         $meses[$mes]['gastos'] += $row['monto'];
@@ -72,7 +72,7 @@ foreach ($meses as $mes => $m) {
         <td style="text-align:right;">$ '.number_format($m['ventas'], 2, ',', '.').'</td>
         <td style="text-align:right;">$ '.number_format($m['compras'], 2, ',', '.').'</td>
         <td style="text-align:right;">$ '.number_format($m['gastos'], 2, ',', '.').'</td>
-        <td style="text-align:right;">$ '.number_format($resultado, 2, ',', '.').'</td>
+        <td style="text-align:right; color:'.($resultado < 0 ? '#b00020' : '#2E7D32').';">$ '.number_format($resultado, 2, ',', '.').'</td>
         </tr>';
 }
 if ($rellenocuadro == '') {
@@ -80,7 +80,7 @@ if ($rellenocuadro == '') {
 }
 
 // TEXTO DE LOS FILTROS (va en el pie)
-$texto_filtros = 'Desde: '.($fecha_desde == '' ? '-' : date('d/m/Y', strtotime($fecha_desde))).' | Hasta: '.($fecha_hasta == '' ? '-' : date('d/m/Y', strtotime($fecha_hasta))).' | Forma de pago: '.ucfirst($forma_pago);
+$texto_filtros = 'Desde: '.($fecha_desde == '' ? '-' : $nombres_mes[substr($fecha_desde, 5, 2)].' '.substr($fecha_desde, 0, 4)).' | Hasta: '.($fecha_hasta == '' ? '-' : $nombres_mes[substr($fecha_hasta, 5, 2)].' '.substr($fecha_hasta, 0, 4)).' | Forma de pago: '.ucfirst($forma_pago);
 
 $html = '
 <html>

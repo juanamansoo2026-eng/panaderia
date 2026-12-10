@@ -108,11 +108,11 @@ require_once __DIR__ . '/auth.php';
             <form method="GET" action="reporte_stock.php" onsubmit="return validarFechas()">
                 <div class="div-filtros">
                     <div>
-                        <label for="fecha_desde">Compras desde:</label>
+                        <label for="fecha_desde">Entró por compras desde:</label>
                         <input type="date" name="fecha_desde" id="fecha_desde" value="<?php echo htmlspecialchars($fecha_desde); ?>">
                     </div>
                     <div>
-                        <label for="fecha_hasta">Hasta:</label>
+                        <label for="fecha_hasta">Entró por compras hasta:</label>
                         <input type="date" name="fecha_hasta" id="fecha_hasta" value="<?php echo htmlspecialchars($fecha_hasta); ?>">
                     </div>
                     <div>
@@ -150,8 +150,8 @@ require_once __DIR__ . '/auth.php';
                     <th>Stock actual</th>
                     <th>Último precio</th>
                     <th>Valor del stock</th>
-                    <th>Comprado (cant.)</th>
-                    <th>Comprado ($)</th>
+                    <th>Entró por compras (cant.)</th>
+                    <th>Entró por compras ($)</th>
                 </tr>
             </thead>
             <tbody>

@@ -29,17 +29,41 @@ require_once __DIR__ . '/auth.php';
             <div class="dashboard-card">
                 <div class="icon-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="15" r="5"/><path d="M8.5 11 6 3h4l2 5 2-5h4l-2.5 8"/></svg></div>
                 <h3>Ranking de clientes</h3>
-                <p>Clientes que más compraron, por caja y forma de pago</p>
+                <p>Clientes que más compraron</p>
                 <a class="button" href="reporte_clientes.php">Ver reporte</a>
             </div>
             <?php } ?>
 
-            <?php if (puedo('ventas') || puedo('compras') || puedo('gastos')) { ?>
+            <?php if (puedo('ventas')) { ?>
             <div class="dashboard-card">
                 <div class="icon-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></div>
-                <h3>Gráficos</h3>
-                <p>Ventas, compras y gastos, por separado o los tres juntos</p>
-                <a class="button" href="graficos.php">Ver gráficos</a>
+                <h3>Gráficos de ventas</h3>
+                <p>Productos más vendidos y facturación</p>
+                <a class="button" href="graficos.php?proceso=ventas">Ver gráficos</a>
+            </div>
+            <?php } ?>
+            <?php if (puedo('compras')) { ?>
+            <div class="dashboard-card">
+                <div class="icon-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></div>
+                <h3>Gráficos de compras</h3>
+                <p>Compras por proveedor y materia prima</p>
+                <a class="button" href="graficos.php?proceso=compras">Ver gráficos</a>
+            </div>
+            <?php } ?>
+            <?php if (puedo('gastos')) { ?>
+            <div class="dashboard-card">
+                <div class="icon-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></svg></div>
+                <h3>Gráficos de gastos</h3>
+                <p>Gastos por categoría</p>
+                <a class="button" href="graficos.php?proceso=gastos">Ver gráficos</a>
+            </div>
+            <?php } ?>
+            <?php if ((puedo('ventas') + puedo('compras') + puedo('gastos')) > 1) { ?>
+            <div class="dashboard-card">
+                <div class="icon-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+                <h3>Ventas, compras y gastos</h3>
+                <p>Los tres juntos</p>
+                <a class="button" href="graficos.php?proceso=todos">Ver gráficos</a>
             </div>
             <?php } ?>
 

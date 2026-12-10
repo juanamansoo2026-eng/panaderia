@@ -8,8 +8,7 @@ require_once ('vendor/autoload.php');
 // PDF DEL REPORTE: RANKING DE CLIENTES (mismos filtros que la pantalla)
 $fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
 $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
-$cliente = isset($_GET['cliente']) ? $_GET['cliente'] : '';
-$forma_pago = isset($_GET['forma_pago']) ? $_GET['forma_pago'] : 'todas';
+$cliente = isset($_GET['cliente']) ? trim($_GET['cliente']) : '';
 
 $registros = mysqli_query($conex, "SELECT ventas.cliente_id, clientes.nombre, clientes.apellido,
     ventas.total, ventas.forma_pago, ventas.fecha, ventas.turno_caja_id
@@ -20,12 +19,7 @@ $registros = mysqli_query($conex, "SELECT ventas.cliente_id, clientes.nombre, cl
     or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // NOMBRE DEL CLIENTE FILTRADO (para el pie)
-$nombre_cliente = 'Todos';
-if ($cliente != '') {
-    $id_cliente = (int) $cliente;
-    $fila_cliente = mysqli_fetch_assoc(mysqli_query($conex, "SELECT nombre, apellido FROM clientes WHERE id_cliente = '$id_cliente'"));
-    if ($fila_cliente) { $nombre_cliente = $fila_cliente['nombre'] . ' ' . $fila_cliente['apellido']; }
-}
+$nombre_cliente = ($cliente == '') ? 'Todos' : $cliente;
 
 // NOMBRE DEL USUARIO QUE IMPRIME
 $usuario = mysqli_real_escape_string($conex, $_SESSION['username']);
@@ -40,8 +34,7 @@ while ($row = mysqli_fetch_assoc($registros)) {
     if (
         ($fecha_desde == '' || $dia >= $fecha_desde) &&
         ($fecha_hasta == '' || $dia <= $fecha_hasta) &&
-        ($cliente == '' || $row['cliente_id'] == $cliente) &&
-        ($forma_pago == 'todas' || strtolower($row['forma_pago']) == $forma_pago)
+        ($cliente == '' || stripos($row['nombre'] . ' ' . $row['apellido'], $cliente) === 0)
     ) {
         $id = $row['cliente_id'];
         if (!isset($ranking[$id])) {
@@ -86,7 +79,7 @@ if ($rellenocuadro == '') {
     $rellenocuadro = '<tr><td colspan=10>No hay ventas.</td></tr>';
 }
 
-$texto_filtros = 'Desde: '.($fecha_desde == '' ? '-' : date('d/m/Y', strtotime($fecha_desde))).' | Hasta: '.($fecha_hasta == '' ? '-' : date('d/m/Y', strtotime($fecha_hasta))).' | Cliente: '.$nombre_cliente.' | Forma de pago: '.ucfirst($forma_pago);
+$texto_filtros = 'Ventas desde: '.($fecha_desde == '' ? '-' : date('d/m/Y', strtotime($fecha_desde))).' | Ventas hasta: '.($fecha_hasta == '' ? '-' : date('d/m/Y', strtotime($fecha_hasta))).' | Cliente: '.htmlspecialchars($nombre_cliente);
 
 $html = '
 <html>

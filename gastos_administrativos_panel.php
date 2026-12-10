@@ -33,9 +33,6 @@ require_once __DIR__ . '/auth.php';
         FROM registros_financieros"));
 
     mysqli_close($conex);
-
-    // PERMISOS DEL USUARIO
-    $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'gastos_administrativos_anular.php');
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -183,9 +180,7 @@ require_once __DIR__ . '/auth.php';
                     <td><span class="bakery-badge"><?php echo ($row_registros['baja'] == 1) ? 'Confirmado' : 'Anulado'; ?></span></td>
                     <td>
                         <div style="display:flex; gap:10px; justify-content:center; align-items:center;">
-                            <?php if ($row_registros['baja'] == 1 && $puede_anular) { ?>
-                                <a href="gastos_administrativos_anular.php?id_gasto=<?php echo $row_registros['id_gasto']; ?>">Anular</a>
-                            <?php } ?>
+                            <a href="gastos_administrativos_detalle.php?id_gasto=<?php echo $row_registros['id_gasto']; ?>">Ver</a>
                             <a href="gastos_administrativos_pdf.php?id_gasto=<?php echo $row_registros['id_gasto']; ?>" target="_blank">
                                 <img src="img/pdf.png" width="22" title="Comprobante PDF">
                             </a>

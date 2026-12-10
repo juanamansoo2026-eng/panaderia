@@ -31,6 +31,11 @@ function ejes(ctx, x0, y0, ancho, alto, maximo) {
     return alto / maximo;
 }
 
+// CADA CUÁNTAS ETIQUETAS SE ESCRIBE UNA (para que no se pisen si hay muchas)
+function salto(cantidad, ancho) {
+    return Math.max(1, Math.ceil(cantidad * 95 / ancho));
+}
+
 // LEYENDA arriba a la derecha
 function leyenda(ctx, canvas, nombres, colores) {
     ctx.font = '12px Arial';
@@ -62,6 +67,7 @@ function barrasAgrupadas(id, etiquetas, series) {
 
     var anchoGrupo = ancho / etiquetas.length;
     var anchoBarra = (anchoGrupo * 0.8) / series.length;
+    var cada = salto(etiquetas.length, ancho);
     for (var m = 0; m < etiquetas.length; m++) {
         for (var s = 0; s < series.length; s++) {
             var valor = series[s].valores[m];
@@ -71,7 +77,7 @@ function barrasAgrupadas(id, etiquetas, series) {
         }
         ctx.fillStyle = '#333333';
         ctx.textAlign = 'center';
-        ctx.fillText(etiquetas[m], x0 + m * anchoGrupo + anchoGrupo / 2, y0 + 18);
+        if (m % cada == 0) { ctx.fillText(etiquetas[m], x0 + m * anchoGrupo + anchoGrupo / 2, y0 + 18); }
     }
 
     var nombres = [];
@@ -131,51 +137,57 @@ function graficoTorta(id, datos) {
     }
 }
 
-// 3) LÍNEAS: total real, objetivo o tope (punteado) y tendencia.
-// masEsMejor = true (ventas): verde si supera el objetivo. false (compras y gastos): rojo si pasa el tope.
-function graficoLineas(id, etiquetas, valores, objetivo, tendencia, masEsMejor, nombreObjetivo) {
+// 3) LÍNEAS: total real y tendencia (para ver si va subiendo o bajando).
+// Si se pone un objetivo (solo ventas): línea punteada, verde arriba del objetivo y rojo abajo.
+function graficoLineas(id, etiquetas, valores, objetivo, tendencia) {
     var canvas = document.getElementById(id);
     var ctx = canvas.getContext('2d');
     limpiar(ctx, canvas);
 
     var x0 = 80, y0 = canvas.height - 40, ancho = canvas.width - 260, alto = canvas.height - 70;
-    var maximo = objetivo;
+    var maximo = (objetivo > 0) ? objetivo : 1;
     for (var i = 0; i < valores.length; i++) { if (valores[i] > maximo) { maximo = valores[i]; } }
     for (var i = 0; i < tendencia.length; i++) { if (tendencia[i] > maximo) { maximo = tendencia[i]; } }
     maximo = maximo * 1.1;
     var escala = ejes(ctx, x0, y0, ancho, alto, maximo);
 
     var paso = (valores.length > 1) ? ancho / (valores.length - 1) : 0;
-    var yObjetivo = y0 - objetivo * escala;
+    var nombres = ['Total real', 'Tendencia'];
+    var colores = ['#A8613A', '#8C8C8C'];
 
-    // zonas de sobrecumplimiento / déficit entre la línea real y el objetivo
-    for (var i = 0; i < valores.length - 1; i++) {
-        var xa = x0 + i * paso, xb = x0 + (i + 1) * paso;
+    if (objetivo > 0) {
+        var yObjetivo = y0 - objetivo * escala;
+
+        // verde = arriba del objetivo, rojo = abajo
+        for (var i = 0; i < valores.length - 1; i++) {
+            var xa = x0 + i * paso, xb = x0 + (i + 1) * paso;
+            ctx.beginPath();
+            ctx.moveTo(xa, yObjetivo);
+            ctx.lineTo(xa, y0 - valores[i] * escala);
+            ctx.lineTo(xb, y0 - valores[i + 1] * escala);
+            ctx.lineTo(xb, yObjetivo);
+            ctx.closePath();
+            ctx.fillStyle = ((valores[i] + valores[i + 1]) / 2 >= objetivo) ? 'rgba(106,168,79,0.25)' : 'rgba(204,65,37,0.20)';
+            ctx.fill();
+        }
+
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = '#6B3A1F';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(xa, yObjetivo);
-        ctx.lineTo(xa, y0 - valores[i] * escala);
-        ctx.lineTo(xb, y0 - valores[i + 1] * escala);
-        ctx.lineTo(xb, yObjetivo);
-        ctx.closePath();
-        var arriba = ((valores[i] + valores[i + 1]) / 2 >= objetivo);
-        var bien = masEsMejor ? arriba : !arriba;
-        ctx.fillStyle = bien ? 'rgba(106,168,79,0.25)' : 'rgba(204,65,37,0.20)';
-        ctx.fill();
-    }
+        ctx.moveTo(x0, yObjetivo);
+        ctx.lineTo(x0 + ancho, yObjetivo);
+        ctx.stroke();
 
-    // objetivo
-    ctx.setLineDash([6, 4]);
-    ctx.strokeStyle = '#6B3A1F';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x0, yObjetivo);
-    ctx.lineTo(x0 + ancho, yObjetivo);
-    ctx.stroke();
+        nombres.push('Objetivo ' + plata(objetivo), 'Arriba del objetivo', 'Abajo del objetivo');
+        colores.push('#6B3A1F', 'rgba(106,168,79,0.5)', 'rgba(204,65,37,0.4)');
+    }
 
     // tendencia
     if (tendencia.length > 1) {
         ctx.setLineDash([2, 4]);
         ctx.strokeStyle = '#8C8C8C';
+        ctx.lineWidth = 2;
         ctx.beginPath();
         for (var i = 0; i < tendencia.length; i++) {
             var x = x0 + i * paso, y = y0 - tendencia[i] * escala;
@@ -185,7 +197,7 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia, masEsMejor, 
     }
     ctx.setLineDash([]);
 
-    // facturación real con puntos
+    // total real con puntos
     ctx.strokeStyle = '#A8613A';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -195,6 +207,7 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia, masEsMejor, 
     }
     ctx.stroke();
     ctx.lineWidth = 1;
+    var cada = salto(valores.length, ancho);
     for (var i = 0; i < valores.length; i++) {
         ctx.beginPath();
         ctx.arc(x0 + i * paso, y0 - valores[i] * escala, 4, 0, Math.PI * 2);
@@ -202,11 +215,10 @@ function graficoLineas(id, etiquetas, valores, objetivo, tendencia, masEsMejor, 
         ctx.fill();
         ctx.fillStyle = '#333333';
         ctx.textAlign = 'center';
-        ctx.fillText(etiquetas[i], x0 + i * paso, y0 + 18);
+        if (i % cada == 0) { ctx.fillText(etiquetas[i], x0 + i * paso, y0 + 18); }
     }
 
-    leyenda(ctx, canvas, ['Total real', nombreObjetivo + ' ' + plata(objetivo), 'Tendencia', 'Bien', 'Mal'],
-        ['#A8613A', '#6B3A1F', '#8C8C8C', 'rgba(106,168,79,0.5)', 'rgba(204,65,37,0.4)']);
+    leyenda(ctx, canvas, nombres, colores);
 }
 
 // 3 bis) VARIAS LÍNEAS (vista "Los tres juntos"): una línea por proceso
@@ -247,13 +259,14 @@ function lineasVarias(id, etiquetas, series) {
     ctx.lineWidth = 1;
     ctx.fillStyle = '#333333';
     ctx.textAlign = 'center';
+    var cada = salto(etiquetas.length, ancho);
     for (var i = 0; i < etiquetas.length; i++) {
-        ctx.fillText(etiquetas[i], x0 + i * paso, y0 + 18);
+        if (i % cada == 0) { ctx.fillText(etiquetas[i], x0 + i * paso, y0 + 18); }
     }
     leyenda(ctx, canvas, nombres, COLORES);
 }
 
-// 4) MAPA DE CALOR: cuadros más oscuros = más ventas en ese día y hora
+// 4) MAPA DE CALOR: cada cuadro dice cuántas ventas hubo ese día de la semana a esa hora (más oscuro = más ventas)
 function mapaCalor(id, horas, matriz) {
     var canvas = document.getElementById(id);
     var ctx = canvas.getContext('2d');

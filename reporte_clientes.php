@@ -10,8 +10,7 @@ require_once __DIR__ . '/auth.php';
     // FILTROS
     $fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
     $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
-    $cliente = isset($_GET['cliente']) ? $_GET['cliente'] : '';
-    $forma_pago = isset($_GET['forma_pago']) ? $_GET['forma_pago'] : 'todas';
+    $cliente = isset($_GET['cliente']) ? trim($_GET['cliente']) : ''; // nombre del cliente (se escribe y se autocompleta)
     $pagina = isset($_GET['pagina']) ? (int) $_GET['pagina'] : 1;
 
     // CONSULTA: ventas no anuladas con su cliente y su caja
@@ -23,8 +22,10 @@ require_once __DIR__ . '/auth.php';
         WHERE ventas.estado_venta <> 'Anulado'")
         or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
-    // LISTA PARA EL FILTRO DE CLIENTE
-    $clientes = mysqli_query($conex, "SELECT id_cliente, nombre, apellido FROM clientes ORDER BY nombre, apellido")
+    // LISTA PARA EL FILTRO DE CLIENTE (solo los que compraron)
+    $clientes = mysqli_query($conex, "SELECT id_cliente, nombre, apellido FROM clientes
+        WHERE id_cliente IN (SELECT cliente_id FROM ventas WHERE estado_venta <> 'Anulado')
+        ORDER BY nombre, apellido")
         or die ("Ocurrió un error. Volvé e intentá de nuevo.");
     mysqli_close($conex);
 
@@ -37,8 +38,7 @@ require_once __DIR__ . '/auth.php';
         if (
             ($fecha_desde == '' || $dia >= $fecha_desde) &&
             ($fecha_hasta == '' || $dia <= $fecha_hasta) &&
-            ($cliente == '' || $row['cliente_id'] == $cliente) &&
-            ($forma_pago == 'todas' || strtolower($row['forma_pago']) == $forma_pago)
+            ($cliente == '' || stripos($row['nombre'] . ' ' . $row['apellido'], $cliente) === 0)
         ) {
             $id = $row['cliente_id'];
             if (!isset($ranking[$id])) {
@@ -76,7 +76,7 @@ require_once __DIR__ . '/auth.php';
     $desde_fila = ($pagina - 1) * $por_pagina;
     $filas_pagina = array_slice($ranking, $desde_fila, $por_pagina, true);
 
-    $filtros = 'fecha_desde=' . urlencode($fecha_desde) . '&fecha_hasta=' . urlencode($fecha_hasta) . '&cliente=' . urlencode($cliente) . '&forma_pago=' . urlencode($forma_pago);
+    $filtros = 'fecha_desde=' . urlencode($fecha_desde) . '&fecha_hasta=' . urlencode($fecha_hasta) . '&cliente=' . urlencode($cliente);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -97,32 +97,22 @@ require_once __DIR__ . '/auth.php';
             <form method="GET" action="reporte_clientes.php" onsubmit="return validarFechas()">
                 <div class="div-filtros">
                     <div>
-                        <label for="fecha_desde">Desde:</label>
+                        <label for="fecha_desde">Ventas desde:</label>
                         <input type="date" name="fecha_desde" id="fecha_desde" value="<?php echo htmlspecialchars($fecha_desde); ?>">
                     </div>
                     <div>
-                        <label for="fecha_hasta">Hasta:</label>
+                        <label for="fecha_hasta">Ventas hasta:</label>
                         <input type="date" name="fecha_hasta" id="fecha_hasta" value="<?php echo htmlspecialchars($fecha_hasta); ?>">
                     </div>
                     <div>
                         <label for="cliente">Cliente:</label>
-                        <select name="cliente" id="cliente">
-                            <option value="">Todos</option>
+                        <input type="text" name="cliente" id="cliente" list="lista_clientes" placeholder="Buscar cliente..." autocomplete="off" value="<?php echo htmlspecialchars($cliente); ?>">
+                        <datalist id="lista_clientes">
                             <?php while ($row_cliente = mysqli_fetch_assoc($clientes)) { ?>
-                                <option value="<?php echo $row_cliente['id_cliente']; ?>" <?php if($cliente == $row_cliente['id_cliente']) echo 'selected'; ?>>
-                                    <?php echo htmlspecialchars($row_cliente['nombre'] . ' ' . $row_cliente['apellido']); ?>
+                                <option value="<?php echo htmlspecialchars($row_cliente['nombre'] . ' ' . $row_cliente['apellido']); ?>">
                                 </option>
                             <?php } ?>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="forma_pago">Forma de pago:</label>
-                        <select name="forma_pago" id="forma_pago">
-                            <option value="todas" <?php if($forma_pago == 'todas') echo 'selected'; ?>>Todas</option>
-                            <option value="efectivo" <?php if($forma_pago == 'efectivo') echo 'selected'; ?>>Efectivo</option>
-                            <option value="tarjeta" <?php if($forma_pago == 'tarjeta') echo 'selected'; ?>>Tarjeta</option>
-                            <option value="transferencia" <?php if($forma_pago == 'transferencia') echo 'selected'; ?>>Transferencia</option>
-                        </select>
+                        </datalist>
                     </div>
                     <div style="padding-top: 30px;">
                         <button type="submit" class="button">Buscar</button>

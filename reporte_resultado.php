@@ -29,8 +29,8 @@ require_once __DIR__ . '/auth.php';
         $dia = date('Y-m-d', strtotime($row['fecha']));
         // COMPROBAR LOS FILTROS
         if (
-            ($fecha_desde == '' || $dia >= $fecha_desde) &&
-            ($fecha_hasta == '' || $dia <= $fecha_hasta) &&
+            ($fecha_desde == '' || substr($dia, 0, 7) >= $fecha_desde) &&
+            ($fecha_hasta == '' || substr($dia, 0, 7) <= $fecha_hasta) &&
             ($forma_pago == 'todas' || strtolower($row['forma_pago']) == $forma_pago)
         ) {
             $mes = date('Y-m', strtotime($row['fecha']));
@@ -42,7 +42,7 @@ require_once __DIR__ . '/auth.php';
 
     while ($row = mysqli_fetch_assoc($compras)) {
         $dia = date('Y-m-d', strtotime($row['fecha']));
-        if (($fecha_desde == '' || $dia >= $fecha_desde) && ($fecha_hasta == '' || $dia <= $fecha_hasta)) {
+        if (($fecha_desde == '' || substr($dia, 0, 7) >= $fecha_desde) && ($fecha_hasta == '' || substr($dia, 0, 7) <= $fecha_hasta)) {
             $mes = date('Y-m', strtotime($row['fecha']));
             if (!isset($meses[$mes])) { $meses[$mes] = ['cant_ventas' => 0, 'ventas' => 0, 'compras' => 0, 'gastos' => 0]; }
             $meses[$mes]['compras'] += $row['total'];
@@ -51,7 +51,7 @@ require_once __DIR__ . '/auth.php';
 
     while ($row = mysqli_fetch_assoc($gastos)) {
         $dia = date('Y-m-d', strtotime($row['fecha']));
-        if (($fecha_desde == '' || $dia >= $fecha_desde) && ($fecha_hasta == '' || $dia <= $fecha_hasta)) {
+        if (($fecha_desde == '' || substr($dia, 0, 7) >= $fecha_desde) && ($fecha_hasta == '' || substr($dia, 0, 7) <= $fecha_hasta)) {
             $mes = date('Y-m', strtotime($row['fecha']));
             if (!isset($meses[$mes])) { $meses[$mes] = ['cant_ventas' => 0, 'ventas' => 0, 'compras' => 0, 'gastos' => 0]; }
             $meses[$mes]['gastos'] += $row['monto'];
@@ -103,15 +103,15 @@ require_once __DIR__ . '/auth.php';
             <form method="GET" action="reporte_resultado.php" onsubmit="return validarFechas()">
                 <div class="div-filtros">
                     <div>
-                        <label for="fecha_desde">Desde:</label>
-                        <input type="date" name="fecha_desde" id="fecha_desde" value="<?php echo htmlspecialchars($fecha_desde); ?>">
+                        <label for="fecha_desde">Mes desde:</label>
+                        <input type="month" name="fecha_desde" id="fecha_desde" value="<?php echo htmlspecialchars($fecha_desde); ?>">
                     </div>
                     <div>
-                        <label for="fecha_hasta">Hasta:</label>
-                        <input type="date" name="fecha_hasta" id="fecha_hasta" value="<?php echo htmlspecialchars($fecha_hasta); ?>">
+                        <label for="fecha_hasta">Mes hasta:</label>
+                        <input type="month" name="fecha_hasta" id="fecha_hasta" value="<?php echo htmlspecialchars($fecha_hasta); ?>">
                     </div>
                     <div>
-                        <label for="forma_pago">Forma de pago (ventas):</label>
+                        <label for="forma_pago">Ventas cobradas con:</label>
                         <select name="forma_pago" id="forma_pago">
                             <option value="todas" <?php if($forma_pago == 'todas') echo 'selected'; ?>>Todas</option>
                             <option value="efectivo" <?php if($forma_pago == 'efectivo') echo 'selected'; ?>>Efectivo</option>
@@ -155,7 +155,7 @@ require_once __DIR__ . '/auth.php';
                     <td>$<?php echo number_format($m['ventas'], 2, ',', '.'); ?></td>
                     <td>$<?php echo number_format($m['compras'], 2, ',', '.'); ?></td>
                     <td>$<?php echo number_format($m['gastos'], 2, ',', '.'); ?></td>
-                    <td><strong style="color: <?php echo ($resultado < 0) ? '#b00020' : 'var(--bakery-primary)'; ?>;">$<?php echo number_format($resultado, 2, ',', '.'); ?></strong></td>
+                    <td><strong style="color: <?php echo ($resultado < 0) ? '#b00020' : '#2E7D32'; ?>;">$<?php echo number_format($resultado, 2, ',', '.'); ?></strong></td>
                 </tr>
             <?php }
             if ($total_filas == 0) { ?>
@@ -169,7 +169,7 @@ require_once __DIR__ . '/auth.php';
                     <td>$<?php echo number_format($tot_ventas, 2, ',', '.'); ?></td>
                     <td>$<?php echo number_format($tot_compras, 2, ',', '.'); ?></td>
                     <td>$<?php echo number_format($tot_gastos, 2, ',', '.'); ?></td>
-                    <td>$<?php echo number_format($tot_ventas - $tot_compras - $tot_gastos, 2, ',', '.'); ?></td>
+                    <td style="color: <?php echo ($tot_ventas - $tot_compras - $tot_gastos < 0) ? '#b00020' : '#2E7D32'; ?>;">$<?php echo number_format($tot_ventas - $tot_compras - $tot_gastos, 2, ',', '.'); ?></td>
                 </tr>
             </tfoot>
         </table>

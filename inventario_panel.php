@@ -18,11 +18,12 @@ require_once __DIR__ . '/auth.php';
 
     // BUSCADOR Y FILTRO    
     $buscar = isset($_GET['buscar']) ? trim($_GET['buscar']) : ''; // isset() comprueba si existe, $_GET obtiene el texto que pusimos, ? indica si existe se ejecuta antes de los :, trim() elimina los espacios, : indica falso y '' deja vacío, : si no pongo nada, '' muestra vacio.
-    $estado = isset($_GET['estado']) ? $_GET['estado'] : 'todos'; // isset() comprueba si existe el estado, $_GET obtiene el estado seleccionado que pusimos, ? indica verdadero, : indica falso y 'todos' establece el estado predeterminado.
+    $estado = isset($_GET['estado']) ? $_GET['estado'] : '1'; // isset() comprueba si existe el estado, $_GET obtiene el estado seleccionado que pusimos, ? indica verdadero, : indica falso y '1' (Activos) establece el estado predeterminado.
 
     // VER LOS REGISTROS DE UNA MATERIA PRIMA Y MARCA (si viene vacío se muestra el resumen)
     $materia = isset($_GET['materia']) ? $_GET['materia'] : '';
     $marca = isset($_GET['marca']) ? $_GET['marca'] : '';
+    if ($materia != '') { $estado = 'todos'; } // en los registros de una materia prima se ven todos
 
     // RESUMEN: una fila por materia prima y marca, sumando el stock de los registros activos
     $resumen = [];
@@ -95,9 +96,9 @@ require_once __DIR__ . '/auth.php';
                         <div>
                             <label for="estado">Estado:</label>
                             <select name="estado" id="estado">
-                                <option value="todos" <?php if($estado == 'todos') echo 'selected'; ?>>Todos</option>
                                 <option value="1" <?php if($estado == '1') echo 'selected'; ?>>Activos</option>
                                 <option value="0" <?php if($estado == '0') echo 'selected'; ?>>Inactivos</option>
+                                <option value="todos" <?php if($estado == 'todos') echo 'selected'; ?>>Todos</option>
                             </select>
                         </div>
 

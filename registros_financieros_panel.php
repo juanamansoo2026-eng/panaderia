@@ -9,6 +9,19 @@ $tipo = isset($_GET['tipo']) ? $_GET['tipo'] : 'todos';
 $fecha_desde = isset($_GET['fecha_desde']) ? $_GET['fecha_desde'] : '';
 $fecha_hasta = isset($_GET['fecha_hasta']) ? $_GET['fecha_hasta'] : '';
 
+// TIPOS DE MOVIMIENTO (select)
+$tipos_mov = [
+    'apertura' => 'Apertura de caja',
+    'cierre' => 'Cierre de caja',
+    'compra' => 'Compra a proveedores',
+    'gasto' => 'Gasto',
+    'aporte' => 'Aporte (ingresar dinero)',
+    'anulacion_venta' => 'Anulación de venta',
+    'anulacion_compra' => 'Anulación de compra',
+    'anulacion_gasto' => 'Anulación de gasto',
+    'anulacion_aporte' => 'Anulación de aporte',
+];
+
 // CAPITAL TOTAL (ingresos - egresos, sin filtros)
 $capital = mysqli_fetch_assoc(mysqli_query($conex, "SELECT
     IFNULL(SUM(CASE WHEN tipo = 'INGRESO' THEN monto ELSE 0 END), 0) - IFNULL(SUM(CASE WHEN tipo = 'EGRESO' THEN monto ELSE 0 END), 0) AS total
@@ -17,7 +30,7 @@ or die ("Ocurrió un error. Volvé e intentá de nuevo.");
 
 // MOVIMIENTOS DEL CAPITAL (los renglones COMPRA son de cuando había presupuesto de compras; no se muestran)
 // manual = dinero cargado a mano con "Ingresar dinero" (se puede anular); gasto_desc = qué fue el gasto
-$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha, r.pedido_compra_id, CONCAT(ec.nombre, ' ', ec.apellido) AS compra_proveedor,
+$registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.monto, r.desripcion, r.fecha, r.pedido_compra_id, r.gasto_id, CONCAT(ec.nombre, ' ', ec.apellido) AS compra_proveedor,
     g.descripcion AS gasto_desc, c.nombre_categoria,
     (r.tipo = 'INGRESO' AND r.desripcion NOT LIKE 'Cierre de caja%' AND r.desripcion NOT LIKE 'Anulación%'
         AND r.desripcion <> 'Devolución de presupuesto de compras') AS manual,
@@ -29,7 +42,7 @@ $registros = mysqli_query($conex, "SELECT r.id_registro_financiero, r.tipo, r.mo
         AND (v.estado_venta <> 'Anulado' OR v.fecha_anulacion > t.fecha_cierre))
     ELSE 0 END) AS tarjeta_vieja
     FROM registros_financieros r
-    LEFT JOIN gastos_administrativos g ON r.tipo = 'EGRESO' AND r.gasto_id = g.id_gasto
+    LEFT JOIN gastos_administrativos g ON g.id_gasto = r.gasto_id
     LEFT JOIN categoria_gasto c ON c.id_categoria_gasto = g.categoria_gasto_id
     LEFT JOIN pedido_compra pc ON pc.id_pedido_compra = r.pedido_compra_id
     LEFT JOIN proveedor ec ON ec.id_proveedor = pc.proveedor_id
@@ -78,11 +91,14 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
             <!-- FILTROS -->
             <form method="GET" action="registros_financieros_panel.php" class="div-filtros">
                 <div>
-                    <label>Ver:</label>
+                    <label>Tipo de movimiento:</label>
                     <select name="tipo">
-                        <option value="todos" <?php if ($tipo == 'todos') echo 'selected'; ?>>Todo</option>
-                        <option value="INGRESO" <?php if ($tipo == 'INGRESO') echo 'selected'; ?>>Solo lo que entró</option>
-                        <option value="EGRESO" <?php if ($tipo == 'EGRESO') echo 'selected'; ?>>Solo lo que salió</option>
+                        <option value="todos" <?php if ($tipo == 'todos') echo 'selected'; ?>>Todos</option>
+                        <option value="INGRESO" <?php if ($tipo == 'INGRESO') echo 'selected'; ?>>Todo lo que entró</option>
+                        <option value="EGRESO" <?php if ($tipo == 'EGRESO') echo 'selected'; ?>>Todo lo que salió</option>
+                        <?php foreach ($tipos_mov as $valor => $nombre) { ?>
+                            <option value="<?php echo $valor; ?>" <?php if ($tipo == $valor) echo 'selected'; ?>><?php echo $nombre; ?></option>
+                        <?php } ?>
                     </select>
                 </div>
                 <div>
@@ -138,8 +154,36 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                     $saldo += $row_registros['monto'];
                 }
 
+                // TIPO DE MOVIMIENTO Y TEXTO QUE SE MUESTRA
+                $d = $row_registros['desripcion'];
+                $mov = '';
+                if (strpos($d, 'Apertura de caja') === 0) { $mov = 'apertura'; }
+                elseif (strpos($d, 'Cierre de caja') === 0) { $mov = 'cierre'; }
+                elseif (strpos($d, 'Anulación venta') === 0) { $mov = 'anulacion_venta'; }
+                elseif (strpos($d, 'Anulación compra') === 0) { $mov = 'anulacion_compra'; }
+                elseif (strpos($d, 'Anulación gasto') === 0) { $mov = 'anulacion_gasto'; }
+                elseif (strpos($d, 'Anulación ingreso') === 0) { $mov = 'anulacion_aporte'; }
+                elseif ($row_registros['tipo'] == 'EGRESO' && ($row_registros['pedido_compra_id'] != '' || strpos($d, 'Compra') === 0)) { $mov = 'compra'; }
+                elseif ($row_registros['tipo'] == 'EGRESO' && ($row_registros['gasto_id'] != '' || strpos($d, 'Gasto') === 0)) { $mov = 'gasto'; }
+                elseif ($row_registros['manual'] == 1) { $mov = 'aporte'; }
+
+                $proveedor = ($row_registros['compra_proveedor'] != '') ? ' - ' . $row_registros['compra_proveedor'] : '';
+                $texto = $d;
+                if ($mov == 'compra' && $row_registros['pedido_compra_id'] != '') {
+                    $texto = 'Compra a proveedores #' . $row_registros['pedido_compra_id'] . $proveedor;
+                } elseif ($mov == 'anulacion_compra' && $row_registros['pedido_compra_id'] != '') {
+                    $texto = 'Anulación compra a proveedores #' . $row_registros['pedido_compra_id'] . $proveedor;
+                } elseif ($mov == 'gasto' && $row_registros['gasto_desc'] != '') {
+                    $texto = $d . ' - ' . $row_registros['gasto_desc'] . ' (' . $row_registros['nombre_categoria'] . ')';
+                } elseif ($mov == 'anulacion_gasto' && $row_registros['gasto_desc'] != '') {
+                    // se guarda "Anulación gasto #N - quién - motivo": quién se ve en Ver, acá va el gasto y el motivo
+                    $resto = substr($d, strlen('Anulación gasto #' . $row_registros['gasto_id'] . ' - '));
+                    $motivo = (strpos($resto, ' - ') !== false) ? substr($resto, strpos($resto, ' - ') + 3) : $resto;
+                    $texto = 'Anulación gasto #' . $row_registros['gasto_id'] . ' - ' . $row_registros['gasto_desc'] . ' (' . $row_registros['nombre_categoria'] . ') - ' . $motivo;
+                }
+
                 // COMPROBAR BUSCADOR Y FILTRO
-                if (($tipo == 'todos' || $row_registros['tipo'] == $tipo)
+                if (($tipo == 'todos' || $mov == $tipo || $row_registros['tipo'] == $tipo)
                     && ($fecha_desde == '' || $fecha >= $fecha_desde)
                     && ($fecha_hasta == '' || $fecha <= $fecha_hasta)) {
 
@@ -157,7 +201,7 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                         if ($transferencia > 0) { $partes[] = array($base . ' - transferencia', $transferencia); }
                         if ($tarjeta > 0) { $partes[] = array($base . ' - tarjeta', $tarjeta); }
                     } else {
-                        $partes[] = array(($row_registros['tipo'] == 'EGRESO' && $row_registros['pedido_compra_id'] != '') ? 'Compra a proveedores' . ($row_registros['compra_proveedor'] != '' ? ' - ' . $row_registros['compra_proveedor'] : '') : $row_registros['desripcion'], $row_registros['monto']); // las compras se ven en detalle con Ver
+                        $partes[] = array($texto, $row_registros['monto']);
                     }
                     $saldo_fila = $saldo_despues;
                     foreach ($partes as $parte) {
@@ -166,7 +210,6 @@ $puede_anular = puedeAbrirPagina($_SESSION['id_rol'], 'registros_financieros_anu
                     <td><?php echo date('d/m/Y H:i', strtotime($row_registros['fecha'])); ?></td>
                     <td>
                         <?php echo htmlspecialchars($parte[0]); ?>
-                        <?php if ($row_registros['gasto_desc'] != '') { echo ' - ' . htmlspecialchars($row_registros['gasto_desc']) . ' (' . htmlspecialchars($row_registros['nombre_categoria']) . ')'; } ?>
                         <?php if ($row_registros['anulado'] > 0) { ?> <span class="bakery-badge">Anulado</span><?php } ?>
                     </td>
                     <?php if ($row_registros['tipo'] == 'INGRESO') { ?>

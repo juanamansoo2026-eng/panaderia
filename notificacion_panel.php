@@ -23,7 +23,7 @@ if (!hayTablasAvisos($conex)) {
     $tipo = isset($_GET['tipo']) ? $_GET['tipo'] : '';
     $pagina = isset($_GET['pagina']) ? (int) $_GET['pagina'] : 1;
 
-    $registros = mysqli_query($conex, "SELECT id, fecha, tipo, mensaje, leida, fecha_lectura
+    $registros = mysqli_query($conex, "SELECT id, fecha, tipo, mensaje, leida, fecha_lectura, referencia
         FROM notificacion
         WHERE destino_perfil = '$id_rol'
         ORDER BY leida ASC, fecha DESC")
@@ -92,7 +92,6 @@ if (!hayTablasAvisos($conex)) {
                 <div class="b1">
                     <a class="button" href="notificacion_leer.php?todas=1">Marcar todos como leídos</a>
                     <?php if ($id_rol == ROL_ADMINISTRADOR) { ?>
-                        <a class="button" href="revisar_alertas.php">Revisar ahora</a>
                         <a class="button" href="configuracion_panel.php">Configurar avisos</a>
                     <?php } ?>
                 </div>
@@ -120,6 +119,9 @@ if (!hayTablasAvisos($conex)) {
                     <td style="text-align: left;"><?php echo htmlspecialchars($row['mensaje']); ?></td>
                     <td><?php echo ($row['leida'] == 1) ? 'Leído ' . date('d-m-Y H:i', strtotime($row['fecha_lectura'])) : 'Sin leer'; ?></td>
                     <td>
+                        <?php if ($row['tipo'] == 'Venta inusual' && puedo('ventas')) { ?>
+                            <a href="ventas_detalle.php?id_venta=<?php echo (int) str_replace('venta_', '', $row['referencia']); ?>">Ver venta</a>
+                        <?php } ?>
                         <?php if ($row['leida'] == 0) { ?>
                             <a href="notificacion_leer.php?id=<?php echo $row['id']; ?>">Marcar leído</a>
                         <?php } ?>
