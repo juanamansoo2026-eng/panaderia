@@ -92,6 +92,7 @@ if (!hayTablasAvisos($conex)) {
                 <div class="b1">
                     <a class="button" href="notificacion_leer.php?todas=1">Marcar todos como leídos</a>
                     <?php if ($id_rol == ROL_ADMINISTRADOR) { ?>
+                        <a class="button" href="revisar_alertas.php">Revisar ahora</a>
                         <a class="button" href="configuracion_panel.php">Configurar avisos</a>
                     <?php } ?>
                 </div>
