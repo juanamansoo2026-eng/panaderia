@@ -8,9 +8,9 @@
     /* Paleta de Colores de Panadería Moderna */
     --bakery-dark: #2C1810;          /* Café Espreso / Chocolate Oscuro */
     --bakery-dark-hover: #1A0E0A;
-    --bakery-primary: #8A5A3A;       /* Dorado Artesanal / Terracota */
-    --bakery-primary-hover: #6E4529;
-    --bakery-accent: #B08968;        /* Trigo Dorado / Ámbar */
+    --bakery-primary: #B85C28;       /* Dorado Artesanal / Terracota */
+    --bakery-primary-hover: #96471C;
+    --bakery-accent: #D97706;        /* Trigo Dorado / Ámbar */
     --bakery-bg: #FAF6F0;            /* Crema Mañana / Marfil Suave */
     --bakery-surface: #FFFFFF;       /* Superficie Blanca para Tarjetas */
     --bakery-border: #EADEC9;        /* Borde Suave Tono Maíz/Crema */
@@ -194,11 +194,11 @@ button, .button, input[type="submit"], input[type="button"], a.button {
     font-size: 0.92rem;
     font-weight: 600;
     color: #FFFFFF !important;
-    background: linear-gradient(135deg, var(--bakery-primary), #8A5A3A);
+    background: linear-gradient(135deg, var(--bakery-primary), #A64E1E);
     border: none;
     border-radius: 50px;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(138, 90, 58, 0.25);
+    box-shadow: 0 4px 12px rgba(184, 92, 40, 0.25);
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     margin: 5px;
     text-transform: none;
@@ -209,7 +209,7 @@ button, .button, input[type="submit"], input[type="button"], a.button {
 button:hover, .button:hover, input[type="submit"]:hover, input[type="button"]:hover, a.button:hover {
     background: linear-gradient(135deg, var(--bakery-primary-hover), var(--bakery-dark));
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(138, 90, 58, 0.35);
+    box-shadow: 0 6px 16px rgba(184, 92, 40, 0.35);
     color: #FFFFFF !important;
 }
 
@@ -265,7 +265,7 @@ table {
 
 /* Reemplazar cabecera heredada (como background:#c561ff) */
 th, tr[style*="background"] th, tr[style*="#c561ff"] {
-    background: linear-gradient(135deg, var(--bakery-dark), #4A3020) !important;
+    background: linear-gradient(135deg, var(--bakery-dark), #4A2E1B) !important;
     color: #FFFFFF !important;
     font-weight: 600;
     font-size: 0.9rem;
@@ -305,12 +305,12 @@ td input[type="image"] {
     transition: transform 0.2s ease, filter 0.2s ease;
     padding: 4px;
     border-radius: 6px;
-    background: rgba(138, 90, 58, 0.08);
+    background: rgba(184, 92, 40, 0.08);
 }
 
 td input[type="image"]:hover {
     transform: scale(1.2);
-    background: rgba(138, 90, 58, 0.2);
+    background: rgba(184, 92, 40, 0.2);
 }
 
 .table-action {
@@ -323,7 +323,7 @@ td input[type="image"]:hover {
     padding: 6px;
     margin: 0;
     color: var(--bakery-primary) !important;
-    background: rgba(138, 90, 58, 0.08) !important;
+    background: rgba(184, 92, 40, 0.08) !important;
     border: 1px solid var(--bakery-border);
     border-radius: 8px;
     box-shadow: none;
@@ -379,7 +379,7 @@ textarea {
 
 input:focus, select:focus, textarea:focus {
     border-color: var(--bakery-primary);
-    box-shadow: 0 0 0 3.5px rgba(138, 90, 58, 0.15);
+    box-shadow: 0 0 0 3.5px rgba(184, 92, 40, 0.15);
     background-color: #FFFFFF;
 }
 
@@ -639,7 +639,7 @@ h3 { font-size: 1.1rem !important; }
 
 /* Botones planos y cuadrados */
 button, .button, input[type="submit"], input[type="button"], a.button {
-    background: #6E4529 !important;
+    background: #6B3E26 !important;
     background-image: none !important;
     color: #FFFFFF !important;
     border: 1px solid #3E2316 !important;
@@ -650,7 +650,7 @@ button, .button, input[type="submit"], input[type="button"], a.button {
     transform: none !important;
 }
 button:hover, .button:hover, input[type="submit"]:hover, a.button:hover {
-    background: #4A3020 !important;
+    background: #4E2C1B !important;
     transform: none !important;
 }
 .button-outline, a.button-outline, button.button-outline, .button.button-outline, a.button.button-outline {
@@ -677,7 +677,7 @@ input, select, textarea {
     font-family: Verdana, Arial, Helvetica, sans-serif !important;
 }
 input:focus, select:focus, textarea:focus {
-    outline: 1px solid #6E4529 !important;
+    outline: 1px solid #6B3E26 !important;
 }
 
 /* Tablas con grilla */
@@ -686,7 +686,7 @@ table {
     border: 1px solid #8C7B6B !important;
 }
 th {
-    background: #6E4529 !important;
+    background: #6B3E26 !important;
     background-image: none !important;
     color: #FFFFFF !important;
     border: 1px solid #3E2316 !important;
@@ -731,30 +731,30 @@ input, select, textarea { border-radius: 4px !important; border-color: #C9BBA8 !
 .icon-badge { border-radius: 8px !important; }
 .bakery-badge { border-radius: 4px !important; }
 table { border-radius: 6px !important; overflow: hidden; border-collapse: separate !important; border-spacing: 0 !important; border-color: #D6C8B4 !important; }
-th { border: none !important; border-right: 1px solid #4A3020 !important; }
+th { border: none !important; border-right: 1px solid #5A3320 !important; }
 td { border: none !important; border-bottom: 1px solid #E6DCCD !important; }
 .dashboard-card:hover { box-shadow: 0 3px 10px rgba(62, 35, 22, 0.16) !important; }
 /* Tono naranja más claro, sin grises (01/12/2026) */
-body { background: #FBF3E6 !important; }
-.container, div.container, .table-container, .dashboard-card { border-color: #EADCC4 !important; }
-.icon-badge { background: #F3DFC0 !important; }
+body { background: #FBF3EA !important; }
+.container, div.container, .table-container, .dashboard-card { border-color: #F0D5BC !important; }
+.icon-badge { background: #FDE8D6 !important; }
 button, .button, input[type="submit"], input[type="button"], a.button {
-    background: #8A5A3A !important;
-    border-color: #6E4529 !important;
+    background: #A8613A !important;
+    border-color: #8A4D2C !important;
 }
-button:hover, .button:hover, input[type="submit"]:hover, a.button:hover { background: #6E4529 !important; }
+button:hover, .button:hover, input[type="submit"]:hover, a.button:hover { background: #8F5030 !important; }
 .button-outline, a.button-outline, button.button-outline, .button.button-outline, a.button.button-outline, .table-action {
-    background: #F6D9CC !important;
-    color: #6E4529 !important;
-    border-color: #D6CBB9 !important;
+    background: #FDEBDC !important;
+    color: #8A4318 !important;
+    border-color: #EBC3A2 !important;
 }
-.button-outline:hover, a.button-outline:hover, .button.button-outline:hover, a.button.button-outline:hover { background: #EEC6B4 !important; }
-input, select, textarea { border-color: #D6CBB9 !important; }
-th { background: #8A5A3A !important; border-right-color: #8A5A3A !important; }
-td { border-bottom-color: #F1E8DA !important; }
+.button-outline:hover, a.button-outline:hover, .button.button-outline:hover, a.button.button-outline:hover { background: #F9DCC4 !important; }
+input, select, textarea { border-color: #EBC9AC !important; }
+th { background: #A8613A !important; border-right-color: #96532F !important; }
+td { border-bottom-color: #F6E2D0 !important; }
 tr:hover td { background: #FFF6EE !important; }
-table { border-color: #EADCC4 !important; }
-.bakery-badge { border-color: #D6CBB9 !important; color: #6E4529 !important; }
+table { border-color: #F0D5BC !important; }
+.bakery-badge { border-color: #EBC3A2 !important; color: #8A4318 !important; }
 
 
 /* ============================================================
@@ -802,7 +802,7 @@ table { border-color: #EADCC4 !important; }
         grid-template-columns: 1fr 1fr;
         gap: 6px 10px;
         padding: 10px 0;
-        border-bottom: 1px solid #F1E8DA;
+        border-bottom: 1px solid #F6E2D0;
     }
     .producto-row td, .materia-row td,
     #tablaProductos tr:not(.producto-row) th, #tablaProductos tr:not(.producto-row) td,
@@ -963,39 +963,5 @@ table tfoot td {
     .div-mayor .b1 { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 }
 
-/* ============================================================
-   PALETA 10/12/2026 (2da): marrón tostado, trigo y salmón;
-   lavanda y celeste solo como detalle. Respaldos: _respaldo_colores_2026-12-10 (caramelo) y _respaldo_colores_cafe_2026-12-10 (café con leche)
-   ============================================================ */
-:root {
-    --bakery-primary: #8A5A3A;
-    --bakery-primary-hover: #6E4529;
-    --bakery-accent: #B08968;
-    --bakery-bg: #FBF3E6;
-    --bakery-border: #EADCC4;
-    --bakery-row-hover: #D6E9F7;
-}
-body { background: #FBF3E6 !important; }
-.container, div.container, .table-container, .dashboard-card, table { border-color: #EADCC4 !important; }
-.icon-badge { background: #F3DFC0 !important; }
-.dashboard-card:nth-child(even) .icon-badge { background: #F6D9CC !important; }
-th { background: #8A5A3A !important; color: #FFFFFF !important; border-right-color: #6E4529 !important; }
-tbody tr:nth-child(even) td { background: #EEF6FC !important; }
-tr:hover td, tbody tr:hover td, tbody tr:nth-child(even):hover td { background: #D6E9F7 !important; }
-input:focus, select:focus, textarea:focus { border-color: #B08968 !important; box-shadow: 0 0 0 3px #CDE3F4 !important; outline: none; }
-.mensaje { background: #E1E2F8; color: #2E3466; border: 1px solid #9B9FE8; }
-.mensaje.info { background: #E1E2F8 !important; color: #2E3466 !important; border: 1px solid #9B9FE8 !important; }
-
-/* Toques de panadería (10/12/2026): dorado de pan, frutilla y chocolate */
-h2::after { display: block !important; background: #D4A65A !important; }
-.dashboard-card { border-top: 4px solid #D4A65A !important; }
-.dashboard-card:nth-child(4n+2) { border-top-color: #D9886A !important; }
-.dashboard-card:nth-child(4n+3) { border-top-color: #9B9FE8 !important; }
-.dashboard-card:nth-child(4n+4) { border-top-color: #9BC7E8 !important; }
-.dashboard-card:nth-child(4n+1) .icon-badge { background: #F3DFC0 !important; }
-.dashboard-card:nth-child(4n+2) .icon-badge { background: #F6D9CC !important; }
-.dashboard-card:nth-child(4n+3) .icon-badge { background: #E1E2F8 !important; }
-.dashboard-card:nth-child(4n+4) .icon-badge { background: #DDEBF7 !important; }
-.bakery-badge { background: #FBEFD9 !important; border-color: #E8C99B !important; color: #6B4A3A !important; }
-footer { border-top-color: #D4A65A !important; }
-.nav-class { border-bottom: 3px solid #D4A65A !important; }
+/* Íconos de las tarjetas del mismo tamaño que en el Inicio (10/12/2026) */
+.dashboard-card .icon-badge { font-size: 2.2rem; }

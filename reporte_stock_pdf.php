@@ -58,7 +58,7 @@ while ($row = mysqli_fetch_assoc($materias)) {
         $precio = ($row['ultimo_precio'] !== null) ? $row['ultimo_precio'] : $row['Precio'];
         $cant_comprada = isset($comprado[$id]) ? $comprado[$id]['cantidad'] : 0;
         $total_comprado = isset($comprado[$id]) ? $comprado[$id]['total'] : 0;
-        if ($row['stock'] > 0 || $cant_comprada > 0) {
+        if (($fecha_desde == '' && $fecha_hasta == '') ? ($row['stock'] > 0 || $cant_comprada > 0) : $cant_comprada > 0) { // con fechas: solo lo que se compró en esas fechas
             $valor = $row['stock'] * $precio;
             $tot_stock += $row['stock'];
             $tot_valor += $valor;
@@ -81,7 +81,7 @@ if ($rellenocuadro == '') {
     $rellenocuadro = '<tr><td colspan=8>No hay materias primas con stock o compras.</td></tr>';
 }
 
-$texto_filtros = 'Compras desde: '.($fecha_desde == '' ? '-' : date('d/m/Y', strtotime($fecha_desde))).' | Hasta: '.($fecha_hasta == '' ? '-' : date('d/m/Y', strtotime($fecha_hasta))).' | Proveedor: '.$nombre_proveedor;
+$texto_filtros = 'Entró por compras desde: '.($fecha_desde == '' ? '-' : date('d/m/Y', strtotime($fecha_desde))).' | Hasta: '.($fecha_hasta == '' ? '-' : date('d/m/Y', strtotime($fecha_hasta))).' | Proveedor: '.$nombre_proveedor;
 
 $html = '
 <html>

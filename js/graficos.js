@@ -124,14 +124,18 @@ function graficoTorta(id, datos) {
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        // porcentaje en el medio de la porción
+        // porcentaje en el medio de la porción (solo si la porción es grande, para que no se pisen)
+        var porcentaje = (datos[i].valor / total * 100).toFixed(1);
         var medio = inicio + porcion / 2;
-        ctx.fillStyle = '#222222';
-        ctx.font = 'bold 12px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText((datos[i].valor / total * 100).toFixed(1) + '%', cx + Math.cos(medio) * radio * 0.75, cy + Math.sin(medio) * radio * 0.75);
+        if (porcentaje >= 5) {
+            ctx.fillStyle = (i % COLORES.length == 0) ? '#FFFFFF' : '#222222';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(porcentaje + '%', cx + Math.cos(medio) * radio * 0.72, cy + Math.sin(medio) * radio * 0.72);
+        }
 
-        nombres.push(datos[i].nombre + ' (' + plata(datos[i].valor) + ')');
+        // en la leyenda va el porcentaje de todas
+        nombres.push(datos[i].nombre + ' (' + plata(datos[i].valor) + ') - ' + porcentaje + '%');
         inicio += porcion;
     }
     // agujero del medio
@@ -146,9 +150,9 @@ function graficoTorta(id, datos) {
     ctx.textAlign = 'left';
     for (var i = 0; i < nombres.length; i++) {
         ctx.fillStyle = COLORES[i % COLORES.length];
-        ctx.fillRect(canvas.width - 300, 40 + i * 22, 12, 12);
+        ctx.fillRect(canvas.width - 320, 40 + i * 22, 12, 12);
         ctx.fillStyle = '#333333';
-        ctx.fillText(nombres[i], canvas.width - 282, 50 + i * 22);
+        ctx.fillText(nombres[i], canvas.width - 302, 50 + i * 22);
     }
 }
 
@@ -279,7 +283,7 @@ function lineasVarias(id, etiquetas, series) {
     leyenda(ctx, canvas, nombres, COLORES);
 }
 
-// 4) MAPA DE CALOR: cada cuadro dice cuántas ventas hubo ese día de la semana a esa hora (celeste = sin ventas; de trigo a marrón = más ventas)
+// 4) MAPA DE CALOR: cada cuadro dice cuántas ventas hubo ese día de la semana a esa hora (más oscuro = más ventas)
 function mapaCalor(id, horas, matriz) {
     var canvas = document.getElementById(id);
     var ctx = canvas.getContext('2d');
@@ -302,16 +306,9 @@ function mapaCalor(id, horas, matriz) {
         ctx.fillText(dias[d], x0 - 8, y0 + d * altoCelda + altoCelda / 2 + 4);
         for (var h = 0; h < horas.length; h++) {
             var intensidad = matriz[d][h] / maximo; // de 0 a 1
-            // sin ventas = celeste clarito; con ventas va de trigo a marrón tostado
-            var escalaCalor = ['#F7E3C4', '#EFC98F', '#E4A66E', '#D9886A', '#B8673F', '#8A5A3A'];
-            var nivel = Math.ceil(intensidad * escalaCalor.length) - 1;
-            if (matriz[d][h] == 0) {
-                ctx.fillStyle = '#EEF6FC';
-            } else {
-                ctx.fillStyle = escalaCalor[nivel];
-            }
+            ctx.fillStyle = 'rgba(217, 136, 106, ' + (0.06 + intensidad * 0.79) + ')';
             ctx.fillRect(x0 + h * anchoCelda, y0 + d * altoCelda, anchoCelda - 2, altoCelda - 2);
-            ctx.fillStyle = (matriz[d][h] > 0 && nivel >= 4) ? '#FFFFFF' : '#333333';
+            ctx.fillStyle = '#333333';
             ctx.textAlign = 'center';
             ctx.fillText(matriz[d][h], x0 + h * anchoCelda + anchoCelda / 2, y0 + d * altoCelda + altoCelda / 2 + 4);
         }

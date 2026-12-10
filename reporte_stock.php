@@ -60,7 +60,7 @@ require_once __DIR__ . '/auth.php';
             $cant_comprada = isset($comprado[$id]) ? $comprado[$id]['cantidad'] : 0;
             $total_comprado = isset($comprado[$id]) ? $comprado[$id]['total'] : 0;
             // si no tiene stock ni compras en el período, no se muestra
-            if ($row['stock'] > 0 || $cant_comprada > 0) {
+            if (($fecha_desde == '' && $fecha_hasta == '') ? ($row['stock'] > 0 || $cant_comprada > 0) : $cant_comprada > 0) { // con fechas: solo lo que se compró en esas fechas
                 $filas[] = [
                     'materia' => $row['nombre_mp'],
                     'marca' => $row['nombre_marca'],

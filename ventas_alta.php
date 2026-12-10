@@ -37,9 +37,9 @@ while ($row_producto = $productos_result->fetch_assoc()) {
     <style>
         /* BUSCADOR DE PRODUCTOS (autocompletado) */
         .celda-buscador { position: relative; }
-        .sugerencias { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #D6CBB9; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); max-height: 240px; overflow-y: auto; }
+        .sugerencias { display: none; position: absolute; left: 0; right: 0; top: 100%; z-index: 20; background: #fff; border: 1px solid #D9B99B; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.12); max-height: 240px; overflow-y: auto; }
         .sugerencias div { padding: 8px 12px; cursor: pointer; }
-        .sugerencias div:hover, .sugerencias div.activa { background: #F3DFC0; }
+        .sugerencias div:hover, .sugerencias div.activa { background: #FDE8D6; }
         .sugerencias .sin-resultados { color: #888; cursor: default; }
     </style>
 </head>
@@ -151,10 +151,10 @@ while ($row_producto = $productos_result->fetch_assoc()) {
             </table>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 25px;">
-                <button type="button" id="agregarProducto" class="button-outline"><svg width="25px" height="25px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <circle cx="12" cy="12" r="10" stroke="#8A5A3A" stroke-width="1.5"></circle> <path d="M15 12L12 12M12 12L9 12M12 12L12 9M12 12L12 15" stroke="#8A5A3A" stroke-width="1.5" stroke-linecap="round"></path></g></svg>  Agregar Otro Producto</button>
+                <button type="button" id="agregarProducto" class="button-outline"><svg width="25px" height="25px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <circle cx="12" cy="12" r="10" stroke="#B85C28" stroke-width="1.5"></circle> <path d="M15 12L12 12M12 12L9 12M12 12L12 9M12 12L12 15" stroke="#B85C28" stroke-width="1.5" stroke-linecap="round"></path></g></svg>  Agregar Otro Producto</button>
                 <div>
                     <button type="submit" name="enviar"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3zM7 3v6h10V3M7 21v-8h10v8"/></svg>Confirmar Venta</button>
-                    <a class="button button-outline" href="ventas_panel.php"><svg width="25px" height="25px" fill="#8A5A3A" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" stroke="#8A5A3A"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <title>cancel1</title> <path d="M16 29c-7.18 0-13-5.82-13-13s5.82-13 13-13 13 5.82 13 13-5.82 13-13 13zM16 6c-5.522 0-10 4.478-10 10s4.478 10 10 10c5.523 0 10-4.478 10-10s-4.477-10-10-10zM20.537 19.535l-1.014 1.014c-0.186 0.186-0.488 0.186-0.675 0l-2.87-2.87-2.87 2.87c-0.187 0.186-0.488 0.186-0.675 0l-1.014-1.014c-0.186-0.186-0.186-0.488 0-0.675l2.871-2.869-2.871-2.87c-0.186-0.187-0.186-0.489 0-0.676l1.014-1.013c0.187-0.187 0.488-0.187 0.675 0l2.87 2.87 2.87-2.87c0.187-0.187 0.489-0.187 0.675 0l1.014 1.013c0.186 0.187 0.186 0.489 0 0.676l-2.871 2.87 2.871 2.869c0.186 0.187 0.186 0.49 0 0.675z"></path> </g></svg>Cancelar</a>
+                    <a class="button button-outline" href="ventas_panel.php"><svg width="25px" height="25px" fill="#B85C28" viewBox="0 0 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" stroke="#B85C28"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <title>cancel1</title> <path d="M16 29c-7.18 0-13-5.82-13-13s5.82-13 13-13 13 5.82 13 13-5.82 13-13 13zM16 6c-5.522 0-10 4.478-10 10s4.478 10 10 10c5.523 0 10-4.478 10-10s-4.477-10-10-10zM20.537 19.535l-1.014 1.014c-0.186 0.186-0.488 0.186-0.675 0l-2.87-2.87-2.87 2.87c-0.187 0.186-0.488 0.186-0.675 0l-1.014-1.014c-0.186-0.186-0.186-0.488 0-0.675l2.871-2.869-2.871-2.87c-0.186-0.187-0.186-0.489 0-0.676l1.014-1.013c0.187-0.187 0.488-0.187 0.675 0l2.87 2.87 2.87-2.87c0.187-0.187 0.489-0.187 0.675 0l1.014 1.013c0.186 0.187 0.186 0.489 0 0.676l-2.871 2.87 2.871 2.869c0.186 0.187 0.186 0.49 0 0.675z"></path> </g></svg>Cancelar</a>
                 </div>
             </div>
         </form>
