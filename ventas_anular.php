@@ -8,6 +8,16 @@ $venta = mysqli_fetch_assoc(mysqli_query($conex, "SELECT id_venta, total, fecha,
     FROM ventas
     INNER JOIN clientes ON clientes.id_cliente = ventas.cliente_id
     WHERE id_venta = '$id_venta'"));
+
+// PRODUCTOS DE LA VENTA que se van a anular
+$detalle = '';
+$items = mysqli_query($conex, "SELECT productos.nombre, cantidad
+    FROM detalle_venta
+    INNER JOIN productos ON productos.id_producto = detalle_venta.producto_id
+    WHERE venta_id = '$id_venta'");
+while ($row = mysqli_fetch_assoc($items)) {
+    $detalle .= $row['cantidad'] . ' x ' . $row['nombre'] . '<br>';
+}
 mysqli_close($conex);
 ?>
 <!DOCTYPE html>
@@ -29,9 +39,10 @@ mysqli_close($conex);
         <h3>Venta N° <?php echo $venta['id_venta']; ?></h3>
         <p>
             Cliente: <b><?php echo $venta['nombre'] . ' ' . $venta['apellido']; ?></b><br>
-            Total: <b>$<?php echo number_format($venta['total'], 2, ',', '.'); ?></b><br>
             Fecha: <?php echo date('d/m/Y H:i', strtotime($venta['fecha'])); ?>
         </p>
+        <p><?php echo $detalle; ?></p>
+        <p>Total: <b>$<?php echo number_format($venta['total'], 2, ',', '.'); ?></b></p>
         <form action="anular_ventas.php" method="post" autocomplete="off">
             <input type="hidden" name="id_venta" value="<?php echo $venta['id_venta']; ?>">
             <label>Motivo:</label>

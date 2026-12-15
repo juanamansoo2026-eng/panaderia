@@ -28,7 +28,7 @@ if ($role === '' && isset($_SESSION['username'])) {
 
 $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
 ?>
-<link rel="stylesheet" href="<?php echo $prefix; ?>css/menu.css">
+<link rel="stylesheet" href="<?php echo $prefix; ?>css/menu.css?v=20261215">
 <nav class="nav-class" aria-label="Navegaci&oacute;n principal">
     <a class="link brand-link" href="<?php echo $prefix; ?>page1.php">
         <img class="logo" src="<?php echo $prefix; ?>img/logo_panaderia.png" alt="Panader&iacute;a M">
@@ -78,8 +78,8 @@ $role = htmlspecialchars($role, ENT_QUOTES, 'UTF-8');
     <div class="nav-user">
         <?php if ($username !== ''): ?>
             <div class="nav-user-identity">
-                <?php if ($role !== ''): ?><span class="nav-user-role">Rol: <?php echo $role; ?></span><?php endif; ?>
-                <span class="nav-user-name">Usuario: <?php echo $username; ?></span>
+                <?php if ($role !== ''): ?><span class="nav-user-role"><span class="nav-user-label">Rol:</span> <?php echo $role; ?></span><?php endif; ?>
+                <span class="nav-user-name"><span class="nav-user-label">Usuario:</span> <?php echo $username; ?></span>
             </div>
         <?php endif; ?>
         <!-- AVISOS: número rojo con los avisos sin leer -->

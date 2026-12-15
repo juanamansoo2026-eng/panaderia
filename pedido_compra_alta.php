@@ -12,7 +12,7 @@ require_once __DIR__ . '/auth.php';
 <body>
     <?php include("menu.php"); ?>
     <div class="container" style="max-width: 900px;">
-        <h2 style="text-align: center;">Registrar Nueva Compra - Panadería M</h2>
+        <h2 style="display: block; text-align: center;">Registrar Nueva Compra - Panadería M</h2>
         <?php
             include_once ('conexion.php');
             // LA COMPRA SE PAGA CON EL CAPITAL TOTAL

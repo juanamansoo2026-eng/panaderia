@@ -22,7 +22,7 @@ $username = isset($_SESSION['username']) ? htmlspecialchars((string) $_SESSION['
 // Pre-fetch product options HTML so JavaScript clones work smoothly
 $product_options = '<option value="">Seleccione un producto</option>';
 while ($row_producto = $productos_result->fetch_assoc()) {
-    $texto_producto = htmlspecialchars($row_producto['nombre']) . ' ($' . number_format($row_producto['precio'], 2, ',', '.') . ')';
+    $texto_producto = htmlspecialc hars($row_producto['nombre']) . ' ($' . number_format($row_producto['precio'], 2, ',', '.') . ')';
     $product_options .= '<option value="' . $row_producto['id_producto'] . '" data-precio="' . $row_producto['precio'] . '">' . $texto_producto . '</option>';
 }
 ?>
@@ -352,4 +352,4 @@ while ($row_producto = $productos_result->fetch_assoc()) {
 
     <?php include("footer.php"); ?>
 </body>
-</html>
+</html>

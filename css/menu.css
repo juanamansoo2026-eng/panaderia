@@ -267,3 +267,31 @@
     .nav-user { flex: 1 1 0; justify-content: flex-end; }
     .menu-desktop { flex: 0 1 auto; }
 }
+
+/* ROL Y USUARIO (14/12/2026): dos renglones del mismo tamaño, sin cortarse,
+   alineados con el resto del menú. Para volver, borrar este bloque
+   (copia en _respaldo_rol_usuario_2026-12-14). */
+.nav-user-identity {
+    align-items: flex-start;
+    gap: 3px;
+    padding: 4px 0 4px 14px;
+    border-left: 1px solid rgba(255, 255, 255, 0.35);
+}
+.nav-user .nav-user-role,
+.nav-user .nav-user-name {
+    color: #FFFFFF;
+    font-size: 12px;
+    line-height: 1.25;
+    font-weight: 600;
+    opacity: 1;
+    white-space: nowrap;
+}
+.nav-user .nav-user-label {
+    color: #F7EBE1;
+    font-weight: 400;
+    opacity: 0.85;
+}
+@media (max-width: 1300px) {
+    .nav-user-identity { border-left: none; padding-left: 0; }
+    .nav-user .nav-user-role, .nav-user .nav-user-name { font-size: 14px; }
+}
